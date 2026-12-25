@@ -2,13 +2,18 @@
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { XIcon } from 'lucide-react';
-import { AnimatePresence, motion, type PanInfo } from 'motion/react';
+import { AnimatePresence, motion, useDragControls, type PanInfo } from 'motion/react';
 import {
+  createContext,
   useCallback,
+  useContext,
   useLayoutEffect,
   useRef,
+  useState,
   type ComponentProps,
+  type PointerEvent as ReactPointerEvent,
   type ReactElement,
+  type RefObject,
 } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,8 +27,15 @@ import { cn } from '@/lib/utils';
 
 export type SheetSide = 'left' | 'right' | 'top' | 'bottom';
 
+const SheetActionsContext = createContext<RefObject<DialogPrimitive.Root.Actions | null> | null>(
+  null,
+);
+const KeepMountedPortalContext = createContext<boolean>(false);
+
 const DISMISS_OFFSET_PX = 80;
 const DISMISS_VELOCITY = 400;
+const SHEET_DRAG_IGNORE_SELECTOR =
+  'input, textarea, select, button, a, label, [role="slider"], [role="textbox"], [contenteditable="true"], [data-slot="scroll-area-viewport"], [data-no-sheet-drag]';
 
 const SHEET_OVERLAY_CLASS =
   'fixed inset-0 z-50 bg-[oklch(0_0_0_/_45%)] dark:bg-[oklch(0_0_0_/_65%)] supports-backdrop-filter:backdrop-blur-xs data-[closed]:pointer-events-none';
@@ -115,7 +127,7 @@ export function Sheet<Payload = unknown>({
     return () => {
       actionsRef.current = null;
     };
-  }, [actionsRef, currentOpen]);
+  }, [actionsRef]);
 
   const handleOpenChange = useCallback<
     NonNullable<DialogPrimitive.Root.Props<Payload>['onOpenChange']>
@@ -123,6 +135,9 @@ export function Sheet<Payload = unknown>({
     (nextOpen, eventDetails) => {
       onOpenChange?.(nextOpen, eventDetails);
       if (!eventDetails.isCanceled) {
+        if (!nextOpen) {
+          eventDetails.preventUnmountOnClose();
+        }
         setCurrentOpen(nextOpen);
       }
     },
@@ -141,14 +156,16 @@ export function Sheet<Payload = unknown>({
   );
 
   return (
-    <OverlayOpenProvider open={currentOpen} setOpen={handleOverlaySetOpen}>
-      <DialogPrimitive.Root
-        open={currentOpen}
-        onOpenChange={handleOpenChange}
-        actionsRef={internalActionsRef}
-        {...props}
-      />
-    </OverlayOpenProvider>
+    <SheetActionsContext.Provider value={internalActionsRef}>
+      <OverlayOpenProvider open={currentOpen} setOpen={handleOverlaySetOpen}>
+        <DialogPrimitive.Root
+          open={currentOpen}
+          onOpenChange={handleOpenChange}
+          actionsRef={internalActionsRef}
+          {...props}
+        />
+      </OverlayOpenProvider>
+    </SheetActionsContext.Provider>
   );
 }
 
@@ -166,23 +183,36 @@ export function SheetPortal({
   ...props
 }: DialogPrimitive.Portal.Props): ReactElement {
   const { open } = useOverlayOpen();
+  const actionsRef = useContext(SheetActionsContext);
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  const handleExitComplete = useCallback((): void => {
+    if (!openRef.current) {
+      actionsRef?.current?.unmount();
+    }
+  }, [actionsRef]);
 
   if (keepMounted) {
     return (
-      <DialogPrimitive.Portal keepMounted {...props}>
-        {children}
-      </DialogPrimitive.Portal>
+      <KeepMountedPortalContext.Provider value={true}>
+        <DialogPrimitive.Portal keepMounted {...props}>
+          {children}
+        </DialogPrimitive.Portal>
+      </KeepMountedPortalContext.Provider>
     );
   }
 
   return (
-    <AnimatePresence>
-      {open ? (
-        <DialogPrimitive.Portal key="sheet-portal" keepMounted {...props}>
-          {children}
-        </DialogPrimitive.Portal>
-      ) : null}
-    </AnimatePresence>
+    <KeepMountedPortalContext.Provider value={false}>
+      <AnimatePresence onExitComplete={handleExitComplete}>
+        {open ? (
+          <DialogPrimitive.Portal key="sheet-portal" keepMounted {...props}>
+            {children}
+          </DialogPrimitive.Portal>
+        ) : null}
+      </AnimatePresence>
+    </KeepMountedPortalContext.Provider>
   );
 }
 
@@ -190,7 +220,18 @@ export function SheetOverlay({
   className,
   ...props
 }: DialogPrimitive.Backdrop.Props): ReactElement {
+  const { open } = useOverlayOpen();
+  const isKeepMounted = useContext(KeepMountedPortalContext);
   const fadeTransition = useRubricTransition(RUBRIC_MOTION.fade);
+  const [isExited, setIsExited] = useState(!open);
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  if (open && isExited) {
+    setIsExited(false);
+  }
+
+  const shouldHide = isKeepMounted && !open && isExited;
   const resolvedClassName: DialogPrimitive.Backdrop.Props['className'] =
     typeof className === 'function'
       ? (state) => cn(SHEET_OVERLAY_CLASS, className(state))
@@ -199,14 +240,21 @@ export function SheetOverlay({
   return (
     <DialogPrimitive.Backdrop
       data-slot="sheet-overlay"
-      hidden={false}
+      hidden={shouldHide}
+      aria-hidden={!open || undefined}
       className={resolvedClassName}
       render={
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={isKeepMounted ? false : { opacity: 0 }}
+          animate={open ? { opacity: 1 } : { opacity: 0 }}
           exit={{ opacity: 0 }}
           transition={fadeTransition}
+          style={open ? undefined : { pointerEvents: 'none' }}
+          onAnimationComplete={() => {
+            if (isKeepMounted && !openRef.current) {
+              setIsExited(true);
+            }
+          }}
         />
       }
       {...props}
@@ -228,8 +276,23 @@ export function SheetContent({
   swipeToDismiss = true,
   ...props
 }: SheetContentProps): ReactElement {
-  const { setOpen } = useOverlayOpen();
+  const { open, setOpen } = useOverlayOpen();
+  const isKeepMounted = useContext(KeepMountedPortalContext);
   const sheetTransition = useRubricTransition(RUBRIC_MOTION.sheet);
+  const dragControls = useDragControls();
+  const [isExited, setIsExited] = useState(!open);
+  const [isDismissing, setIsDismissing] = useState(false);
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  if (open && isExited) {
+    setIsExited(false);
+  }
+  if (open && isDismissing) {
+    setIsDismissing(false);
+  }
+
+  const shouldHide = isKeepMounted && !open && isExited;
   const sideMotion = SHEET_MOTION_BY_SIDE[side];
   const baseClasses = cn(SHEET_BASE_CLASS, SHEET_SIDE_CLASS[side]);
   const resolvedClassName: DialogPrimitive.Popup.Props['className'] =
@@ -237,39 +300,63 @@ export function SheetContent({
       ? (state) => cn(baseClasses, className(state))
       : cn(baseClasses, className);
 
+  const handlePointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>): void => {
+      if (!swipeToDismiss) {
+        return;
+      }
+      if (event.target instanceof Element && event.target.closest(SHEET_DRAG_IGNORE_SELECTOR)) {
+        return;
+      }
+      dragControls.start(event);
+    },
+    [dragControls, swipeToDismiss],
+  );
+
   const handleDragEnd = useCallback(
     (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo): void => {
       if (shouldDismissSheet(side, info)) {
+        setIsDismissing(true);
         setOpen(false);
       }
     },
     [setOpen, side],
   );
 
-  return (
-    <SheetPortal>
+  const inner = (
+    <>
       <SheetOverlay />
       <DialogPrimitive.Viewport
         data-slot="sheet-viewport"
-        hidden={false}
+        hidden={shouldHide}
         className={SHEET_VIEWPORT_CLASS}
+        style={open ? undefined : { pointerEvents: 'none' }}
       >
         <DialogPrimitive.Popup
           data-slot="sheet-content"
           data-side={side}
-          hidden={false}
+          hidden={shouldHide}
+          inert={!open || undefined}
           className={resolvedClassName}
           render={
             <motion.div
-              initial={sideMotion.closed}
-              animate={sideMotion.open}
+              initial={isKeepMounted ? false : sideMotion.closed}
+              animate={open ? sideMotion.open : sideMotion.closed}
               exit={sideMotion.closed}
               transition={sheetTransition}
               drag={swipeToDismiss ? sideMotion.axis : false}
+              dragListener={false}
+              dragControls={dragControls}
               dragConstraints={swipeToDismiss ? sideMotion.constraints : undefined}
               dragElastic={swipeToDismiss ? 0.12 : undefined}
-              dragSnapToOrigin={swipeToDismiss}
+              dragSnapToOrigin={swipeToDismiss && !isDismissing}
+              onPointerDown={swipeToDismiss ? handlePointerDown : undefined}
               onDragEnd={swipeToDismiss ? handleDragEnd : undefined}
+              onAnimationComplete={() => {
+                if (isKeepMounted && !openRef.current) {
+                  setIsExited(true);
+                }
+              }}
             />
           }
           {...props}
@@ -288,8 +375,14 @@ export function SheetContent({
           ) : null}
         </DialogPrimitive.Popup>
       </DialogPrimitive.Viewport>
-    </SheetPortal>
+    </>
   );
+
+  if (isKeepMounted) {
+    return inner;
+  }
+
+  return <SheetPortal>{inner}</SheetPortal>;
 }
 
 export function SheetHeader({ className, ...props }: ComponentProps<'div'>): ReactElement {

@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactElement } from 'react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
@@ -10,6 +10,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogPortal,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
@@ -93,6 +94,21 @@ function ControlledCollapsibleHarness({ events }: { readonly events: boolean[] }
   );
 }
 
+function KeepMountedDialogHarness(): ReactElement {
+  const [open, setOpen] = useState(true);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogPortal keepMounted>
+        <DialogContent>
+          <DialogTitle>KeepMounted Title</DialogTitle>
+          <DialogClose>Close kept</DialogClose>
+        </DialogContent>
+      </DialogPortal>
+    </Dialog>
+  );
+}
+
 describe('Dialog', () => {
   it('opens uncontrolled on trigger click and closes on Escape and close button without consumer useState', async () => {
     const user = userEvent.setup();
@@ -155,6 +171,31 @@ describe('Dialog', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
     expect(events).toEqual([true, false]);
+  });
+
+  it('animates direct DialogPortal keepMounted overlay and popup to closed/hidden when !open', async () => {
+    const user = userEvent.setup();
+
+    render(<KeepMountedDialogHarness />);
+
+    const overlay = document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]');
+    const content = document.querySelector<HTMLElement>('[data-slot="dialog-content"]');
+    expect(overlay).not.toBeNull();
+    expect(content).not.toBeNull();
+    expect(overlay?.hidden).toBe(false);
+    expect(content?.hidden).toBe(false);
+
+    await user.click(screen.getByRole('button', { name: 'Close kept' }));
+
+    await waitFor(
+      () => {
+        expect(overlay?.hidden).toBe(true);
+        expect(content?.hidden).toBe(true);
+        expect(overlay?.style.opacity).toBe('0');
+        expect(content?.style.opacity).toBe('0');
+      },
+      { timeout: 2000 },
+    );
   });
 });
 
@@ -291,6 +332,73 @@ describe('Popover and Tooltip', () => {
     expect(tooltip.dataset['slot']).toBe('tooltip-content');
     expect(tooltip.textContent).toContain('Helpful hint');
   });
+
+  it('keeps DropdownMenu, Popover, and Tooltip positioners unhidden mid-exit', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <TooltipProvider delay={0}>
+        <div>
+          <DropdownMenu>
+            <DropdownMenuTrigger>Menu trigger</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>First</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <Popover>
+            <PopoverTrigger>Pop trigger</PopoverTrigger>
+            <PopoverContent>
+              <PopoverTitle>Pop Title</PopoverTitle>
+            </PopoverContent>
+          </Popover>
+
+          <Tooltip>
+            <TooltipTrigger>Tip trigger</TooltipTrigger>
+            <TooltipContent>Tip body</TooltipContent>
+          </Tooltip>
+        </div>
+      </TooltipProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Menu trigger' }));
+    await screen.findByRole('menu');
+    const menuPositioner = document.querySelector<HTMLElement>(
+      '[data-slot="dropdown-menu-positioner"]',
+    );
+    expect(menuPositioner).not.toBeNull();
+    await user.keyboard('{Escape}');
+    expect(
+      document.querySelector<HTMLElement>('[data-slot="dropdown-menu-positioner"]')?.hidden,
+    ).toBe(false);
+    await waitFor(() => {
+      expect(screen.queryByRole('menu')).toBeNull();
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Pop trigger' }));
+    await screen.findByRole('dialog');
+    expect(document.querySelector<HTMLElement>('[data-slot="popover-positioner"]')).not.toBeNull();
+    await user.keyboard('{Escape}');
+    expect(document.querySelector<HTMLElement>('[data-slot="popover-positioner"]')?.hidden).toBe(
+      false,
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    const tipTrigger = screen.getByRole('button', { name: 'Tip trigger' });
+    await user.hover(tipTrigger);
+    await screen.findByRole('tooltip');
+    expect(document.querySelector<HTMLElement>('[data-slot="tooltip-positioner"]')).not.toBeNull();
+    fireEvent.mouseLeave(tipTrigger);
+    fireEvent.pointerLeave(tipTrigger);
+    expect(document.querySelector<HTMLElement>('[data-slot="tooltip-positioner"]')?.hidden).toBe(
+      false,
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).toBeNull();
+    });
+  });
 });
 
 describe('Collapsible', () => {
@@ -327,6 +435,72 @@ describe('Collapsible', () => {
       expect(screen.queryByText('Controlled panel body')).toBeNull();
     });
     expect(events).toEqual([true, false]);
+  });
+
+  it('keeps CollapsibleContent keepMounted children mounted with value, aria-hidden, and inert when closed', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Collapsible defaultOpen>
+        <CollapsibleTrigger>Toggle kept</CollapsibleTrigger>
+        <CollapsibleContent keepMounted>
+          <input aria-label="Kept note" defaultValue="" />
+        </CollapsibleContent>
+      </Collapsible>,
+    );
+
+    const input = screen.getByRole('textbox', { name: 'Kept note' }) as HTMLInputElement;
+    await user.type(input, 'persist me');
+    expect(input.value).toBe('persist me');
+
+    const panel = document.querySelector<HTMLElement>('[data-slot="collapsible-content"]');
+    expect(panel).not.toBeNull();
+    expect(panel?.hidden).toBe(false);
+
+    await user.click(screen.getByRole('button', { name: 'Toggle kept' }));
+    const motionInner = panel?.firstElementChild as HTMLElement | null;
+    expect(motionInner?.getAttribute('aria-hidden')).toBe('true');
+    expect(motionInner?.hasAttribute('inert')).toBe(true);
+    expect(input.value).toBe('persist me');
+
+    await waitFor(
+      () => {
+        expect(panel?.hidden).toBe(true);
+      },
+      { timeout: 2000 },
+    );
+
+    const mountedAfterClose = document.querySelector<HTMLInputElement>(
+      'input[aria-label="Kept note"]',
+    );
+    expect(mountedAfterClose).not.toBeNull();
+    expect(mountedAfterClose?.value).toBe('persist me');
+  });
+
+  it('defers hidden="until-found" on CollapsibleContent until exit completes', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Collapsible defaultOpen>
+        <CollapsibleTrigger>Toggle searchable</CollapsibleTrigger>
+        <CollapsibleContent hiddenUntilFound>
+          <span>Searchable text</span>
+        </CollapsibleContent>
+      </Collapsible>,
+    );
+
+    const panel = document.querySelector<HTMLElement>('[data-slot="collapsible-content"]');
+    expect(panel?.getAttribute('hidden')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Toggle searchable' }));
+    expect(panel?.getAttribute('hidden')).toBeNull();
+
+    await waitFor(
+      () => {
+        expect(panel?.getAttribute('hidden')).toBe('until-found');
+      },
+      { timeout: 2000 },
+    );
   });
 });
 

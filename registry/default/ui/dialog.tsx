@@ -4,11 +4,15 @@ import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { XIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  createContext,
   useCallback,
+  useContext,
   useLayoutEffect,
   useRef,
+  useState,
   type ComponentProps,
   type ReactElement,
+  type RefObject,
 } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +23,11 @@ import {
   useRubricTransition,
 } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+
+const DialogActionsContext = createContext<RefObject<DialogPrimitive.Root.Actions | null> | null>(
+  null,
+);
+const KeepMountedPortalContext = createContext<boolean>(false);
 
 const DIALOG_OVERLAY_CLASS =
   'fixed inset-0 z-50 bg-[oklch(0_0_0_/_45%)] dark:bg-[oklch(0_0_0_/_65%)] supports-backdrop-filter:backdrop-blur-xs data-[closed]:pointer-events-none';
@@ -54,7 +63,7 @@ export function Dialog<Payload = unknown>({
     return () => {
       actionsRef.current = null;
     };
-  }, [actionsRef, currentOpen]);
+  }, [actionsRef]);
 
   const handleOpenChange = useCallback<
     NonNullable<DialogPrimitive.Root.Props<Payload>['onOpenChange']>
@@ -62,6 +71,9 @@ export function Dialog<Payload = unknown>({
     (nextOpen, eventDetails) => {
       onOpenChange?.(nextOpen, eventDetails);
       if (!eventDetails.isCanceled) {
+        if (!nextOpen) {
+          eventDetails.preventUnmountOnClose();
+        }
         setCurrentOpen(nextOpen);
       }
     },
@@ -80,14 +92,16 @@ export function Dialog<Payload = unknown>({
   );
 
   return (
-    <OverlayOpenProvider open={currentOpen} setOpen={handleOverlaySetOpen}>
-      <DialogPrimitive.Root
-        open={currentOpen}
-        onOpenChange={handleOpenChange}
-        actionsRef={internalActionsRef}
-        {...props}
-      />
-    </OverlayOpenProvider>
+    <DialogActionsContext.Provider value={internalActionsRef}>
+      <OverlayOpenProvider open={currentOpen} setOpen={handleOverlaySetOpen}>
+        <DialogPrimitive.Root
+          open={currentOpen}
+          onOpenChange={handleOpenChange}
+          actionsRef={internalActionsRef}
+          {...props}
+        />
+      </OverlayOpenProvider>
+    </DialogActionsContext.Provider>
   );
 }
 
@@ -105,23 +119,36 @@ export function DialogPortal({
   ...props
 }: DialogPrimitive.Portal.Props): ReactElement {
   const { open } = useOverlayOpen();
+  const actionsRef = useContext(DialogActionsContext);
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  const handleExitComplete = useCallback((): void => {
+    if (!openRef.current) {
+      actionsRef?.current?.unmount();
+    }
+  }, [actionsRef]);
 
   if (keepMounted) {
     return (
-      <DialogPrimitive.Portal keepMounted {...props}>
-        {children}
-      </DialogPrimitive.Portal>
+      <KeepMountedPortalContext.Provider value={true}>
+        <DialogPrimitive.Portal keepMounted {...props}>
+          {children}
+        </DialogPrimitive.Portal>
+      </KeepMountedPortalContext.Provider>
     );
   }
 
   return (
-    <AnimatePresence>
-      {open ? (
-        <DialogPrimitive.Portal key="dialog-portal" keepMounted {...props}>
-          {children}
-        </DialogPrimitive.Portal>
-      ) : null}
-    </AnimatePresence>
+    <KeepMountedPortalContext.Provider value={false}>
+      <AnimatePresence onExitComplete={handleExitComplete}>
+        {open ? (
+          <DialogPrimitive.Portal key="dialog-portal" keepMounted {...props}>
+            {children}
+          </DialogPrimitive.Portal>
+        ) : null}
+      </AnimatePresence>
+    </KeepMountedPortalContext.Provider>
   );
 }
 
@@ -129,7 +156,18 @@ export function DialogOverlay({
   className,
   ...props
 }: DialogPrimitive.Backdrop.Props): ReactElement {
+  const { open } = useOverlayOpen();
+  const isKeepMounted = useContext(KeepMountedPortalContext);
   const fadeTransition = useRubricTransition(RUBRIC_MOTION.fade);
+  const [isExited, setIsExited] = useState(!open);
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  if (open && isExited) {
+    setIsExited(false);
+  }
+
+  const shouldHide = isKeepMounted && !open && isExited;
   const resolvedClassName: DialogPrimitive.Backdrop.Props['className'] =
     typeof className === 'function'
       ? (state) => cn(DIALOG_OVERLAY_CLASS, className(state))
@@ -138,14 +176,21 @@ export function DialogOverlay({
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      hidden={false}
+      hidden={shouldHide}
+      aria-hidden={!open || undefined}
       className={resolvedClassName}
       render={
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={isKeepMounted ? false : { opacity: 0 }}
+          animate={open ? { opacity: 1 } : { opacity: 0 }}
           exit={{ opacity: 0 }}
           transition={fadeTransition}
+          style={open ? undefined : { pointerEvents: 'none' }}
+          onAnimationComplete={() => {
+            if (isKeepMounted && !openRef.current) {
+              setIsExited(true);
+            }
+          }}
         />
       }
       {...props}
@@ -163,30 +208,48 @@ export function DialogContent({
   showCloseButton = true,
   ...props
 }: DialogContentProps): ReactElement {
+  const { open } = useOverlayOpen();
+  const isKeepMounted = useContext(KeepMountedPortalContext);
   const snappyTransition = useRubricTransition(RUBRIC_MOTION.snappy);
+  const [isExited, setIsExited] = useState(!open);
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  if (open && isExited) {
+    setIsExited(false);
+  }
+
+  const shouldHide = isKeepMounted && !open && isExited;
   const resolvedClassName: DialogPrimitive.Popup.Props['className'] =
     typeof className === 'function'
       ? (state) => cn(DIALOG_CONTENT_CLASS, className(state))
       : cn(DIALOG_CONTENT_CLASS, className);
 
-  return (
-    <DialogPortal>
+  const inner = (
+    <>
       <DialogOverlay />
       <DialogPrimitive.Viewport
         data-slot="dialog-viewport"
-        hidden={false}
+        hidden={shouldHide}
         className={DIALOG_VIEWPORT_CLASS}
+        style={open ? undefined : { pointerEvents: 'none' }}
       >
         <DialogPrimitive.Popup
           data-slot="dialog-content"
-          hidden={false}
+          hidden={shouldHide}
+          inert={!open || undefined}
           className={resolvedClassName}
           render={
             <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 6 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
+              initial={isKeepMounted ? false : { opacity: 0, scale: 0.96, y: 6 }}
+              animate={open ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.96, y: 6 }}
               exit={{ opacity: 0, scale: 0.96, y: 6 }}
               transition={snappyTransition}
+              onAnimationComplete={() => {
+                if (isKeepMounted && !openRef.current) {
+                  setIsExited(true);
+                }
+              }}
             />
           }
           {...props}
@@ -205,8 +268,14 @@ export function DialogContent({
           ) : null}
         </DialogPrimitive.Popup>
       </DialogPrimitive.Viewport>
-    </DialogPortal>
+    </>
   );
+
+  if (isKeepMounted) {
+    return inner;
+  }
+
+  return <DialogPortal>{inner}</DialogPortal>;
 }
 
 export function DialogHeader({ className, ...props }: ComponentProps<'div'>): ReactElement {

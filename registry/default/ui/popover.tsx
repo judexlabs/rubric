@@ -2,7 +2,17 @@
 
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, type HTMLAttributes, type ReactElement } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactElement,
+  type RefObject,
+} from 'react';
 import {
   OverlayOpenProvider,
   RUBRIC_MOTION,
@@ -13,6 +23,10 @@ import {
 import { cn } from '@/lib/utils';
 
 type FloatingSide = 'top' | 'bottom' | 'left' | 'right' | 'inline-start' | 'inline-end';
+
+const PopoverActionsContext = createContext<RefObject<PopoverPrimitive.Root.Actions | null> | null>(
+  null,
+);
 
 const POPOVER_CONTENT_CLASS = [
   'flex w-72 flex-col gap-2.5 rounded-lg border border-border bg-popover p-3.5 text-sm text-popover-foreground shadow-md outline-none',
@@ -55,12 +69,24 @@ export function Popover<Payload = unknown>({
   open,
   defaultOpen,
   onOpenChange,
+  actionsRef,
   ...props
 }: PopoverPrimitive.Root.Props<Payload>): ReactElement {
+  const internalActionsRef = useRef<PopoverPrimitive.Root.Actions | null>(null);
   const [currentOpen, setCurrentOpen] = useControllableOpen({
     open,
     defaultOpen,
   });
+
+  useLayoutEffect(() => {
+    if (actionsRef === undefined) {
+      return;
+    }
+    actionsRef.current = internalActionsRef.current;
+    return () => {
+      actionsRef.current = null;
+    };
+  }, [actionsRef]);
 
   const handleOpenChange = useCallback<
     NonNullable<PopoverPrimitive.Root.Props<Payload>['onOpenChange']>
@@ -68,6 +94,9 @@ export function Popover<Payload = unknown>({
     (nextOpen, eventDetails) => {
       onOpenChange?.(nextOpen, eventDetails);
       if (!eventDetails.isCanceled) {
+        if (!nextOpen) {
+          eventDetails.preventUnmountOnClose();
+        }
         setCurrentOpen(nextOpen);
       }
     },
@@ -75,9 +104,16 @@ export function Popover<Payload = unknown>({
   );
 
   return (
-    <OverlayOpenProvider open={currentOpen} setOpen={setCurrentOpen}>
-      <PopoverPrimitive.Root open={currentOpen} onOpenChange={handleOpenChange} {...props} />
-    </OverlayOpenProvider>
+    <PopoverActionsContext.Provider value={internalActionsRef}>
+      <OverlayOpenProvider open={currentOpen} setOpen={setCurrentOpen}>
+        <PopoverPrimitive.Root
+          open={currentOpen}
+          onOpenChange={handleOpenChange}
+          actionsRef={internalActionsRef}
+          {...props}
+        />
+      </OverlayOpenProvider>
+    </PopoverActionsContext.Provider>
   );
 }
 
@@ -97,14 +133,25 @@ export function PopoverContent({
   ...props
 }: PopoverContentProps): ReactElement {
   const { open } = useOverlayOpen();
+  const actionsRef = useContext(PopoverActionsContext);
   const snappyTransition = useRubricTransition(RUBRIC_MOTION.snappy);
+  const lastPositionStyleRef = useRef<CSSProperties | null>(null);
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  const handleExitComplete = useCallback((): void => {
+    if (!openRef.current) {
+      actionsRef?.current?.unmount();
+    }
+  }, [actionsRef]);
+
   const resolvedClassName: PopoverPrimitive.Popup.Props['className'] =
     typeof className === 'function'
       ? (state) => cn(POPOVER_CONTENT_CLASS, className(state))
       : cn(POPOVER_CONTENT_CLASS, className);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={handleExitComplete}>
       {open ? (
         <PopoverPrimitive.Portal key="popover-portal" keepMounted>
           <PopoverPrimitive.Positioner
@@ -113,7 +160,20 @@ export function PopoverContent({
             alignOffset={alignOffset}
             side={side}
             sideOffset={sideOffset}
+            hidden={false}
             className="z-50 outline-none data-[closed]:pointer-events-none"
+            render={(positionerProps) => {
+              if (open && positionerProps.style !== undefined) {
+                lastPositionStyleRef.current = positionerProps.style;
+              }
+              const style: CSSProperties | undefined = open
+                ? positionerProps.style
+                : {
+                    ...(lastPositionStyleRef.current ?? positionerProps.style),
+                    pointerEvents: 'none',
+                  };
+              return <div {...positionerProps} style={style} />;
+            }}
           >
             <PopoverPrimitive.Popup
               data-slot="popover-content"

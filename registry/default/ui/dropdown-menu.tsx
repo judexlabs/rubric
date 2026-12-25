@@ -3,7 +3,18 @@
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { CheckIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, type ComponentProps, type HTMLAttributes, type ReactElement } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  type ComponentProps,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactElement,
+  type RefObject,
+} from 'react';
 import {
   OverlayOpenProvider,
   RUBRIC_MOTION,
@@ -14,6 +25,8 @@ import {
 import { cn } from '@/lib/utils';
 
 type FloatingSide = 'top' | 'bottom' | 'left' | 'right' | 'inline-start' | 'inline-end';
+
+const MenuActionsContext = createContext<RefObject<MenuPrimitive.Root.Actions | null> | null>(null);
 
 const MENU_CONTENT_CLASS = [
   'min-w-36 overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none',
@@ -73,12 +86,24 @@ export function DropdownMenu<Payload = unknown>({
   open,
   defaultOpen,
   onOpenChange,
+  actionsRef,
   ...props
 }: MenuPrimitive.Root.Props<Payload>): ReactElement {
+  const internalActionsRef = useRef<MenuPrimitive.Root.Actions | null>(null);
   const [currentOpen, setCurrentOpen] = useControllableOpen({
     open,
     defaultOpen,
   });
+
+  useLayoutEffect(() => {
+    if (actionsRef === undefined) {
+      return;
+    }
+    actionsRef.current = internalActionsRef.current;
+    return () => {
+      actionsRef.current = null;
+    };
+  }, [actionsRef]);
 
   const handleOpenChange = useCallback<
     NonNullable<MenuPrimitive.Root.Props<Payload>['onOpenChange']>
@@ -86,6 +111,9 @@ export function DropdownMenu<Payload = unknown>({
     (nextOpen, eventDetails) => {
       onOpenChange?.(nextOpen, eventDetails);
       if (!eventDetails.isCanceled) {
+        if (!nextOpen) {
+          eventDetails.preventUnmountOnClose();
+        }
         setCurrentOpen(nextOpen);
       }
     },
@@ -93,9 +121,16 @@ export function DropdownMenu<Payload = unknown>({
   );
 
   return (
-    <OverlayOpenProvider open={currentOpen} setOpen={setCurrentOpen}>
-      <MenuPrimitive.Root open={currentOpen} onOpenChange={handleOpenChange} {...props} />
-    </OverlayOpenProvider>
+    <MenuActionsContext.Provider value={internalActionsRef}>
+      <OverlayOpenProvider open={currentOpen} setOpen={setCurrentOpen}>
+        <MenuPrimitive.Root
+          open={currentOpen}
+          onOpenChange={handleOpenChange}
+          actionsRef={internalActionsRef}
+          {...props}
+        />
+      </OverlayOpenProvider>
+    </MenuActionsContext.Provider>
   );
 }
 
@@ -115,14 +150,25 @@ export function DropdownMenuContent({
   ...props
 }: DropdownMenuContentProps): ReactElement {
   const { open } = useOverlayOpen();
+  const actionsRef = useContext(MenuActionsContext);
   const snappyTransition = useRubricTransition(RUBRIC_MOTION.snappy);
+  const lastPositionStyleRef = useRef<CSSProperties | null>(null);
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  const handleExitComplete = useCallback((): void => {
+    if (!openRef.current) {
+      actionsRef?.current?.unmount();
+    }
+  }, [actionsRef]);
+
   const resolvedClassName: MenuPrimitive.Popup.Props['className'] =
     typeof className === 'function'
       ? (state) => cn(MENU_CONTENT_CLASS, className(state))
       : cn(MENU_CONTENT_CLASS, className);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={handleExitComplete}>
       {open ? (
         <MenuPrimitive.Portal key="dropdown-menu-portal" keepMounted>
           <MenuPrimitive.Positioner
@@ -131,7 +177,20 @@ export function DropdownMenuContent({
             alignOffset={alignOffset}
             side={side}
             sideOffset={sideOffset}
+            hidden={false}
             className="z-50 outline-none data-[closed]:pointer-events-none"
+            render={(positionerProps) => {
+              if (open && positionerProps.style !== undefined) {
+                lastPositionStyleRef.current = positionerProps.style;
+              }
+              const style: CSSProperties | undefined = open
+                ? positionerProps.style
+                : {
+                    ...(lastPositionStyleRef.current ?? positionerProps.style),
+                    pointerEvents: 'none',
+                  };
+              return <div {...positionerProps} style={style} />;
+            }}
           >
             <MenuPrimitive.Popup
               data-slot="dropdown-menu-content"

@@ -2,7 +2,17 @@
 
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, type HTMLAttributes, type ReactElement } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactElement,
+  type RefObject,
+} from 'react';
 import {
   OverlayOpenProvider,
   RUBRIC_MOTION,
@@ -13,6 +23,10 @@ import {
 import { cn } from '@/lib/utils';
 
 type FloatingSide = 'top' | 'bottom' | 'left' | 'right' | 'inline-start' | 'inline-end';
+
+const TooltipActionsContext = createContext<RefObject<TooltipPrimitive.Root.Actions | null> | null>(
+  null,
+);
 
 const TOOLTIP_CONTENT_CLASS = [
   'inline-flex w-fit max-w-xs items-center gap-1.5 rounded-md bg-foreground px-2.5 py-1.5 text-xs text-background shadow-sm outline-none',
@@ -62,12 +76,24 @@ export function Tooltip<Payload = unknown>({
   open,
   defaultOpen,
   onOpenChange,
+  actionsRef,
   ...props
 }: TooltipPrimitive.Root.Props<Payload>): ReactElement {
+  const internalActionsRef = useRef<TooltipPrimitive.Root.Actions | null>(null);
   const [currentOpen, setCurrentOpen] = useControllableOpen({
     open,
     defaultOpen,
   });
+
+  useLayoutEffect(() => {
+    if (actionsRef === undefined) {
+      return;
+    }
+    actionsRef.current = internalActionsRef.current;
+    return () => {
+      actionsRef.current = null;
+    };
+  }, [actionsRef]);
 
   const handleOpenChange = useCallback<
     NonNullable<TooltipPrimitive.Root.Props<Payload>['onOpenChange']>
@@ -75,6 +101,9 @@ export function Tooltip<Payload = unknown>({
     (nextOpen, eventDetails) => {
       onOpenChange?.(nextOpen, eventDetails);
       if (!eventDetails.isCanceled) {
+        if (!nextOpen) {
+          eventDetails.preventUnmountOnClose();
+        }
         setCurrentOpen(nextOpen);
       }
     },
@@ -82,9 +111,16 @@ export function Tooltip<Payload = unknown>({
   );
 
   return (
-    <OverlayOpenProvider open={currentOpen} setOpen={setCurrentOpen}>
-      <TooltipPrimitive.Root open={currentOpen} onOpenChange={handleOpenChange} {...props} />
-    </OverlayOpenProvider>
+    <TooltipActionsContext.Provider value={internalActionsRef}>
+      <OverlayOpenProvider open={currentOpen} setOpen={setCurrentOpen}>
+        <TooltipPrimitive.Root
+          open={currentOpen}
+          onOpenChange={handleOpenChange}
+          actionsRef={internalActionsRef}
+          {...props}
+        />
+      </OverlayOpenProvider>
+    </TooltipActionsContext.Provider>
   );
 }
 
@@ -104,14 +140,25 @@ export function TooltipContent({
   ...props
 }: TooltipContentProps): ReactElement {
   const { open } = useOverlayOpen();
+  const actionsRef = useContext(TooltipActionsContext);
   const snappyTransition = useRubricTransition(RUBRIC_MOTION.snappy);
+  const lastPositionStyleRef = useRef<CSSProperties | null>(null);
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  const handleExitComplete = useCallback((): void => {
+    if (!openRef.current) {
+      actionsRef?.current?.unmount();
+    }
+  }, [actionsRef]);
+
   const resolvedClassName: TooltipPrimitive.Popup.Props['className'] =
     typeof className === 'function'
       ? (state) => cn(TOOLTIP_CONTENT_CLASS, className(state))
       : cn(TOOLTIP_CONTENT_CLASS, className);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={handleExitComplete}>
       {open ? (
         <TooltipPrimitive.Portal key="tooltip-portal" keepMounted>
           <TooltipPrimitive.Positioner
@@ -120,7 +167,20 @@ export function TooltipContent({
             alignOffset={alignOffset}
             side={side}
             sideOffset={sideOffset}
+            hidden={false}
             className="z-50 outline-none data-[closed]:pointer-events-none"
+            render={(positionerProps) => {
+              if (open && positionerProps.style !== undefined) {
+                lastPositionStyleRef.current = positionerProps.style;
+              }
+              const style: CSSProperties | undefined = open
+                ? positionerProps.style
+                : {
+                    ...(lastPositionStyleRef.current ?? positionerProps.style),
+                    pointerEvents: 'none',
+                  };
+              return <div {...positionerProps} style={style} />;
+            }}
           >
             <TooltipPrimitive.Popup
               data-slot="tooltip-content"
