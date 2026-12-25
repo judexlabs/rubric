@@ -493,6 +493,32 @@
           "type": "registry:lib"
         }
       ]
+    },
+    {
+      "name": "motion",
+      "type": "registry:lib",
+      "title": "Motion Engine",
+      "description": "Shared spring and ease presets, reduced-motion-aware transition hook, controllable overlay state bridge, and MotionConfig provider.",
+      "dependencies": ["motion"],
+      "files": [
+        {
+          "path": "registry/default/lib/motion.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "theme",
+      "type": "registry:lib",
+      "title": "Theme Runtime",
+      "description": "Light, dark, and system theme preference persistence, media query synchronization, and root class/color-scheme provider.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/default/lib/theme.ts",
+          "type": "registry:lib"
+        }
+      ]
     }
   ]
 }
