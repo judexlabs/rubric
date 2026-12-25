@@ -701,6 +701,104 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Motion-bridged modal dialog built on Base UI Dialog with grid centering and transparent uncontrolled/controlled AnimatePresence.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/button"],
+      "files": [
+        {
+          "path": "registry/default/ui/dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "Four-side spring slide panel built on Base UI Dialog with swipe-to-dismiss drag physics.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/button"],
+      "files": [
+        {
+          "path": "registry/default/ui/sheet.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown Menu",
+      "description": "Motion-bridged dropdown menu built on Base UI Menu with side-aware micro-offset transitions.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/dropdown-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Motion-bridged anchored popover built on Base UI Popover with side-aware spring entrance and exit.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Motion-bridged tooltip built on Base UI Tooltip with side-aware spring entrance and exit.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "Height-and-opacity animated disclosure built on Base UI Collapsible with transparent state bridging.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/collapsible.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Accessible tab panel switcher built on Base UI Tabs with a per-instance layoutId spring active indicator.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
