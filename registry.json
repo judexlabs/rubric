@@ -799,6 +799,51 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "callout",
+      "type": "registry:block",
+      "title": "Callout",
+      "description": "Four-tone documentation callout built on Rubric Alert with pure OKLCH semantic tokens and accessible note semantics.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@rubric/utils", "@rubric/alert"],
+      "files": [
+        {
+          "path": "registry/default/blocks/docs/callout.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/callout.tsx"
+        }
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:block",
+      "title": "Copy Button",
+      "description": "Accessible clipboard button with animated Copy/Check icon morph and re-announced polite live status.",
+      "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/button"],
+      "files": [
+        {
+          "path": "registry/default/blocks/docs/copy-button.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/copy-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:block",
+      "title": "Code Block",
+      "description": "Scrollable documentation code block extracting nested React text nodes for CopyButton with title and language headers.",
+      "dependencies": [],
+      "registryDependencies": ["@rubric/utils", "@rubric/copy-button"],
+      "files": [
+        {
+          "path": "registry/default/blocks/docs/code-block.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/code-block.tsx"
+        }
+      ]
     }
   ]
 }
