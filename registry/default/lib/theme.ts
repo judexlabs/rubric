@@ -7,7 +7,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   useSyncExternalStore,
   type ReactElement,
@@ -130,8 +129,7 @@ export function ThemeProvider({
   storage,
 }: ThemeProviderProps): ReactElement {
   const [theme, setThemeState] = useState<ThemePreference>(initialTheme ?? 'system');
-  const themeRef = useRef<ThemePreference>(theme);
-  const skipInitialDomSyncRef = useRef(initialTheme === undefined);
+  const [hasHydratedStorage, setHasHydratedStorage] = useState(initialTheme !== undefined);
   const systemPrefersDark = useSyncExternalStore(
     theme === 'system' ? subscribeSystemTheme : noopSubscribe,
     readSystemPrefersDark,
@@ -141,34 +139,21 @@ export function ThemeProvider({
   const resolvedTheme: 'light' | 'dark' = isDark ? 'dark' : 'light';
 
   useEffect(() => {
-    themeRef.current = theme;
-  }, [theme]);
-
-  useEffect(() => {
     if (initialTheme !== undefined) {
-      skipInitialDomSyncRef.current = false;
+      setHasHydratedStorage(true);
       return;
     }
-    const stored = readThemePreference(storage, storageKey);
-    if (stored !== themeRef.current) {
-      skipInitialDomSyncRef.current = true;
-      setThemeState(stored);
-      return;
-    }
-    skipInitialDomSyncRef.current = false;
+    setThemeState(readThemePreference(storage, storageKey));
+    setHasHydratedStorage(true);
   }, [initialTheme, storage, storageKey]);
 
   useEffect(() => {
-    if (typeof document === 'undefined') {
-      return;
-    }
-    if (skipInitialDomSyncRef.current) {
-      skipInitialDomSyncRef.current = false;
+    if (!hasHydratedStorage || typeof document === 'undefined') {
       return;
     }
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.style.colorScheme = resolvedTheme;
-  }, [isDark, resolvedTheme]);
+  }, [hasHydratedStorage, isDark, resolvedTheme]);
 
   const setTheme = useCallback(
     (preference: ThemePreference): void => {

@@ -1,4 +1,4 @@
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
@@ -230,6 +230,61 @@ describe('ThemeProvider and useTheme', () => {
     const { result } = renderHook(() => useTheme(), { wrapper });
     expect(result.current.theme).toBe('dark');
     expect(result.current.resolvedTheme).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe('dark');
+  });
+
+  it('reconciles stale .dark class and colorScheme for same-polarity stored light preference', () => {
+    const media = installFakeColorScheme(false);
+    const storage = createFakeStorage({ 'rubric-theme': 'light' });
+    document.documentElement.classList.add('dark');
+    let unmount = (): void => {};
+
+    try {
+      const wrapper = ({ children }: { readonly children: ReactNode }) => (
+        <ThemeProvider storage={storage}>{children}</ThemeProvider>
+      );
+      const rendered = renderHook(() => useTheme(), { wrapper });
+      unmount = rendered.unmount;
+
+      expect(rendered.result.current.theme).toBe('light');
+      expect(rendered.result.current.resolvedTheme).toBe('light');
+      expect(document.documentElement.classList.contains('dark')).toBe(false);
+      expect(document.documentElement.style.colorScheme).toBe('light');
+    } finally {
+      unmount();
+      media.restore();
+    }
+  });
+
+  it('updates theme, classList, and colorScheme when storageKey changes post-mount', () => {
+    const storage = createFakeStorage({
+      'key-a': 'light',
+      'key-b': 'dark',
+    });
+
+    function ThemeSnapshot() {
+      const { theme, resolvedTheme } = useTheme();
+      return <span data-testid="snapshot">{`${theme}:${resolvedTheme}`}</span>;
+    }
+
+    const { rerender } = render(
+      <ThemeProvider storage={storage} storageKey="key-a">
+        <ThemeSnapshot />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId('snapshot').textContent).toBe('light:light');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(document.documentElement.style.colorScheme).toBe('light');
+
+    rerender(
+      <ThemeProvider storage={storage} storageKey="key-b">
+        <ThemeSnapshot />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId('snapshot').textContent).toBe('dark:dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(document.documentElement.style.colorScheme).toBe('dark');
   });
