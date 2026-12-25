@@ -385,7 +385,9 @@ describe('Steps, DocsTabs, DocsCardGrid, and ResponsiveTable', () => {
     );
 
     expect(container.querySelector('[data-slot="docs-card-grid"]')).not.toBeNull();
-    expect(screen.getByText('Static card')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Static card' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Anchor card' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Router card' })).toBeTruthy();
 
     const anchor = screen.getByRole('link', { name: /Anchor card/ });
     expect(anchor.getAttribute('href')).toBe('/docs/start');

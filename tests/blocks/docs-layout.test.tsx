@@ -349,7 +349,9 @@ describe('DocsLayout', () => {
     expect(container.querySelector('.rubric-prose')).not.toBeNull();
     expect(screen.getByText('Edit this page')).toBeTruthy();
 
-    const openMenu = screen.getByRole('button', { name: 'Open navigation' });
+    const openMenu = screen.getByRole('button', { name: 'Open navigation: Rubric Docs' });
+    expect(openMenu.getAttribute('aria-label')).toContain('Open navigation');
+    expect(openMenu.getAttribute('aria-label')).toContain('Rubric Docs');
     expect(openMenu.textContent).toContain('Rubric Docs');
 
     await user.click(openMenu);
