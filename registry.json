@@ -519,6 +519,188 @@
           "type": "registry:lib"
         }
       ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Density-bound action button with Base UI polymorphic render support and explicit transitions.",
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Compact status and metadata label with six pure OKLCH semantic variants.",
+      "dependencies": ["class-variance-authority"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "Accessible callout banner with title, description, and OKLCH semantic variants.",
+      "dependencies": ["class-variance-authority"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/alert.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Neutral loading placeholder matching reduced-motion defaults.",
+      "dependencies": [],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/skeleton.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "Monospace keyboard shortcut cap primitive.",
+      "dependencies": [],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Density-bound text input built on Base UI Input.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Auto-sizing multi-line text input matching Input tokens and focus rings.",
+      "dependencies": [],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Accessible toggle switch built on Base UI Switch with a spring-driven layout thumb.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group",
+      "description": "Accessible radio group built on Base UI Radio with an animated indicator dot.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Structured surface container with automatic action-column header layout.",
+      "dependencies": [],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "Horizontal or vertical divider built on Base UI Separator.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/separator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Responsive tabular data primitives with tabular numerals and subtle row states.",
+      "dependencies": [],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/table.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll Area",
+      "description": "Custom scroll container built on Base UI ScrollArea with hover-reveal scrollbars.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/scroll-area.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
