@@ -7,7 +7,7 @@ import { RUBRIC_MOTION, useRubricTransition } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 const SWITCH_ROOT_CLASS = [
-  'peer group/switch relative inline-flex h-[18px] w-[32px] shrink-0 cursor-pointer items-center justify-start rounded-full border border-transparent bg-input p-0.5',
+  'peer group/switch relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center justify-start rounded-full border border-transparent bg-input p-0.5',
   'transition-[background-color,border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
   'data-[checked]:justify-end data-[checked]:bg-primary',
   'outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-1 focus-visible:ring-offset-background',

@@ -137,8 +137,13 @@ describe('Switch', () => {
     );
 
     const toggle = screen.getByRole('switch', { name: 'Enable notifications' });
+    const thumb = container.querySelector('[data-slot="switch-thumb"]');
     expect(toggle.dataset['slot']).toBe('switch');
-    expect(container.querySelector('[data-slot="switch-thumb"]')).not.toBeNull();
+    expect(toggle.className).toContain('h-5');
+    expect(toggle.className).toContain('w-9');
+    expect(toggle.className).toContain('p-0.5');
+    expect(thumb).not.toBeNull();
+    expect(thumb?.className).toContain('size-3.5');
     expect(toggle.getAttribute('aria-checked')).toBe('false');
     expect(toggle.hasAttribute('data-unchecked')).toBe(true);
 
