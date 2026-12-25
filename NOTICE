@@ -1,0 +1,27 @@
+Rubric
+Copyright 2026 Judex Labs
+
+This repository powers the public @rubric React UI registry hosted at
+https://rubric.judexlabs.com (https://github.com/judexlabs/rubric).
+
+## Trademarks & Brand Reservation
+
+"Judex", "Judex Labs", "Rubric", and associated logos, wordmarks, icons, and
+brand assets are trademarks or reserved marks of Judex Labs. All rights in
+these marks are reserved.
+
+The MIT License (`LICENSE`) does not grant any right or license to use
+Judex Labs trademarks, logos, or brand assets beyond reasonable and customary
+nominative attribution required to describe the origin of the work or to
+reproduce this NOTICE file.
+
+## Self-Hosted Fonts (SIL OFL-1.1)
+
+The preview application bundles the following open-source variable typefaces
+via `@fontsource-variable/*`, each licensed under the SIL Open Font License,
+Version 1.1 (`OFL-1.1`, https://openfontlicense.org/):
+
+- **Inter** — Copyright 2020 The Inter Project Authors
+  (https://github.com/rsms/inter) — SIL Open Font License 1.1.
+- **JetBrains Mono** — Copyright 2020 The JetBrains Mono Project Authors
+  (https://github.com/JetBrains/JetBrainsMono) — SIL Open Font License 1.1.

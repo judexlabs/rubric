@@ -1,0 +1,10 @@
+node_modules/
+dist/
+app/dist/
+app/public/r/
+.wrangler/
+.superpowers/
+.env*
+!.env.example
+.DS_Store
+coverage/
