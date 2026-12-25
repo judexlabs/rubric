@@ -141,6 +141,13 @@
   --ring: oklch(0.58 0.008 85);
 }
 
+[data-density='compact'] {
+  --control-h-xs: 22px;
+  --control-h-sm: 24px;
+  --control-h-md: 28px;
+  --control-h-lg: 32px;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -163,13 +170,6 @@
 
   #root {
     isolation: isolate;
-  }
-
-  [data-density='compact'] {
-    --control-h-xs: 22px;
-    --control-h-sm: 24px;
-    --control-h-md: 28px;
-    --control-h-lg: 32px;
   }
 
   @media (prefers-reduced-motion: no-preference) {
