@@ -63,7 +63,7 @@ export function CodeBlock({
           <CopyButton text={codeText} />
         </div>
       ) : (
-        <CopyButton text={codeText} className="absolute top-2 right-2 z-10" />
+        <CopyButton text={codeText} variant="outline" className="absolute top-2 right-2 z-10" />
       )}
       <pre
         data-slot="code-block-pre"

@@ -1,7 +1,7 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { Callout } from '@/components/rubric/docs/callout';
 import { DocsCard, DocsCardGrid } from '@/components/rubric/docs/card-grid';
 import { CodeBlock } from '@/components/rubric/docs/code-block';
@@ -129,6 +129,92 @@ describe('CopyButton', () => {
     });
     expect(button.getAttribute('aria-label')).toBe('Clipboard blocked');
   });
+
+  it('resets status to idle and clears role="status" after 2000ms', async () => {
+    vi.useFakeTimers();
+    try {
+      render(<CopyButton text="pnpm test" writeText={async () => {}} />);
+
+      const button = screen.getByRole('button', { name: 'Copy code' });
+      const status = screen.getByRole('status');
+
+      await act(async () => {
+        fireEvent.click(button);
+        await Promise.resolve();
+      });
+
+      expect(button.dataset['copyStatus']).toBe('copied');
+      expect(button.getAttribute('aria-label')).toBe('Copied');
+      expect(status.textContent).toBe('Copied');
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1999);
+      });
+      expect(button.dataset['copyStatus']).toBe('copied');
+      expect(status.textContent).toBe('Copied');
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
+      expect(button.dataset['copyStatus']).toBe('idle');
+      expect(button.getAttribute('aria-label')).toBe('Copy code');
+      expect(status.textContent).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('clears the reset timer and ignores pending writes after unmount', async () => {
+    vi.useFakeTimers();
+    const consoleErrors: unknown[] = [];
+    const originalError = console.error;
+    console.error = (...args: unknown[]) => {
+      consoleErrors.push(args);
+    };
+
+    try {
+      const timerView = render(<CopyButton text="reset" writeText={async () => {}} />);
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+        await Promise.resolve();
+      });
+
+      expect(vi.getTimerCount()).toBe(1);
+      timerView.unmount();
+      expect(vi.getTimerCount()).toBe(0);
+
+      let resolveWrite: (() => void) | undefined;
+      const pendingWrite = new Promise<void>((resolve) => {
+        resolveWrite = resolve;
+      });
+
+      const pendingView = render(
+        <CopyButton
+          text="pending"
+          writeText={async () => {
+            await pendingWrite;
+          }}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+      pendingView.unmount();
+
+      await act(async () => {
+        resolveWrite?.();
+        await Promise.resolve();
+        await Promise.resolve();
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+
+      expect(vi.getTimerCount()).toBe(0);
+      expect(consoleErrors).toEqual([]);
+    } finally {
+      console.error = originalError;
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('CodeBlock', () => {
@@ -177,6 +263,8 @@ describe('CodeBlock', () => {
 
       const copyButtons = screen.getAllByRole('button', { name: 'Copy code' });
       expect(copyButtons).toHaveLength(3);
+      expect(copyButtons[2]?.className).toContain('bg-background');
+      expect(copyButtons[2]?.className).toContain('border-border');
       const firstButton = copyButtons[0];
       expect(firstButton).toBeDefined();
       if (firstButton !== undefined) {
