@@ -64,7 +64,6 @@ const FIXTURES: readonly FixtureSpec[] = [
       '@/shared/cn': ['./src/shared/cn.ts'],
       '@/shared/*': ['./src/shared/*'],
       '@/components/*': ['./src/components/*'],
-      '@/lib/*': ['./src/lib/*'],
       '@/*': ['./src/*'],
     },
     viteAliases: [
@@ -72,10 +71,11 @@ const FIXTURES: readonly FixtureSpec[] = [
       { find: '@/shared/cn', target: 'src/shared/cn.ts' },
       { find: '@/shared', target: 'src/shared' },
       { find: '@/components', target: 'src/components' },
-      { find: '@/lib', target: 'src/lib' },
     ],
     expectedPaths: [
       'src/ui/button.tsx',
+      // WHY: Verified shadcn@4.24.1 placement: registry:lib utils.ts lands at <aliases.lib>/utils.ts even when aliases.utils is @/shared/cn.
+      'src/shared/utils.ts',
       'src/shared/motion.ts',
       'src/shared/theme.ts',
       'src/components/rubric/docs/docs-layout.tsx',
@@ -335,6 +335,7 @@ function writeFixtureScaffold(
   if (fixture.precreateUtilsPath !== undefined) {
     const utilsAbsPath = path.join(fixtureDir, fixture.precreateUtilsPath);
     fs.mkdirSync(path.dirname(utilsAbsPath), { recursive: true });
+    // WHY: Realistic pre-existing custom cn module matching aliases.utils when it differs from <aliases.lib>/utils.
     fs.writeFileSync(
       utilsAbsPath,
       "import { clsx, type ClassValue } from 'clsx';\nimport { twMerge } from 'tailwind-merge';\nexport function cn(...inputs: ClassValue[]): string { return twMerge(clsx(inputs)); }\n",

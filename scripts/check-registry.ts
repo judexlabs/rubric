@@ -15,6 +15,8 @@ interface RegistryItem {
   readonly extends?: string;
   readonly dependencies?: readonly string[];
   readonly registryDependencies?: readonly string[];
+  readonly css?: Readonly<Record<string, unknown>>;
+  readonly cssVars?: Readonly<Record<string, unknown>>;
   readonly files?: readonly RegistryFileEntry[];
 }
 
@@ -30,6 +32,11 @@ interface CompiledRegistryFile {
 
 interface CompiledRegistryItem {
   readonly name: string;
+  readonly extends?: string;
+  readonly dependencies?: readonly string[];
+  readonly registryDependencies?: readonly string[];
+  readonly css?: Readonly<Record<string, unknown>>;
+  readonly cssVars?: Readonly<Record<string, unknown>>;
   readonly files?: readonly CompiledRegistryFile[];
 }
 
@@ -71,29 +78,19 @@ const BANNED_PATTERNS: readonly BannedPatternRule[] = [
 ];
 
 function stripQuotes(literal: string): string | null {
-  if (literal.length < 2) {
+  if (literal.length < 2) return null;
+  const first = literal[0];
+  if ((first !== "'" && first !== '"' && first !== '`') || first !== literal[literal.length - 1]) {
     return null;
   }
-  const first = literal[0];
-  const last = literal[literal.length - 1];
-  if ((first === "'" || first === '"' || first === '`') && first === last) {
-    const inner = literal.slice(1, -1);
-    if (first === '`' && inner.includes('${')) {
-      return null;
-    }
-    return inner;
-  }
-  return null;
+  const inner = literal.slice(1, -1);
+  return first === '`' && inner.includes('${') ? null : inner;
 }
 
 function normalizePackageName(specifier: string): string {
-  if (specifier.startsWith('@')) {
-    const parts = specifier.split('/');
-    const scope = parts[0] ?? '';
-    const pkg = parts[1];
-    return pkg !== undefined ? `${scope}/${pkg}` : specifier;
-  }
-  return specifier.split('/')[0] ?? specifier;
+  if (!specifier.startsWith('@')) return specifier.split('/')[0] ?? specifier;
+  const parts = specifier.split('/');
+  return parts[1] !== undefined ? `${parts[0] ?? ''}/${parts[1]}` : specifier;
 }
 
 function stripTsExtension(filePath: string): string {
@@ -111,33 +108,22 @@ function hasSameItemFile(itemFilePaths: ReadonlySet<string>, basePathWithoutExt:
 function extractModuleSpecifiers(
   filePath: string,
   sourceText: string,
-): {
-  readonly specifiers: string[];
-  readonly parseErrors: string[];
-} {
+): { readonly specifiers: string[]; readonly parseErrors: string[] } {
   const result = parseSync(filePath, sourceText);
-  const parseErrors = result.errors.map((err) => err.message);
   const specifiers: string[] = [];
-
-  for (const entry of result.module.staticImports) {
-    specifiers.push(entry.moduleRequest.value);
-  }
+  for (const entry of result.module.staticImports) specifiers.push(entry.moduleRequest.value);
   for (const exportGroup of result.module.staticExports) {
     for (const entry of exportGroup.entries) {
-      if (entry.moduleRequest !== null) {
-        specifiers.push(entry.moduleRequest.value);
-      }
+      if (entry.moduleRequest !== null) specifiers.push(entry.moduleRequest.value);
     }
   }
   for (const dyn of result.module.dynamicImports) {
-    const raw = sourceText.slice(dyn.moduleRequest.start, dyn.moduleRequest.end).trim();
-    const unquoted = stripQuotes(raw);
-    if (unquoted !== null) {
-      specifiers.push(unquoted);
-    }
+    const unquoted = stripQuotes(
+      sourceText.slice(dyn.moduleRequest.start, dyn.moduleRequest.end).trim(),
+    );
+    if (unquoted !== null) specifiers.push(unquoted);
   }
-
-  return { specifiers, parseErrors };
+  return { specifiers, parseErrors: result.errors.map((err) => err.message) };
 }
 
 function scanBannedPatterns(
@@ -263,6 +249,27 @@ function validateSpecifier(
   }
 }
 
+const METADATA_PARITY_FIELDS = [
+  'extends',
+  'dependencies',
+  'registryDependencies',
+  'css',
+  'cssVars',
+] as const;
+
+function canonicalJson(value: unknown): string {
+  if (value === undefined || value === null) return 'null';
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (typeof value === 'object') {
+    const record = value as Readonly<Record<string, unknown>>;
+    const entries = Object.keys(record)
+      .toSorted()
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`);
+    return `{${entries.join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
 function validateCompiledParity(
   item: RegistryItem,
   sourceFiles: Readonly<Record<string, string>>,
@@ -279,16 +286,23 @@ function validateCompiledParity(
     return;
   }
 
+  for (const field of METADATA_PARITY_FIELDS) {
+    if (canonicalJson(item[field]) !== canonicalJson(compiled[field])) {
+      violations.push({
+        rule: 'compiled-metadata-mismatch',
+        item: item.name,
+        message: `Compiled "${item.name}.json" field "${field}" does not match registry.json.`,
+      });
+    }
+  }
+
   const compiledByPath = new Map<string, string | undefined>();
   for (const file of compiled.files ?? []) {
     compiledByPath.set(file.path, file.content);
   }
-
   for (const entry of item.files ?? []) {
     const sourceContent = sourceFiles[entry.path];
-    if (sourceContent === undefined) {
-      continue;
-    }
+    if (sourceContent === undefined) continue;
     if (!compiledByPath.has(entry.path)) {
       violations.push({
         rule: 'missing-compiled-file',
@@ -296,10 +310,7 @@ function validateCompiledParity(
         file: entry.path,
         message: `Compiled item "${item.name}.json" is missing file entry "${entry.path}".`,
       });
-      continue;
-    }
-    const compiledContent = compiledByPath.get(entry.path);
-    if (compiledContent !== sourceContent) {
+    } else if (compiledByPath.get(entry.path) !== sourceContent) {
       violations.push({
         rule: 'compiled-content-mismatch',
         item: item.name,
@@ -324,6 +335,17 @@ export function validateRegistryFiles(input: RegistryCheckInput): RegistryViolat
         item: item.name,
         message: `Style item "${item.name}" must set "extends": "none".`,
       });
+    }
+    if (item.css !== undefined) {
+      scanBannedPatterns('registry.json#css', JSON.stringify(item.css), item.name, violations);
+    }
+    if (item.cssVars !== undefined) {
+      scanBannedPatterns(
+        'registry.json#cssVars',
+        JSON.stringify(item.cssVars),
+        item.name,
+        violations,
+      );
     }
 
     const itemDependencies = new Set(item.dependencies ?? []);

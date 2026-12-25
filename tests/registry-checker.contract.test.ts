@@ -82,25 +82,34 @@ function createValidInput(): RegistryCheckInput {
       'registry/default/blocks/docs/code-block.tsx': codeBlockSource,
     },
     compiledItems: {
-      style: { name: 'style', files: [] },
+      style: { name: 'style', extends: 'none', files: [] },
       utils: {
         name: 'utils',
+        dependencies: ['clsx'],
         files: [{ path: 'registry/default/lib/utils.ts', content: utilsSource }],
       },
       button: {
         name: 'button',
+        dependencies: ['@base-ui/react'],
+        registryDependencies: ['@rubric/utils'],
         files: [{ path: 'registry/default/ui/button.tsx', content: buttonSource }],
       },
       'copy-button': {
         name: 'copy-button',
+        dependencies: ['motion'],
+        registryDependencies: ['@rubric/button'],
         files: [{ path: 'registry/default/blocks/docs/copy-button.tsx', content: copySource }],
       },
       'code-block': {
         name: 'code-block',
+        dependencies: [],
+        registryDependencies: ['@rubric/utils', '@rubric/copy-button'],
         files: [{ path: 'registry/default/blocks/docs/code-block.tsx', content: codeBlockSource }],
       },
       docs: {
         name: 'docs',
+        dependencies: ['motion'],
+        registryDependencies: ['@rubric/utils', '@rubric/button'],
         files: [
           { path: 'registry/default/blocks/docs/copy-button.tsx', content: copySource },
           { path: 'registry/default/blocks/docs/code-block.tsx', content: codeBlockSource },
@@ -255,6 +264,79 @@ describe('validateRegistryFiles', () => {
     });
     expect(
       violations.some((v) => v.item === 'utils' && v.rule === 'compiled-content-mismatch'),
+    ).toBe(true);
+  });
+
+  it('flags banned patterns inside inline css/cssVars and compiled metadata mismatches', () => {
+    const input = createValidInput();
+    const styleWithBadCss = {
+      name: 'style',
+      type: 'registry:style',
+      extends: 'none',
+      css: { '@import "tw-animate-css"': {}, '.bad': { '@apply transition-all': {} } },
+      cssVars: { light: { path: '/Users/example/local' } },
+    };
+    const items = input.manifest.items.map((item) =>
+      item.name === 'style' ? styleWithBadCss : item,
+    );
+    const violations = validateRegistryFiles({
+      ...input,
+      manifest: { ...input.manifest, items },
+      compiledItems: {
+        ...input.compiledItems,
+        style: {
+          name: 'style',
+          extends: 'shadcn',
+          css: { '.drifted': {} },
+          files: [],
+        },
+        utils: {
+          name: 'utils',
+          dependencies: ['tailwind-merge'],
+          files: input.compiledItems?.['utils']?.files ?? [],
+        },
+      },
+    });
+    expect(
+      violations.some(
+        (v) =>
+          v.item === 'style' && v.rule === 'banned-pattern' && v.message.includes('tw-animate-css'),
+      ),
+    ).toBe(true);
+    expect(
+      violations.some(
+        (v) =>
+          v.item === 'style' && v.rule === 'banned-pattern' && v.message.includes('transition-all'),
+      ),
+    ).toBe(true);
+    expect(
+      violations.some(
+        (v) => v.item === 'style' && v.rule === 'banned-pattern' && v.message.includes('/Users/'),
+      ),
+    ).toBe(true);
+    expect(
+      violations.some(
+        (v) =>
+          v.item === 'style' &&
+          v.rule === 'compiled-metadata-mismatch' &&
+          v.message.includes('extends'),
+      ),
+    ).toBe(true);
+    expect(
+      violations.some(
+        (v) =>
+          v.item === 'style' &&
+          v.rule === 'compiled-metadata-mismatch' &&
+          v.message.includes('css'),
+      ),
+    ).toBe(true);
+    expect(
+      violations.some(
+        (v) =>
+          v.item === 'utils' &&
+          v.rule === 'compiled-metadata-mismatch' &&
+          v.message.includes('dependencies'),
+      ),
     ).toBe(true);
   });
 });
