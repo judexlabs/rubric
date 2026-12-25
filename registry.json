@@ -844,6 +844,113 @@
           "target": "components/rubric/docs/code-block.tsx"
         }
       ]
+    },
+    {
+      "name": "docs",
+      "type": "registry:block",
+      "title": "Documentation Kit",
+      "description": "Complete 16-file documentation shell and MDX node suite with motion-bridged navigation, safe search dialog, and theme switcher.",
+      "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "@rubric/utils",
+        "@rubric/motion",
+        "@rubric/theme",
+        "@rubric/alert",
+        "@rubric/badge",
+        "@rubric/button",
+        "@rubric/card",
+        "@rubric/collapsible",
+        "@rubric/dialog",
+        "@rubric/dropdown-menu",
+        "@rubric/input",
+        "@rubric/kbd",
+        "@rubric/scroll-area",
+        "@rubric/separator",
+        "@rubric/sheet",
+        "@rubric/tabs"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/docs/callout.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/callout.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/docs-badge.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/docs-badge.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/copy-button.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/copy-button.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/code-block.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/code-block.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/steps.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/steps.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/docs-tabs.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/docs-tabs.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/card-grid.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/card-grid.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/responsive-table.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/responsive-table.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/docs-breadcrumbs.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/docs-breadcrumbs.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/docs-pagination.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/docs-pagination.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/docs-sidebar.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/docs-sidebar.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/docs-toc.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/docs-toc.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/docs-layout.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/docs-layout.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/search-helpers.ts",
+          "type": "registry:component",
+          "target": "components/rubric/docs/search-helpers.ts"
+        },
+        {
+          "path": "registry/default/blocks/docs/docs-search-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/docs-search-dialog.tsx"
+        },
+        {
+          "path": "registry/default/blocks/docs/theme-switcher.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/theme-switcher.tsx"
+        }
+      ]
     }
   ]
 }
