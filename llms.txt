@@ -1,0 +1,75 @@
+# Rubric
+
+> Standalone React 19 UI registry (`@rubric`) built by Judex Labs on `@base-ui/react`, `motion`, Tailwind CSS v4, and pure neutral OKLCH tokens.
+
+Registry endpoint: `https://rubric.judexlabs.com/r/{name}.json`
+
+## Registry Packages
+
+- `@rubric/style` (`registry:style`): Pure neutral OKLCH light/dark tokens, density control variables, reduced-motion defaults, and `@layer components` styles (`.rubric-prose`, `.rubric-steps`, `.rubric-scroll`, `.rubric-numeric`, `.shiki`).
+- `@rubric/theme-paper` (`registry:theme`): Optional warm Paper light & Obsidian dark theme override with neutral ink `--primary` and vermilion `--destructive`.
+- `@rubric/utils` (`registry:lib`): `cn(...inputs)` class-merging utility (`clsx` + `tailwind-merge`).
+- `@rubric/motion` (`registry:lib`): `RUBRIC_MOTION`, `useRubricTransition`, `useControllableOpen`, `OverlayOpenProvider`, `useOverlayOpen`, `RubricMotionProvider`.
+- `@rubric/theme` (`registry:lib`): `ThemeProvider`, `useTheme`, `readThemePreference`, `writeThemePreference`, `resolveIsDark`, `ThemePreference`.
+- `@rubric/callout` (`registry:block`): Standalone four-tone documentation callout.
+- `@rubric/copy-button` (`registry:block`): Clipboard button with animated icon morph and live status announcement.
+- `@rubric/code-block` (`registry:block`): Scrollable code block with title/language header and `CopyButton`.
+- `@rubric/docs` (`registry:block`): Complete 16-file documentation shell (`DocsLayout`, `DocsSidebar`, `DocsToc`, `DocsBreadcrumbs`, `DocsPagination`, `DocsSearchDialog`, `renderSafeMarkedExcerpt`, `normalizeSafeDocsUrl`, `ThemeSwitcher`, `DocsTabs`, `DocsTabItem`, `DocsCardGrid`, `DocsCard`, `DocsBadge`, `ResponsiveTable`, `Steps`, `Callout`, `CodeBlock`, `CopyButton`).
+
+## Layer 1 UI Primitives (20)
+
+All 20 `registry:ui` items live at `https://rubric.judexlabs.com/r/{name}.json`:
+
+- `alert` — `Alert`, `AlertTitle`, `AlertDescription`
+- `badge` — `Badge`, `badgeVariants`
+- `button` — `Button`, `buttonVariants`
+- `card` — `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`
+- `collapsible` — `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`
+- `dialog` — `Dialog`, `DialogTrigger`, `DialogClose`, `DialogPortal`, `DialogOverlay`, `DialogContent`, `DialogHeader`, `DialogFooter`, `DialogTitle`, `DialogDescription`
+- `dropdown-menu` — `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuLabel`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`
+- `input` — `Input`
+- `kbd` — `Kbd`
+- `popover` — `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverTitle`, `PopoverDescription`, `PopoverClose`
+- `radio-group` — `RadioGroup`, `RadioGroupItem`
+- `scroll-area` — `ScrollArea`, `ScrollBar`
+- `separator` — `Separator`
+- `sheet` — `Sheet`, `SheetTrigger`, `SheetClose`, `SheetPortal`, `SheetOverlay`, `SheetContent`, `SheetHeader`, `SheetFooter`, `SheetTitle`, `SheetDescription`
+- `skeleton` — `Skeleton`
+- `switch` — `Switch`
+- `table` — `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
+- `tabs` — `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`
+- `textarea` — `Textarea`
+- `tooltip` — `TooltipProvider`, `Tooltip`, `TooltipTrigger`, `TooltipContent`
+
+## Core CSS Tokens
+
+- Surfaces & ink: `--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`, `--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`, `--accent-foreground`
+- Status & borders: `--destructive`, `--destructive-foreground`, `--success`, `--warning`, `--border`, `--input`, `--ring`
+- Density heights: `--control-h-xs`, `--control-h-sm`, `--control-h-md`, `--control-h-lg` (override with `[data-density="compact"]`)
+- Dark mode selector: `.dark` or `[data-theme="dark"]`
+- Motion tokens: `--duration-fast` (`140ms`), `--duration-normal` (`200ms`), `--ease-out`
+
+## Forbidden Patterns
+
+- Do NOT depend on `tw-animate-css`, `shadcn/tailwind.css`, or `radix-ui`.
+- Do NOT use `transition-all`; specify explicit CSS transition properties.
+- Do NOT use `dangerouslySetInnerHTML` or unnormalized URLs from external/search inputs.
+- Do NOT use `overflow-x: hidden` or `100vw` (use `overflow-x: clip`).
+- Do NOT hardcode non-semantic palette classes (`bg-white`, `bg-zinc-*`, `emerald-*`, `amber-*`).
+- Do NOT load external font CDNs; self-host `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono`.
+
+## Install Examples
+
+```bash
+# Base design tokens and prose styles
+npx shadcn@latest add https://rubric.judexlabs.com/r/style.json
+
+# Optional Paper & Obsidian theme preset
+npx shadcn@latest add https://rubric.judexlabs.com/r/theme-paper.json
+
+# Individual UI primitive
+npx shadcn@latest add https://rubric.judexlabs.com/r/button.json
+
+# Full documentation shell and MDX blocks
+npx shadcn@latest add https://rubric.judexlabs.com/r/docs.json
+```
