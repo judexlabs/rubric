@@ -131,7 +131,7 @@ describe('CopyButton', () => {
   });
 
   it('resets status to idle and clears role="status" after 2000ms', async () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
       render(<CopyButton text="pnpm test" writeText={async () => {}} />);
 
@@ -165,7 +165,28 @@ describe('CopyButton', () => {
   });
 
   it('clears the reset timer and ignores pending writes after unmount', async () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    // WHY: jsdom implements requestAnimationFrame with setTimeout(16.667ms), so track only the 2000ms reset timer.
+    const originalSetTimeout = globalThis.setTimeout;
+    const originalClearTimeout = globalThis.clearTimeout;
+    const activeResetTimers = new Set<unknown>();
+    globalThis.setTimeout = new Proxy(originalSetTimeout, {
+      apply(target, thisArg, argArray: unknown[]) {
+        const id: unknown = Reflect.apply(target, thisArg, argArray);
+        if (argArray[1] === 2000) {
+          activeResetTimers.add(id);
+        }
+        return id;
+      },
+    });
+    globalThis.clearTimeout = new Proxy(originalClearTimeout, {
+      apply(target, thisArg, argArray: unknown[]) {
+        if (argArray[0] !== undefined) {
+          activeResetTimers.delete(argArray[0]);
+        }
+        return Reflect.apply(target, thisArg, argArray);
+      },
+    });
     const consoleErrors: unknown[] = [];
     const originalError = console.error;
     console.error = (...args: unknown[]) => {
@@ -180,9 +201,9 @@ describe('CopyButton', () => {
         await Promise.resolve();
       });
 
-      expect(vi.getTimerCount()).toBe(1);
+      expect(activeResetTimers.size).toBe(1);
       timerView.unmount();
-      expect(vi.getTimerCount()).toBe(0);
+      expect(activeResetTimers.size).toBe(0);
 
       let resolveWrite: (() => void) | undefined;
       const pendingWrite = new Promise<void>((resolve) => {
@@ -208,10 +229,12 @@ describe('CopyButton', () => {
         await vi.advanceTimersByTimeAsync(2000);
       });
 
-      expect(vi.getTimerCount()).toBe(0);
+      expect(activeResetTimers.size).toBe(0);
       expect(consoleErrors).toEqual([]);
     } finally {
       console.error = originalError;
+      globalThis.setTimeout = originalSetTimeout;
+      globalThis.clearTimeout = originalClearTimeout;
       vi.useRealTimers();
     }
   });

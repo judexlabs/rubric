@@ -63,7 +63,7 @@ function RubricPreviewShell(): ReactElement {
     const targetHash = hashIndex >= 0 ? url.slice(hashIndex) : '#overview';
     setActiveHref(targetHash);
     const targetId = targetHash.replace(/^#/, '');
-    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById(targetId)?.scrollIntoView();
   }, []);
 
   const toggleDensity = useCallback((): void => {

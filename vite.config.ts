@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import remandLintAll from '@judexlabs/remand-lint/oxlint/all' with { type: 'json' };
 import tailwindcss from '@tailwindcss/vite';
@@ -23,7 +24,20 @@ const isVitest = process.env['VITEST'] === 'true';
 export default defineConfig({
   root: isVitest ? import.meta.dirname : 'app',
   publicDir: 'public',
-  plugins: isVitest ? [viteReact()] : [viteReact(), tailwindcss()],
+  plugins: isVitest
+    ? [viteReact()]
+    : [
+        viteReact(),
+        tailwindcss(),
+        {
+          name: 'copy-llms-txt',
+          apply: 'build',
+          generateBundle(): void {
+            const source = fs.readFileSync(path.resolve(import.meta.dirname, 'llms.txt'), 'utf8');
+            this.emitFile({ type: 'asset', fileName: 'llms.txt', source });
+          },
+        },
+      ],
   resolve: {
     alias: registryAliases,
   },
