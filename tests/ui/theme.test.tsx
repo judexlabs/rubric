@@ -1,5 +1,6 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import {
   ThemeProvider,
@@ -206,6 +207,31 @@ describe('ThemeProvider and useTheme', () => {
       result.current.setTheme('light');
     });
     expect(storage.data.get('app-theme')).toBe('light');
+  });
+
+  it('renders system on initial pass before hydrating stored dark preference', () => {
+    const storage = createFakeStorage({ 'rubric-theme': 'dark' });
+
+    function ThemeSnapshot() {
+      const { theme, resolvedTheme } = useTheme();
+      return <span>{`${theme}:${resolvedTheme}`}</span>;
+    }
+
+    const ssrHtml = renderToString(
+      <ThemeProvider storage={storage}>
+        <ThemeSnapshot />
+      </ThemeProvider>,
+    );
+    expect(ssrHtml).toBe('<span>system:light</span>');
+
+    const wrapper = ({ children }: { readonly children: ReactNode }) => (
+      <ThemeProvider storage={storage}>{children}</ThemeProvider>
+    );
+    const { result } = renderHook(() => useTheme(), { wrapper });
+    expect(result.current.theme).toBe('dark');
+    expect(result.current.resolvedTheme).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe('dark');
   });
 
   it('throws a clear error when useTheme is called outside ThemeProvider', () => {

@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactElement,
@@ -108,6 +109,7 @@ export function writeThemePreference(
   if (target === null) {
     return;
   }
+  // WHY: Best-effort theme persistence must not throw in private browsing or restricted iframes.
   tryPersistTheme(target, storageKey, preference);
 }
 
@@ -127,9 +129,9 @@ export function ThemeProvider({
   storageKey = DEFAULT_THEME_STORAGE_KEY,
   storage,
 }: ThemeProviderProps): ReactElement {
-  const [theme, setThemeState] = useState<ThemePreference>(
-    () => initialTheme ?? readThemePreference(storage, storageKey),
-  );
+  const [theme, setThemeState] = useState<ThemePreference>(initialTheme ?? 'system');
+  const themeRef = useRef<ThemePreference>(theme);
+  const skipInitialDomSyncRef = useRef(initialTheme === undefined);
   const systemPrefersDark = useSyncExternalStore(
     theme === 'system' ? subscribeSystemTheme : noopSubscribe,
     readSystemPrefersDark,
@@ -139,7 +141,29 @@ export function ThemeProvider({
   const resolvedTheme: 'light' | 'dark' = isDark ? 'dark' : 'light';
 
   useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    if (initialTheme !== undefined) {
+      skipInitialDomSyncRef.current = false;
+      return;
+    }
+    const stored = readThemePreference(storage, storageKey);
+    if (stored !== themeRef.current) {
+      skipInitialDomSyncRef.current = true;
+      setThemeState(stored);
+      return;
+    }
+    skipInitialDomSyncRef.current = false;
+  }, [initialTheme, storage, storageKey]);
+
+  useEffect(() => {
     if (typeof document === 'undefined') {
+      return;
+    }
+    if (skipInitialDomSyncRef.current) {
+      skipInitialDomSyncRef.current = false;
       return;
     }
     document.documentElement.classList.toggle('dark', isDark);

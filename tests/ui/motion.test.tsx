@@ -174,10 +174,13 @@ describe('useRubricTransition', () => {
     const media = installFakeMatchMedia({
       '(prefers-reduced-motion: reduce)': true,
     });
+    let unmount = (): void => {};
     try {
-      const { result } = renderHook(() => useRubricTransition(RUBRIC_MOTION.snappy));
-      expect(result.current).toEqual({ duration: 0.01 });
+      const rendered = renderHook(() => useRubricTransition(RUBRIC_MOTION.snappy));
+      unmount = rendered.unmount;
+      expect(rendered.result.current).toEqual({ duration: 0.01 });
     } finally {
+      unmount();
       media.restore();
     }
   });
@@ -186,15 +189,18 @@ describe('useRubricTransition', () => {
     const media = installFakeMatchMedia({
       '(prefers-reduced-motion: reduce)': false,
     });
+    let unmount = (): void => {};
     try {
-      const { result } = renderHook(() => useRubricTransition(RUBRIC_MOTION.snappy));
-      expect(result.current).toBe(RUBRIC_MOTION.snappy);
+      const rendered = renderHook(() => useRubricTransition(RUBRIC_MOTION.snappy));
+      unmount = rendered.unmount;
+      expect(rendered.result.current).toBe(RUBRIC_MOTION.snappy);
 
       act(() => {
         media.setMatches('(prefers-reduced-motion: reduce)', true);
       });
-      expect(result.current).toEqual({ duration: 0.01 });
+      expect(rendered.result.current).toEqual({ duration: 0.01 });
     } finally {
+      unmount();
       media.restore();
     }
   });
