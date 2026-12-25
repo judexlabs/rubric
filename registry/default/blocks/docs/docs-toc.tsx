@@ -28,39 +28,51 @@ export function DocsToc({
 }: DocsTocProps): ReactElement | null {
   const railLayoutId = useId();
   const railTransition = useRubricTransition(RUBRIC_MOTION.snappy);
+  const entryIdsKey = entries.map((entry) => entry.id).join('\0');
   const [activeId, setActiveId] = useState<string | null>(entries[0]?.id ?? null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    setActiveId(entries[0]?.id ?? null);
-  }, [entries]);
+    const firstId = entryIdsKey.length > 0 ? (entryIdsKey.split('\0')[0] ?? null) : null;
+    setActiveId(firstId);
+  }, [entryIdsKey]);
 
   useEffect(() => {
     if (
       variant !== 'desktop' ||
-      entries.length === 0 ||
+      entryIdsKey.length === 0 ||
       typeof IntersectionObserver !== 'function'
     ) {
       return;
     }
 
-    const targets = entries
-      .map((entry) => document.getElementById(entry.id))
+    const orderedIds = entryIdsKey.split('\0');
+    const targets = orderedIds
+      .map((id) => document.getElementById(id))
       .filter((element): element is HTMLElement => element !== null);
 
     if (targets.length === 0) {
       return;
     }
 
+    const intersectingIds = new Set<string>();
     const observer = new IntersectionObserver(
       (records) => {
-        const visible = records
-          .filter((record) => record.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        const topMatch = visible[0];
+        for (const record of records) {
+          const id = record.target.id;
+          if (id.length === 0) {
+            continue;
+          }
+          if (record.isIntersecting) {
+            intersectingIds.add(id);
+          } else {
+            intersectingIds.delete(id);
+          }
+        }
 
-        if (topMatch?.target.id) {
-          setActiveId(topMatch.target.id);
+        const firstVisible = orderedIds.find((id) => intersectingIds.has(id));
+        if (firstVisible !== undefined) {
+          setActiveId(firstVisible);
         }
       },
       { rootMargin: '-80px 0px -65% 0px', threshold: 0 },
@@ -73,7 +85,7 @@ export function DocsToc({
     return () => {
       observer.disconnect();
     };
-  }, [entries, variant]);
+  }, [entryIdsKey, variant]);
 
   if (entries.length === 0) {
     return null;

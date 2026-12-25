@@ -7,6 +7,17 @@ const MARK_SEGMENT_PATTERN = /(<mark(?:\s[^>]*)?>[\s\S]*?<\/mark\s*>)/gi;
 const MARK_WRAPPER_PATTERN = /^<mark(?:\s[^>]*)?>([\s\S]*?)<\/mark\s*>$/i;
 const HTML_TAG_PATTERN = /<\/?[a-zA-Z!][^>]*>/g;
 
+function stripControlChars(value: string): string {
+  let result = '';
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code > 0x1f && code !== 0x7f) {
+      result += value[index] ?? '';
+    }
+  }
+  return result;
+}
+
 function stripControlCharsAndSpace(value: string): string {
   let result = '';
   for (let index = 0; index < value.length; index += 1) {
@@ -35,20 +46,20 @@ function stripUnsafeMarkup(value: string): string {
 }
 
 export function normalizeSafeDocsUrl(rawUrl: string): string {
-  const trimmed = rawUrl.trim();
-  if (trimmed.length === 0) {
+  const sanitized = stripControlChars(rawUrl).trim();
+  if (sanitized.length === 0) {
     return '/';
   }
 
   // WHY: Remove whitespace and ASCII control characters before scheme detection to block obfuscated javascript:/data: URLs.
-  const compact = stripControlCharsAndSpace(trimmed);
+  const compact = stripControlCharsAndSpace(sanitized);
   if (UNSAFE_SCHEME_PATTERN.test(compact)) {
     return '/';
   }
 
-  const hashIndex = trimmed.indexOf('#');
-  const hash = hashIndex >= 0 ? trimmed.slice(hashIndex) : '';
-  const pathWithQuery = hashIndex >= 0 ? trimmed.slice(0, hashIndex) : trimmed;
+  const hashIndex = sanitized.indexOf('#');
+  const hash = hashIndex >= 0 ? sanitized.slice(hashIndex) : '';
+  const pathWithQuery = hashIndex >= 0 ? sanitized.slice(0, hashIndex) : sanitized;
 
   const queryIndex = pathWithQuery.indexOf('?');
   const query = queryIndex >= 0 ? pathWithQuery.slice(queryIndex) : '';

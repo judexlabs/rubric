@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import {
@@ -56,6 +56,10 @@ describe('normalizeSafeDocsUrl', () => {
     expect(normalizeSafeDocsUrl('//evil.example/foo')).toBe('/evil.example/foo');
     expect(normalizeSafeDocsUrl('///evil.example/foo')).toBe('/evil.example/foo');
     expect(normalizeSafeDocsUrl('/\\evil.example/foo')).toBe('/evil.example/foo');
+    expect(normalizeSafeDocsUrl('/\t/evil.example/foo')).toBe('/evil.example/foo');
+    expect(normalizeSafeDocsUrl('/\n/evil.example/foo')).toBe('/evil.example/foo');
+    expect(normalizeSafeDocsUrl('/\r/evil.example/foo')).toBe('/evil.example/foo');
+    expect(normalizeSafeDocsUrl('\u0000//evil.example/foo')).toBe('/evil.example/foo');
     expect(normalizeSafeDocsUrl('javascript:alert(1)')).toBe('/');
     expect(normalizeSafeDocsUrl('  JaVaScRiPt:alert(1)')).toBe('/');
     expect(normalizeSafeDocsUrl('data:text/html,<script>alert(1)</script>')).toBe('/');
@@ -181,6 +185,45 @@ describe('DocsSearchDialog', () => {
 
     await user.keyboard('{ArrowDown}{Enter}');
     expect(navigated).toEqual(['/']);
+  });
+
+  it('ignores Enter, ArrowDown, and ArrowUp while IME composition is active', async () => {
+    const user = userEvent.setup();
+    const navigated: string[] = [];
+    const openStates: boolean[] = [];
+
+    render(
+      <DocsSearchDialog
+        open
+        onOpenChange={(next) => {
+          openStates.push(next);
+        }}
+        onSearch={async () => sampleResults}
+        onNavigate={(url) => {
+          navigated.push(url);
+        }}
+      />,
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Search documentation' });
+    await user.type(input, 'ru');
+
+    await waitFor(() => {
+      expect(screen.getByRole('listbox')).toBeTruthy();
+    });
+
+    const options = screen.getAllByRole('option');
+    expect(options[0]?.getAttribute('aria-selected')).toBe('true');
+
+    fireEvent.keyDown(input, { key: 'ArrowDown', isComposing: true });
+    expect(options[0]?.getAttribute('aria-selected')).toBe('true');
+
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    expect(navigated).toEqual([]);
+    expect(openStates).toEqual([]);
+
+    fireEvent.keyDown(input, { key: 'ArrowUp', isComposing: true });
+    expect(options[0]?.getAttribute('aria-selected')).toBe('true');
   });
 
   it('transitions to unavailable status when onSearch rejects', async () => {

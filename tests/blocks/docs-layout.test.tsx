@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
@@ -175,6 +175,124 @@ describe('DocsToc', () => {
     await waitFor(() => {
       expect(trigger.getAttribute('aria-expanded')).toBe('false');
     });
+  });
+
+  it('tracks intersecting headings in document order and preserves activeId across identical entry re-renders', () => {
+    const originalObserver = globalThis.IntersectionObserver;
+    let observerCallback: IntersectionObserverCallback | null = null;
+    let observeCount = 0;
+    let disconnectCount = 0;
+
+    class FakeIntersectionObserver implements IntersectionObserver {
+      readonly root = null;
+      readonly rootMargin = '';
+      readonly scrollMargin = '';
+      readonly thresholds: readonly number[] = [0];
+
+      constructor(callback: IntersectionObserverCallback) {
+        observerCallback = callback;
+      }
+
+      observe(): void {
+        observeCount += 1;
+      }
+
+      unobserve(): void {}
+
+      disconnect(): void {
+        disconnectCount += 1;
+      }
+
+      takeRecords(): IntersectionObserverEntry[] {
+        return [];
+      }
+    }
+
+    globalThis.IntersectionObserver = FakeIntersectionObserver;
+    try {
+      const { rerender } = render(
+        <div>
+          <h2 id="overview">Overview</h2>
+          <h3 id="props">Props</h3>
+          <h2 id="examples">Examples</h2>
+          <DocsToc
+            entries={[
+              { id: 'overview', text: 'Overview', depth: 2 },
+              { id: 'props', text: 'Props', depth: 3 },
+              { id: 'examples', text: 'Examples', depth: 2 },
+            ]}
+          />
+        </div>,
+      );
+
+      const overviewEl = document.getElementById('overview');
+      const propsEl = document.getElementById('props');
+      const examplesEl = document.getElementById('examples');
+      expect(overviewEl).not.toBeNull();
+      expect(propsEl).not.toBeNull();
+      expect(examplesEl).not.toBeNull();
+      expect(observerCallback).not.toBeNull();
+
+      const emit = (target: Element, isIntersecting: boolean): void => {
+        observerCallback?.(
+          [{ target, isIntersecting } as IntersectionObserverEntry],
+          {} as IntersectionObserver,
+        );
+      };
+
+      act(() => {
+        if (overviewEl !== null) {
+          emit(overviewEl, true);
+        }
+      });
+      expect(screen.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBe(
+        'location',
+      );
+
+      act(() => {
+        if (examplesEl !== null) {
+          emit(examplesEl, true);
+        }
+      });
+      expect(screen.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBe(
+        'location',
+      );
+
+      act(() => {
+        if (overviewEl !== null) {
+          emit(overviewEl, false);
+        }
+      });
+      expect(screen.getByRole('link', { name: 'Examples' }).getAttribute('aria-current')).toBe(
+        'location',
+      );
+
+      const initialObserveCount = observeCount;
+      const initialDisconnectCount = disconnectCount;
+
+      rerender(
+        <div>
+          <h2 id="overview">Overview</h2>
+          <h3 id="props">Props</h3>
+          <h2 id="examples">Examples</h2>
+          <DocsToc
+            entries={[
+              { id: 'overview', text: 'Overview', depth: 2 },
+              { id: 'props', text: 'Props', depth: 3 },
+              { id: 'examples', text: 'Examples', depth: 2 },
+            ]}
+          />
+        </div>,
+      );
+
+      expect(screen.getByRole('link', { name: 'Examples' }).getAttribute('aria-current')).toBe(
+        'location',
+      );
+      expect(observeCount).toBe(initialObserveCount);
+      expect(disconnectCount).toBe(initialDisconnectCount);
+    } finally {
+      globalThis.IntersectionObserver = originalObserver;
+    }
   });
 
   it('returns null when entries is empty', () => {
