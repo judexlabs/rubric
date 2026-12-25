@@ -2,11 +2,18 @@
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { XIcon } from 'lucide-react';
-import { AnimatePresence, motion, useDragControls, type PanInfo } from 'motion/react';
+import {
+  AnimatePresence,
+  motion,
+  useAnimationControls,
+  useDragControls,
+  type PanInfo,
+} from 'motion/react';
 import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -104,6 +111,25 @@ function shouldDismissSheet(side: SheetSide, info: PanInfo): boolean {
     case 'bottom':
       return info.offset.y > DISMISS_OFFSET_PX || info.velocity.y > DISMISS_VELOCITY;
   }
+}
+
+function hasScrollableAncestor(target: Element, boundary: Element): boolean {
+  let current: Element | null = target;
+  while (current !== null && current !== boundary) {
+    const computed = window.getComputedStyle(current);
+    const overflowY = computed.overflowY;
+    const overflowX = computed.overflowX;
+    if (
+      overflowY === 'auto' ||
+      overflowY === 'scroll' ||
+      overflowX === 'auto' ||
+      overflowX === 'scroll'
+    ) {
+      return true;
+    }
+    current = current.parentElement;
+  }
+  return false;
 }
 
 export function Sheet<Payload = unknown>({
@@ -277,19 +303,17 @@ export function SheetContent({
   ...props
 }: SheetContentProps): ReactElement {
   const { open, setOpen } = useOverlayOpen();
+  const actionsRef = useContext(SheetActionsContext);
   const isKeepMounted = useContext(KeepMountedPortalContext);
   const sheetTransition = useRubricTransition(RUBRIC_MOTION.sheet);
   const dragControls = useDragControls();
+  const controls = useAnimationControls();
   const [isExited, setIsExited] = useState(!open);
-  const [isDismissing, setIsDismissing] = useState(false);
   const openRef = useRef(open);
   openRef.current = open;
 
   if (open && isExited) {
     setIsExited(false);
-  }
-  if (open && isDismissing) {
-    setIsDismissing(false);
   }
 
   const shouldHide = isKeepMounted && !open && isExited;
@@ -300,12 +324,25 @@ export function SheetContent({
       ? (state) => cn(baseClasses, className(state))
       : cn(baseClasses, className);
 
+  useEffect(() => {
+    void controls.start(open ? sideMotion.open : sideMotion.closed);
+  }, [controls, open, sideMotion.closed, sideMotion.open]);
+
   const handlePointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>): void => {
-      if (!swipeToDismiss) {
+      if (!swipeToDismiss || event.button !== 0 || !(event.target instanceof Element)) {
         return;
       }
-      if (event.target instanceof Element && event.target.closest(SHEET_DRAG_IGNORE_SELECTOR)) {
+      const isHandleOrPadding =
+        event.target === event.currentTarget ||
+        event.target.closest('[data-slot="sheet-header"], [data-slot="sheet-handle"]') !== null;
+      if (!isHandleOrPadding) {
+        return;
+      }
+      if (event.target.closest(SHEET_DRAG_IGNORE_SELECTOR) !== null) {
+        return;
+      }
+      if (hasScrollableAncestor(event.target, event.currentTarget)) {
         return;
       }
       dragControls.start(event);
@@ -316,11 +353,12 @@ export function SheetContent({
   const handleDragEnd = useCallback(
     (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo): void => {
       if (shouldDismissSheet(side, info)) {
-        setIsDismissing(true);
         setOpen(false);
+        return;
       }
+      void controls.start(sideMotion.open);
     },
-    [setOpen, side],
+    [controls, setOpen, side, sideMotion.open],
   );
 
   const inner = (
@@ -341,7 +379,7 @@ export function SheetContent({
           render={
             <motion.div
               initial={isKeepMounted ? false : sideMotion.closed}
-              animate={open ? sideMotion.open : sideMotion.closed}
+              animate={controls}
               exit={sideMotion.closed}
               transition={sheetTransition}
               drag={swipeToDismiss ? sideMotion.axis : false}
@@ -349,12 +387,13 @@ export function SheetContent({
               dragControls={dragControls}
               dragConstraints={swipeToDismiss ? sideMotion.constraints : undefined}
               dragElastic={swipeToDismiss ? 0.12 : undefined}
-              dragSnapToOrigin={swipeToDismiss && !isDismissing}
+              dragSnapToOrigin={false}
               onPointerDown={swipeToDismiss ? handlePointerDown : undefined}
               onDragEnd={swipeToDismiss ? handleDragEnd : undefined}
               onAnimationComplete={() => {
                 if (isKeepMounted && !openRef.current) {
                   setIsExited(true);
+                  actionsRef?.current?.unmount();
                 }
               }}
             />

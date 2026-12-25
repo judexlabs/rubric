@@ -137,8 +137,8 @@ export function CollapsibleContent({
             height: snappyTransition,
             opacity: fadeTransition,
           }}
-          aria-hidden={!open}
-          inert={!open || undefined}
+          aria-hidden={!hiddenUntilFound && !open ? true : undefined}
+          inert={!hiddenUntilFound && !open ? true : undefined}
           style={{ overflow: 'hidden' }}
           onAnimationComplete={() => {
             if (!openRef.current) {

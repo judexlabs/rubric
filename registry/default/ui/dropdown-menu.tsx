@@ -51,6 +51,13 @@ const MENU_INDICATOR_ITEM_CLASS = [
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 ].join(' ');
 
+function isPositionedStyle(style: CSSProperties | undefined): style is CSSProperties {
+  if (style === undefined) {
+    return false;
+  }
+  return !(style.top === '0px' && style.left === '0px' && style.transform === undefined);
+}
+
 function getSideOffset(side: FloatingSide): { readonly x?: number; readonly y?: number } {
   switch (side) {
     case 'top':
@@ -179,11 +186,11 @@ export function DropdownMenuContent({
             sideOffset={sideOffset}
             hidden={false}
             className="z-50 outline-none data-[closed]:pointer-events-none"
-            render={(positionerProps) => {
-              if (open && positionerProps.style !== undefined) {
+            render={(positionerProps, state) => {
+              if (state.open && isPositionedStyle(positionerProps.style)) {
                 lastPositionStyleRef.current = positionerProps.style;
               }
-              const style: CSSProperties | undefined = open
+              const style: CSSProperties | undefined = state.open
                 ? positionerProps.style
                 : {
                     ...(lastPositionStyleRef.current ?? positionerProps.style),

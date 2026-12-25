@@ -94,11 +94,18 @@ function ControlledCollapsibleHarness({ events }: { readonly events: boolean[] }
   );
 }
 
-function KeepMountedDialogHarness(): ReactElement {
+function KeepMountedDialogHarness({ completed }: { readonly completed: boolean[] }): ReactElement {
   const [open, setOpen] = useState(true);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={setOpen}
+      onOpenChangeComplete={(next) => {
+        completed.push(next);
+      }}
+    >
+      <DialogTrigger>Reopen kept</DialogTrigger>
       <DialogPortal keepMounted>
         <DialogContent>
           <DialogTitle>KeepMounted Title</DialogTitle>
@@ -106,6 +113,29 @@ function KeepMountedDialogHarness(): ReactElement {
         </DialogContent>
       </DialogPortal>
     </Dialog>
+  );
+}
+
+function ControlledPopoverHarness(): ReactElement {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(false);
+        }}
+      >
+        Force close popover
+      </button>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger>Open controlled popover</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Anchored Title</PopoverTitle>
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }
 
@@ -173,10 +203,11 @@ describe('Dialog', () => {
     expect(events).toEqual([true, false]);
   });
 
-  it('animates direct DialogPortal keepMounted overlay and popup to closed/hidden when !open', async () => {
+  it('animates direct DialogPortal keepMounted overlay and popup to closed/hidden and completes close', async () => {
     const user = userEvent.setup();
+    const completed: boolean[] = [];
 
-    render(<KeepMountedDialogHarness />);
+    render(<KeepMountedDialogHarness completed={completed} />);
 
     const overlay = document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]');
     const content = document.querySelector<HTMLElement>('[data-slot="dialog-content"]');
@@ -193,6 +224,7 @@ describe('Dialog', () => {
         expect(content?.hidden).toBe(true);
         expect(overlay?.style.opacity).toBe('0');
         expect(content?.style.opacity).toBe('0');
+        expect(completed).toContain(false);
       },
       { timeout: 2000 },
     );
@@ -399,6 +431,35 @@ describe('Popover and Tooltip', () => {
       expect(screen.queryByRole('tooltip')).toBeNull();
     });
   });
+
+  it('preserves anchored Popover coordinates on programmatic controlled open={false} flip', async () => {
+    const user = userEvent.setup();
+
+    render(<ControlledPopoverHarness />);
+
+    await user.click(screen.getByRole('button', { name: 'Open controlled popover' }));
+    await screen.findByRole('dialog');
+
+    const positionerWhileOpen = document.querySelector<HTMLElement>(
+      '[data-slot="popover-positioner"]',
+    );
+    expect(positionerWhileOpen).not.toBeNull();
+    const anchoredTransform = positionerWhileOpen?.style.transform ?? '';
+    expect(anchoredTransform).not.toBe('');
+
+    await user.click(screen.getByRole('button', { name: 'Force close popover' }));
+
+    const positionerWhileClosing = document.querySelector<HTMLElement>(
+      '[data-slot="popover-positioner"]',
+    );
+    expect(positionerWhileClosing).not.toBeNull();
+    expect(positionerWhileClosing?.hidden).toBe(false);
+    expect(positionerWhileClosing?.style.transform).toBe(anchoredTransform);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+  });
 });
 
 describe('Collapsible', () => {
@@ -494,10 +555,15 @@ describe('Collapsible', () => {
 
     await user.click(screen.getByRole('button', { name: 'Toggle searchable' }));
     expect(panel?.getAttribute('hidden')).toBeNull();
+    const inner = panel?.firstElementChild as HTMLElement | null;
+    expect(inner?.hasAttribute('inert')).toBe(false);
+    expect(inner?.hasAttribute('aria-hidden')).toBe(false);
 
     await waitFor(
       () => {
         expect(panel?.getAttribute('hidden')).toBe('until-found');
+        expect(inner?.hasAttribute('inert')).toBe(false);
+        expect(inner?.hasAttribute('aria-hidden')).toBe(false);
       },
       { timeout: 2000 },
     );

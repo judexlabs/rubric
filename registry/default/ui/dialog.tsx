@@ -209,6 +209,7 @@ export function DialogContent({
   ...props
 }: DialogContentProps): ReactElement {
   const { open } = useOverlayOpen();
+  const actionsRef = useContext(DialogActionsContext);
   const isKeepMounted = useContext(KeepMountedPortalContext);
   const snappyTransition = useRubricTransition(RUBRIC_MOTION.snappy);
   const [isExited, setIsExited] = useState(!open);
@@ -248,6 +249,7 @@ export function DialogContent({
               onAnimationComplete={() => {
                 if (isKeepMounted && !openRef.current) {
                   setIsExited(true);
+                  actionsRef?.current?.unmount();
                 }
               }}
             />
