@@ -1065,9 +1065,9 @@
       "name": "code-block",
       "type": "registry:block",
       "title": "Code Block",
-      "description": "Scrollable documentation code block extracting nested React text nodes for CopyButton with title and language headers.",
+      "description": "Scrollable documentation code block rendering pre-tokenized lines or nested React text nodes with line numbers, highlights, and CopyButton headers.",
       "dependencies": [],
-      "registryDependencies": ["@rubric/utils", "@rubric/copy-button"],
+      "registryDependencies": ["@rubric/utils", "@rubric/code-tokens", "@rubric/copy-button"],
       "files": [
         {
           "path": "registry/default/blocks/docs/code-block.tsx",
@@ -1086,6 +1086,7 @@
         "@rubric/utils",
         "@rubric/motion",
         "@rubric/theme",
+        "@rubric/code-tokens",
         "@rubric/alert",
         "@rubric/badge",
         "@rubric/button",
