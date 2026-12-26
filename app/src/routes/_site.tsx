@@ -1,9 +1,6 @@
 import { Outlet, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useCallback, useEffect, type MouseEvent, type ReactElement, type ReactNode } from 'react';
-import {
-  DocsSearchDialog,
-  type DocsSearchResult,
-} from '@/components/rubric/docs/docs-search-dialog';
+import { DocsSearchDialog } from '@/components/rubric/docs/docs-search-dialog';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -17,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { NotFoundView } from '~/components/not-found-view';
 import { SiteFooter } from '~/components/site-footer';
 import { SiteHeader } from '~/components/site-header';
+import { runSiteSearch } from '~/lib/site-search';
 import { SiteStateProvider, useSiteState } from '~/lib/site-state';
 
 const MOBILE_NAV_LINKS = [
@@ -26,10 +24,6 @@ const MOBILE_NAV_LINKS = [
   { label: 'Blocks', href: '/blocks' },
   { label: 'Docs', href: '/docs' },
 ] as const;
-
-async function emptySearch(): Promise<readonly DocsSearchResult[]> {
-  return [];
-}
 
 function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
@@ -110,7 +104,7 @@ function SiteShellInner({
       <DocsSearchDialog
         open={searchOpen}
         onOpenChange={setSearchOpen}
-        onSearch={emptySearch}
+        onSearch={runSiteSearch}
         onNavigate={onNavigate}
       />
 

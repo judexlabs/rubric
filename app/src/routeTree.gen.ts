@@ -15,6 +15,10 @@ import { Route as Site404RouteImport } from './routes/_site/404'
 import { Route as SiteDesignSystemRouteImport } from './routes/_site/design-system'
 import { Route as SiteDocsRouteImport } from './routes/_site/docs'
 import { Route as PreviewSlugRouteImport } from './routes/preview.$slug'
+import { Route as SiteBlocksIndexRouteImport } from './routes/_site/blocks.index'
+import { Route as SiteBlocksSlugRouteImport } from './routes/_site/blocks.$slug'
+import { Route as SiteComponentsIndexRouteImport } from './routes/_site/components.index'
+import { Route as SiteComponentsSlugRouteImport } from './routes/_site/components.$slug'
 
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
@@ -45,6 +49,26 @@ const PreviewSlugRoute = PreviewSlugRouteImport.update({
   path: '/preview/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SiteBlocksIndexRoute = SiteBlocksIndexRouteImport.update({
+  id: '/blocks/',
+  path: '/blocks/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteBlocksSlugRoute = SiteBlocksSlugRouteImport.update({
+  id: '/blocks/$slug',
+  path: '/blocks/$slug',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteComponentsIndexRoute = SiteComponentsIndexRouteImport.update({
+  id: '/components/',
+  path: '/components/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteComponentsSlugRoute = SiteComponentsSlugRouteImport.update({
+  id: '/components/$slug',
+  path: '/components/$slug',
+  getParentRoute: () => SiteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
@@ -52,6 +76,10 @@ export interface FileRoutesByFullPath {
   '/design-system': typeof SiteDesignSystemRoute
   '/docs': typeof SiteDocsRoute
   '/preview/$slug': typeof PreviewSlugRoute
+  '/blocks/$slug': typeof SiteBlocksSlugRoute
+  '/components/$slug': typeof SiteComponentsSlugRoute
+  '/blocks/': typeof SiteBlocksIndexRoute
+  '/components/': typeof SiteComponentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/404': typeof Site404Route
@@ -59,6 +87,10 @@ export interface FileRoutesByTo {
   '/docs': typeof SiteDocsRoute
   '/preview/$slug': typeof PreviewSlugRoute
   '/': typeof SiteIndexRoute
+  '/blocks/$slug': typeof SiteBlocksSlugRoute
+  '/components/$slug': typeof SiteComponentsSlugRoute
+  '/blocks': typeof SiteBlocksIndexRoute
+  '/components': typeof SiteComponentsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -68,12 +100,34 @@ export interface FileRoutesById {
   '/_site/docs': typeof SiteDocsRoute
   '/preview/$slug': typeof PreviewSlugRoute
   '/_site/': typeof SiteIndexRoute
+  '/_site/blocks/$slug': typeof SiteBlocksSlugRoute
+  '/_site/components/$slug': typeof SiteComponentsSlugRoute
+  '/_site/blocks/': typeof SiteBlocksIndexRoute
+  '/_site/components/': typeof SiteComponentsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/404' | '/design-system' | '/docs' | '/preview/$slug'
+  fullPaths:
+    | '/'
+    | '/404'
+    | '/design-system'
+    | '/docs'
+    | '/preview/$slug'
+    | '/blocks/$slug'
+    | '/components/$slug'
+    | '/blocks/'
+    | '/components/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/404' | '/design-system' | '/docs' | '/preview/$slug' | '/'
+  to:
+    | '/404'
+    | '/design-system'
+    | '/docs'
+    | '/preview/$slug'
+    | '/'
+    | '/blocks/$slug'
+    | '/components/$slug'
+    | '/blocks'
+    | '/components'
   id:
     | '__root__'
     | '/_site'
@@ -82,6 +136,10 @@ export interface FileRouteTypes {
     | '/_site/docs'
     | '/preview/$slug'
     | '/_site/'
+    | '/_site/blocks/$slug'
+    | '/_site/components/$slug'
+    | '/_site/blocks/'
+    | '/_site/components/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -133,6 +191,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_site/blocks/': {
+      id: '/_site/blocks/'
+      path: '/blocks'
+      fullPath: '/blocks/'
+      preLoaderRoute: typeof SiteBlocksIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/blocks/$slug': {
+      id: '/_site/blocks/$slug'
+      path: '/blocks/$slug'
+      fullPath: '/blocks/$slug'
+      preLoaderRoute: typeof SiteBlocksSlugRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/components/': {
+      id: '/_site/components/'
+      path: '/components'
+      fullPath: '/components/'
+      preLoaderRoute: typeof SiteComponentsIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/components/$slug': {
+      id: '/_site/components/$slug'
+      path: '/components/$slug'
+      fullPath: '/components/$slug'
+      preLoaderRoute: typeof SiteComponentsSlugRouteImport
+      parentRoute: typeof SiteRoute
+    }
   }
 }
 
@@ -141,6 +227,10 @@ interface SiteRouteChildren {
   SiteDesignSystemRoute: typeof SiteDesignSystemRoute
   SiteDocsRoute: typeof SiteDocsRoute
   SiteIndexRoute: typeof SiteIndexRoute
+  SiteBlocksSlugRoute: typeof SiteBlocksSlugRoute
+  SiteComponentsSlugRoute: typeof SiteComponentsSlugRoute
+  SiteBlocksIndexRoute: typeof SiteBlocksIndexRoute
+  SiteComponentsIndexRoute: typeof SiteComponentsIndexRoute
 }
 
 const SiteRouteChildren: SiteRouteChildren = {
@@ -148,6 +238,10 @@ const SiteRouteChildren: SiteRouteChildren = {
   SiteDesignSystemRoute: SiteDesignSystemRoute,
   SiteDocsRoute: SiteDocsRoute,
   SiteIndexRoute: SiteIndexRoute,
+  SiteBlocksSlugRoute: SiteBlocksSlugRoute,
+  SiteComponentsSlugRoute: SiteComponentsSlugRoute,
+  SiteBlocksIndexRoute: SiteBlocksIndexRoute,
+  SiteComponentsIndexRoute: SiteComponentsIndexRoute,
 }
 
 const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)

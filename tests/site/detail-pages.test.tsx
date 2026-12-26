@@ -1,0 +1,202 @@
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { RubricMotionProvider } from '@/lib/motion';
+import { ThemeProvider } from '@/lib/theme';
+import { COMPONENT_GROUPS } from '~/catalog/groups';
+import { BLOCK_ITEMS, COMPONENT_ITEMS, getBlockBySlug, getComponentBySlug } from '~/catalog/index';
+import { ItemDetailView } from '~/components/item-detail-view';
+import { runSiteSearch } from '~/lib/site-search';
+import { SiteStateProvider } from '~/lib/site-state';
+import { BlocksIndexView } from '~/routes/_site/blocks.index';
+import { ComponentsIndexView } from '~/routes/_site/components.index';
+
+function TestWrapper({ children }: { readonly children: ReactElement }): ReactElement {
+  return (
+    <ThemeProvider storage={null} initialTheme="light">
+      <SiteStateProvider>
+        <RubricMotionProvider>
+          <TooltipProvider>{children}</TooltipProvider>
+        </RubricMotionProvider>
+      </SiteStateProvider>
+    </ThemeProvider>
+  );
+}
+
+afterEach(() => {
+  cleanup();
+  document.documentElement.classList.remove('dark');
+  document.documentElement.removeAttribute('data-preset');
+  document.documentElement.removeAttribute('data-density');
+  document.documentElement.style.colorScheme = '';
+  window.localStorage.clear();
+});
+
+describe('ItemDetailView', () => {
+  it('renders full component detail sections for button', async () => {
+    const user = userEvent.setup();
+    const buttonItem = getComponentBySlug('button');
+    expect(buttonItem).toBeDefined();
+    if (buttonItem === undefined) {
+      throw new Error('Expected button catalog item to exist.');
+    }
+
+    const { container } = render(
+      <TestWrapper>
+        <ItemDetailView item={buttonItem} />
+      </TestWrapper>,
+    );
+
+    const breadcrumbs = container.querySelector('[data-slot="docs-breadcrumbs"]');
+    expect(breadcrumbs).not.toBeNull();
+    expect(breadcrumbs?.textContent).toContain('Components');
+    expect(breadcrumbs?.textContent).toContain('Button');
+
+    const viewMdLink = screen.getByRole('link', { name: /view \.md/i });
+    expect(viewMdLink.getAttribute('href')).toBe('/components/button.md');
+    expect(screen.getByRole('button', { name: /copy \.md/i })).toBeDefined();
+
+    expect(container.querySelector('#preview')).not.toBeNull();
+    expect(screen.getByTestId('demo-stage-viewport')).toBeDefined();
+
+    const installSection = container.querySelector('#installation');
+    expect(installSection).not.toBeNull();
+    expect(screen.getByText(/pnpm dlx shadcn@latest add/)).toBeDefined();
+
+    const npxTab = screen.getByRole('tab', { name: /^npx$/i });
+    await user.click(npxTab);
+    expect(screen.getByText(/npx shadcn@latest add/)).toBeDefined();
+
+    const depLinks = screen
+      .getAllByRole('link')
+      .filter((link) => link.textContent?.includes('@rubric/'));
+    expect(depLinks.length).toBeGreaterThan(0);
+
+    expect(container.querySelector('#examples')).not.toBeNull();
+    expect(container.querySelector('#props')).not.toBeNull();
+
+    const propsRegion = screen.getByRole('region', { name: /button props/i });
+    expect(within(propsRegion).getByRole('columnheader', { name: /^prop$/i })).toBeDefined();
+    expect(within(propsRegion).getByRole('columnheader', { name: /^type$/i })).toBeDefined();
+    expect(within(propsRegion).getByRole('columnheader', { name: /^default$/i })).toBeDefined();
+    expect(within(propsRegion).getByRole('columnheader', { name: /^description$/i })).toBeDefined();
+
+    const a11ySection = container.querySelector('#accessibility');
+    expect(a11ySection).not.toBeNull();
+    expect(a11ySection?.textContent).toContain(buttonItem.accessibility.ariaNotes[0] ?? '');
+    expect(a11ySection?.textContent).toContain(buttonItem.accessibility.focusAndMotion[0] ?? '');
+    expect(a11ySection?.textContent).toContain(buttonItem.accessibility.narrowScreenNotes[0] ?? '');
+    expect(screen.getByRole('region', { name: /keyboard interactions/i })).toBeDefined();
+
+    expect(container.querySelector('[data-slot="docs-pagination"]')).not.toBeNull();
+  });
+
+  it('renders full block detail sections including bundledModules and @rubric/* links for docs', () => {
+    const docsItem = getBlockBySlug('docs');
+    expect(docsItem).toBeDefined();
+    if (docsItem === undefined) {
+      throw new Error('Expected docs catalog item to exist.');
+    }
+
+    const { container } = render(
+      <TestWrapper>
+        <ItemDetailView item={docsItem} />
+      </TestWrapper>,
+    );
+
+    const breadcrumbs = container.querySelector('[data-slot="docs-breadcrumbs"]');
+    expect(breadcrumbs).not.toBeNull();
+    expect(breadcrumbs?.textContent).toContain('Blocks');
+    expect(breadcrumbs?.textContent).toContain('Documentation Kit');
+
+    const viewMdLink = screen.getByRole('link', { name: /view \.md/i });
+    expect(viewMdLink.getAttribute('href')).toBe('/blocks/docs.md');
+
+    const bundledSection = container.querySelector('#bundled-modules');
+    expect(bundledSection).not.toBeNull();
+    for (const modulePath of docsItem.bundledModules ?? []) {
+      expect(bundledSection?.textContent).toContain(modulePath);
+    }
+
+    const buttonDepLink = screen.getByRole('link', { name: '@rubric/button' });
+    expect(buttonDepLink.getAttribute('href')).toBe('/components/button');
+
+    expect(container.querySelector('[data-slot="docs-pagination"]')).not.toBeNull();
+  });
+});
+
+describe('ComponentsIndexView', () => {
+  it('renders all 5 groups when unfiltered and omits the right TOC rail', () => {
+    const { container } = render(
+      <TestWrapper>
+        <ComponentsIndexView />
+      </TestWrapper>,
+    );
+
+    expect(container.querySelector('[data-slot="docs-toc"]')).toBeNull();
+
+    for (const group of COMPONENT_GROUPS) {
+      expect(screen.getByRole('heading', { level: 2, name: group.label })).toBeDefined();
+    }
+
+    const cardLinks = screen
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'))
+      .filter((href): href is string => href !== null && href.startsWith('/components/'));
+    for (const item of COMPONENT_ITEMS) {
+      expect(cardLinks).toContain(`/components/${item.slug}`);
+    }
+  });
+
+  it('filters to the active group when activeGroup="overlays" is provided', () => {
+    render(
+      <TestWrapper>
+        <ComponentsIndexView activeGroup="overlays" />
+      </TestWrapper>,
+    );
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Overlays' })).toBeDefined();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Form Controls' })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Actions & Feedback' })).toBeNull();
+  });
+});
+
+describe('BlocksIndexView', () => {
+  it('groups blocks under Documentation scene and distinguishes Full Page Kit from Standalone Modules', () => {
+    const { container } = render(
+      <TestWrapper>
+        <BlocksIndexView />
+      </TestWrapper>,
+    );
+
+    expect(container.querySelector('[data-slot="docs-toc"]')).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: /documentation/i })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 3, name: /full page kit/i })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 3, name: /standalone modules/i })).toBeDefined();
+
+    const blockLinks = screen
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'))
+      .filter((href): href is string => href !== null && href.startsWith('/blocks/'));
+    for (const item of BLOCK_ITEMS) {
+      expect(blockLinks).toContain(`/blocks/${item.slug}`);
+    }
+  });
+});
+
+describe('runSiteSearch', () => {
+  it('returns canonical slashless routes for dialog, docs, and oklch queries', async () => {
+    const dialogResults = await runSiteSearch('dialog');
+    expect(dialogResults.map((item) => item.url)).toContain('/components/dialog');
+
+    const docsResults = await runSiteSearch('docs');
+    const docsUrls = docsResults.map((item) => item.url);
+    expect(docsUrls).toContain('/blocks/docs');
+    expect(docsUrls).toContain('/docs');
+
+    const oklchResults = await runSiteSearch('oklch');
+    expect(oklchResults.map((item) => item.url)).toContain('/design-system');
+  });
+});
