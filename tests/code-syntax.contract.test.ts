@@ -12,6 +12,9 @@ type CssBlock = Readonly<
 interface RegistryManifestItem {
   readonly name: string;
   readonly css?: CssBlock;
+  readonly cssVars?: {
+    readonly light?: CssDeclarations;
+  };
 }
 
 interface RegistryManifest {
@@ -348,5 +351,41 @@ describe('code syntax palette and CSS contracts', () => {
     expect(componentsBlock).toContain('pre[data-line-numbers]');
     expect(componentsBlock).toContain('@media (forced-colors: active)');
     expect(componentsBlock).toContain('CanvasText');
+  });
+
+  it("places [data-theme='light'] before [data-preset='paper'] and mirrors :root code and semantic tokens verbatim", () => {
+    const manifest = readManifest();
+    const styleItem = manifest.items.find((item) => item.name === 'style');
+    const styleRoot = getCssRule(styleItem?.css, ':root');
+    const styleLightVars = styleItem?.cssVars?.light;
+    const globalsCss = fs.readFileSync(GLOBALS_CSS_PATH, 'utf8');
+
+    assertHasAllCodeVars(styleRoot, 'style.css[:root]');
+    expect(styleLightVars, 'style.cssVars.light must exist').toBeDefined();
+
+    const lightMatch = /^\[data-theme='light'\]\s*\{/m.exec(globalsCss);
+    const paperMatch = /^\[data-preset='paper'\]\s*\{/m.exec(globalsCss);
+    expect(lightMatch, "[data-theme='light'] block must exist in globals.css").not.toBeNull();
+    expect(paperMatch, "[data-preset='paper'] block must exist in globals.css").not.toBeNull();
+    expect(
+      lightMatch!.index,
+      "[data-theme='light'] must appear before [data-preset='paper']",
+    ).toBeLessThan(paperMatch!.index);
+
+    const lightResetBlock = extractCssBlockBody(globalsCss, /^\[data-theme='light'\]\s*\{/m);
+    for (const [name, value] of Object.entries(styleRoot)) {
+      expect(lightResetBlock, `[data-theme='light'] missing ${name}: ${value};`).toContain(
+        `${name}: ${value};`,
+      );
+    }
+
+    for (const [name, value] of Object.entries(styleLightVars!)) {
+      if (name === 'radius' || name.startsWith('control-h-')) {
+        continue;
+      }
+      expect(lightResetBlock, `[data-theme='light'] missing --${name}: ${value};`).toContain(
+        `--${name}: ${value};`,
+      );
+    }
   });
 });
