@@ -1,27 +1,41 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import {
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+} from '@tanstack/react-router';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { RubricMotionProvider } from '@/lib/motion';
-import { ThemeProvider } from '@/lib/theme';
+import { ThemeProvider, useTheme } from '@/lib/theme';
 import {
   COLOR_TOKENS,
   DENSITY_TOKENS,
   FORBIDDEN_PATTERNS,
   MOTION_SPECS,
   RESPONSIVE_RULES,
+  TYPOGRAPHY_SPECS,
 } from '~/catalog/design-system-data';
 import { BLOCK_ITEMS, COMPONENT_ITEMS } from '~/catalog/index';
+import { NotFoundView } from '~/components/not-found-view';
+import { SiteShell } from '~/components/site-shell';
 import { SiteStateProvider } from '~/lib/site-state';
-import { SiteShell } from '~/routes/_site';
 import { DesignSystemView } from '~/routes/_site/design-system';
 import { DocsGuideView } from '~/routes/_site/docs';
 import { PortalView } from '~/routes/_site/index';
 
-function TestWrapper({ children }: { readonly children: ReactElement }): ReactElement {
+function TestWrapper({
+  children,
+  initialTheme = 'light',
+}: {
+  readonly children: ReactElement;
+  readonly initialTheme?: 'light' | 'dark';
+}): ReactElement {
   return (
-    <ThemeProvider storage={null} initialTheme="light">
+    <ThemeProvider storage={null} initialTheme={initialTheme}>
       <SiteStateProvider>
         <RubricMotionProvider>
           <TooltipProvider>{children}</TooltipProvider>
@@ -89,11 +103,79 @@ describe('PortalView (/)', () => {
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/motion-bridged dialog/i)).toBeDefined();
   });
+
+  it('updates the --background OKLCH readout for dark theme and Paper preset using COLOR_TOKENS', async () => {
+    const user = userEvent.setup();
+    const bgToken = COLOR_TOKENS.find((token) => token.token === 'background');
+    if (bgToken === undefined) {
+      throw new Error('Expected background token in COLOR_TOKENS.');
+    }
+
+    function ThemeSwitchHarness(): ReactElement {
+      const { setTheme } = useTheme();
+      return (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              setTheme('dark');
+            }}
+          >
+            Switch dark
+          </button>
+          <PortalView />
+        </>
+      );
+    }
+
+    render(
+      <TestWrapper initialTheme="light">
+        <ThemeSwitchHarness />
+      </TestWrapper>,
+    );
+
+    expect(screen.getByTestId('portal-bg-token').textContent).toBe(bgToken.neutralLight);
+    await user.click(screen.getByRole('button', { name: /preset: neutral/i }));
+    expect(screen.getByTestId('portal-bg-token').textContent).toBe(bgToken.paperLight);
+
+    await user.click(screen.getByRole('button', { name: /switch dark/i }));
+    expect(screen.getByTestId('portal-bg-token').textContent).toBe(bgToken.paperDark);
+
+    await user.click(screen.getByRole('button', { name: /preset: paper/i }));
+    expect(screen.getByTestId('portal-bg-token').textContent).toBe(bgToken.neutralDark);
+  });
+
+  it('wires the Add registry item form to update queued chips and the live install command', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <TestWrapper>
+        <PortalView />
+      </TestWrapper>,
+    );
+
+    const input = screen.getByRole('textbox', { name: /add registry item/i });
+    const addButton = screen.getByRole('button', { name: /^add$/i });
+
+    await user.clear(input);
+    await user.type(input, 'dialog');
+    await user.click(addButton);
+
+    expect(screen.getByTestId('portal-add-command').textContent).toBe(
+      'npx shadcn@latest add @rubric/style @rubric/dialog',
+    );
+    expect(screen.getByRole('button', { name: 'Remove @rubric/dialog' })).toBeDefined();
+
+    await user.click(screen.getByRole('button', { name: 'Remove @rubric/dialog' }));
+    expect(screen.getByTestId('portal-add-command').textContent).toBe(
+      'npx shadcn@latest add @rubric/style',
+    );
+  });
 });
 
 describe('DesignSystemView (/design-system)', () => {
-  it('renders all 21 semantic color tokens, Neutral/Paper values, density heights, responsive rules, and forbidden patterns', () => {
-    render(
+  it('renders all 21 semantic color tokens, typography section, density heights, responsive rules, and forbidden patterns', () => {
+    const { container } = render(
       <TestWrapper>
         <DesignSystemView />
       </TestWrapper>,
@@ -105,6 +187,16 @@ describe('DesignSystemView (/design-system)', () => {
 
     for (const token of COLOR_TOKENS) {
       expect(screen.getByText(token.cssVar)).toBeDefined();
+    }
+
+    expect(container.querySelector('#typography')).not.toBeNull();
+    expect(
+      screen.getByRole('heading', { level: 2, name: /typography & numeric rhythm/i }),
+    ).toBeDefined();
+    expect(screen.getByTestId('rubric-prose-specimen')).toBeDefined();
+    expect(screen.getByTestId('rubric-numeric-specimen')).toBeDefined();
+    for (const spec of TYPOGRAPHY_SPECS) {
+      expect(screen.getAllByText(spec.name).length).toBeGreaterThan(0);
     }
 
     expect(screen.getAllByText('oklch(0.98 0.003 85)').length).toBeGreaterThan(0);
@@ -236,6 +328,50 @@ describe('Single mobile navigation drawer ownership', () => {
     expect(within(drawer).getByRole('link', { name: 'Blocks' })).toBeDefined();
     expect(within(drawer).getByRole('link', { name: 'Docs' })).toBeDefined();
     expect(within(drawer).getByRole('link', { name: /color & surface tokens/i })).toBeDefined();
+    expect(
+      within(drawer).getByRole('link', { name: /typography & numeric rhythm/i }),
+    ).toBeDefined();
     expect(within(drawer).getByRole('link', { name: /motion system/i })).toBeDefined();
+  });
+
+  it('keeps Skip to content, Search dialog, and fallback mobile menu functional on /404 SiteShell', async () => {
+    const user = userEvent.setup();
+    const rootRoute = createRootRoute({
+      component: () => (
+        <RubricMotionProvider>
+          <TooltipProvider>
+            <SiteShell pathname="/404" onNavigate={() => {}}>
+              <NotFoundView />
+            </SiteShell>
+          </TooltipProvider>
+        </RubricMotionProvider>
+      ),
+    });
+    const router = createRouter({
+      routeTree: rootRoute,
+      history: createMemoryHistory({ initialEntries: ['/404'] }),
+    });
+
+    render(<RouterProvider router={router} />);
+
+    const skipLink = await screen.findByRole('link', { name: /skip to content/i });
+    expect(skipLink.getAttribute('href')).toBe('#main');
+    expect(screen.getByRole('heading', { level: 1, name: /page not found/i })).toBeDefined();
+
+    await user.click(screen.getByRole('button', { name: /open search/i }));
+    const searchDialog = await screen.findByRole('dialog');
+    expect(
+      within(searchDialog).getByRole('combobox', { name: /search documentation/i }),
+    ).toBeDefined();
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    await user.click(screen.getByRole('button', { name: /open navigation menu/i }));
+    const mobileDrawer = await screen.findByRole('dialog');
+    expect(within(mobileDrawer).getByRole('link', { name: 'Home' })).toBeDefined();
+    expect(within(mobileDrawer).getByRole('link', { name: 'Design System' })).toBeDefined();
+    expect(within(mobileDrawer).getByRole('link', { name: 'Components' })).toBeDefined();
   });
 });

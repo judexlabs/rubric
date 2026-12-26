@@ -6,6 +6,7 @@ import {
   FORBIDDEN_PATTERNS,
   MOTION_SPECS,
   RESPONSIVE_RULES,
+  TYPOGRAPHY_SPECS,
 } from '~/catalog/design-system-data';
 import { BLOCK_SCENES, COMPONENT_GROUPS } from '~/catalog/groups';
 import { CATALOG_ITEMS } from '~/catalog/index';
@@ -41,10 +42,11 @@ const STATIC_SEARCH_DOCUMENTS: readonly SearchDocument[] = [
     title: 'Design System',
     badge: 'Foundation',
     summary:
-      'All 21 semantic OKLCH color tokens, Neutral and Paper presets, density control heights, Motion springs, responsive contracts, and architectural invariants.',
+      'All 21 semantic OKLCH color tokens, Neutral and Paper presets, typography and tabular-nums rhythm, density control heights, Motion springs, responsive contracts, and architectural invariants.',
     keywords: [
-      'oklch tokens colors neutral paper obsidian density compact radii motion spring tween responsive overflow-x clip invariants forbidden',
+      'oklch tokens colors neutral paper obsidian typography inter jetbrains mono rubric-prose rubric-numeric tabular-nums density compact radii motion spring tween responsive overflow-x clip invariants forbidden',
       ...COLOR_TOKENS.map((item) => `${item.token} ${item.cssVar}`),
+      ...TYPOGRAPHY_SPECS.map((item) => `${item.name} ${item.tokenOrClass}`),
       ...DENSITY_TOKENS.map((item) => item.token),
       ...MOTION_SPECS.map((item) => item.name),
       ...RESPONSIVE_RULES.map((item) => item.title),
@@ -103,14 +105,37 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function buildMarkedSummary(summary: string, tokens: readonly string[]): string {
-  const escaped = escapeHtmlText(summary);
-  if (tokens.length === 0) {
-    return escaped;
+export function buildMarkedSummary(summary: string, tokens: readonly string[]): string {
+  const uniqueTokens = Array.from(
+    new Set(tokens.map((token) => token.trim()).filter((token) => token.length > 0)),
+  ).toSorted((left, right) => right.length - left.length);
+
+  if (uniqueTokens.length === 0) {
+    return escapeHtmlText(summary);
   }
 
-  const pattern = new RegExp(`(${tokens.map(escapeRegExp).join('|')})`, 'gi');
-  return escaped.replace(pattern, '<mark>$1</mark>');
+  const pattern = new RegExp(uniqueTokens.map(escapeRegExp).join('|'), 'gi');
+  let result = '';
+  let lastIndex = 0;
+
+  for (const match of summary.matchAll(pattern)) {
+    const matchIndex = match.index;
+    const matchedText = match[0];
+    if (matchIndex === undefined || matchedText.length === 0) {
+      continue;
+    }
+    if (matchIndex > lastIndex) {
+      result += escapeHtmlText(summary.slice(lastIndex, matchIndex));
+    }
+    result += `<mark>${escapeHtmlText(matchedText)}</mark>`;
+    lastIndex = matchIndex + matchedText.length;
+  }
+
+  if (lastIndex < summary.length) {
+    result += escapeHtmlText(summary.slice(lastIndex));
+  }
+
+  return result;
 }
 
 function scoreDocument(doc: SearchDocument, query: string, tokens: readonly string[]): number {

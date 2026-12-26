@@ -7,7 +7,7 @@ import { DocsSidebar } from '@/components/rubric/docs/docs-sidebar';
 import { Badge } from '@/components/ui/badge';
 import { BLOCK_SCENES } from '~/catalog/groups';
 import { BLOCK_ITEMS } from '~/catalog/index';
-import { DocsMobileSheetTop } from '~/components/design-system-sections';
+import { DocsMobileSheetTop } from '~/components/site-shell';
 import { buildBlocksSidebar } from '~/components/item-detail-view';
 import { PageMdActions } from '~/components/page-md-actions';
 import { SITE_ORIGIN } from '~/config/routes';

@@ -1,7 +1,13 @@
 'use client';
 
-import { ArrowUpRightIcon, CheckIcon, LayersIcon, SlidersHorizontalIcon } from 'lucide-react';
-import { useState, type ReactElement } from 'react';
+import {
+  ArrowUpRightIcon,
+  CheckIcon,
+  LayersIcon,
+  SlidersHorizontalIcon,
+  XIcon,
+} from 'lucide-react';
+import { useState, type FormEvent, type ReactElement } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,14 +27,68 @@ import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTheme } from '@/lib/theme';
+import { COLOR_TOKENS } from '~/catalog/design-system-data';
 import { useSiteState } from '~/lib/site-state';
 
+const BACKGROUND_TOKEN = COLOR_TOKENS.find((item) => item.token === 'background');
+
+function resolveBackgroundOklch(
+  preset: 'neutral' | 'paper',
+  resolvedTheme: 'light' | 'dark',
+): string {
+  if (BACKGROUND_TOKEN === undefined) {
+    return '';
+  }
+  if (preset === 'paper') {
+    return resolvedTheme === 'dark' ? BACKGROUND_TOKEN.paperDark : BACKGROUND_TOKEN.paperLight;
+  }
+  return resolvedTheme === 'dark' ? BACKGROUND_TOKEN.neutralDark : BACKGROUND_TOKEN.neutralLight;
+}
+
+function normalizeRegistryItem(raw: string): string | null {
+  const slug = raw
+    .trim()
+    .toLowerCase()
+    .replace(/^@rubric\//, '');
+  if (slug.length === 0 || !/^[a-z0-9-]+$/.test(slug)) {
+    return null;
+  }
+  return `@rubric/${slug}`;
+}
+
 export function PortalBento(): ReactElement {
-  const { theme } = useTheme();
+  const { theme, resolvedTheme } = useTheme();
   const { preset, togglePreset, density, toggleDensity } = useSiteState();
   const [tokenGuardEnabled, setTokenGuardEnabled] = useState(true);
   const [reducedMotionHint, setReducedMotionHint] = useState(false);
-  const [registryFilter, setRegistryFilter] = useState('@rubric/style');
+  const [registryInput, setRegistryInput] = useState('@rubric/button');
+  const [selectedItems, setSelectedItems] = useState<readonly string[]>(['@rubric/style']);
+  const [queueFeedback, setQueueFeedback] = useState<string | null>(null);
+
+  const activeBackgroundValue = resolveBackgroundOklch(preset, resolvedTheme);
+  const installTargets = selectedItems.length > 0 ? selectedItems : ['@rubric/style'];
+  const installPreviewCommand = `npx shadcn@latest add ${installTargets.join(' ')}`;
+
+  const handleAddRegistryItem = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    const normalized = normalizeRegistryItem(registryInput);
+    if (normalized === null) {
+      setQueueFeedback('Enter a valid item name like dialog or @rubric/button.');
+      return;
+    }
+    if (selectedItems.includes(normalized)) {
+      setQueueFeedback(`${normalized} is already queued.`);
+      return;
+    }
+    setSelectedItems((current) => [...current, normalized]);
+    setRegistryInput('');
+    setQueueFeedback(`Queued ${normalized}.`);
+  };
+
+  const handleRemoveRegistryItem = (itemToRemove: string): void => {
+    setSelectedItems((current) => current.filter((item) => item !== itemToRemove));
+    setQueueFeedback(`Removed ${itemToRemove}.`);
+  };
 
   return (
     <div className="grid gap-4 lg:grid-cols-12">
@@ -95,20 +155,59 @@ export function PortalBento(): ReactElement {
             </label>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Input
-              aria-label="Registry package filter"
-              value={registryFilter}
-              onChange={(event) => {
-                setRegistryFilter(event.target.value);
-              }}
-              placeholder="Filter registry item..."
-              className="font-mono text-xs"
-            />
-            <Button type="button" size="default" variant="default">
-              Add
-            </Button>
-          </div>
+          <form onSubmit={handleAddRegistryItem} className="space-y-2.5">
+            <div className="flex items-center gap-2">
+              <Input
+                aria-label="Add registry item"
+                value={registryInput}
+                onChange={(event) => {
+                  setRegistryInput(event.target.value);
+                  if (queueFeedback !== null) {
+                    setQueueFeedback(null);
+                  }
+                }}
+                placeholder="e.g. dialog or @rubric/button"
+                className="font-mono text-xs"
+              />
+              <Button type="submit" size="default" variant="default">
+                Add
+              </Button>
+            </div>
+
+            {queueFeedback !== null ? (
+              <p role="status" className="text-xs text-muted-foreground">
+                {queueFeedback}
+              </p>
+            ) : null}
+
+            <div className="flex flex-wrap items-center gap-1.5" aria-label="Queued registry items">
+              {selectedItems.map((item) => (
+                <span
+                  key={item}
+                  className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary px-2 py-0.5 font-mono text-[0.6875rem] text-secondary-foreground"
+                >
+                  <span>{item}</span>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${item}`}
+                    onClick={() => {
+                      handleRemoveRegistryItem(item);
+                    }}
+                    className="rounded-xs p-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <XIcon className="size-3" aria-hidden="true" />
+                  </button>
+                </span>
+              ))}
+            </div>
+
+            <code
+              data-testid="portal-add-command"
+              className="block truncate rounded-md border border-border bg-muted/40 px-2.5 py-1.5 font-mono text-[0.6875rem] text-foreground"
+            >
+              {installPreviewCommand}
+            </code>
+          </form>
 
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge variant="default">Primary</Badge>
@@ -146,8 +245,8 @@ export function PortalBento(): ReactElement {
               <div className="rounded-lg border border-border bg-muted/40 p-3 text-xs">
                 <div className="flex items-center justify-between font-mono text-muted-foreground">
                   <span>--background</span>
-                  <span className="text-foreground">
-                    {preset === 'paper' ? 'oklch(0.98 0.003 85)' : 'oklch(1 0 0)'}
+                  <span data-testid="portal-bg-token" className="text-foreground">
+                    {activeBackgroundValue}
                   </span>
                 </div>
                 <div className="mt-1.5 flex items-center justify-between font-mono text-muted-foreground">

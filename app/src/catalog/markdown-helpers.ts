@@ -5,6 +5,7 @@ import {
   FORBIDDEN_PATTERNS,
   MOTION_SPECS,
   RESPONSIVE_RULES,
+  TYPOGRAPHY_SPECS,
 } from './design-system-data.ts';
 import { BLOCK_SCENES, COMPONENT_GROUPS } from './groups.ts';
 import type { ExportApiSpec } from './schema.ts';
@@ -176,6 +177,16 @@ export function renderDesignSystemMarkdown(): string {
     ]),
   );
 
+  const typographyTable = renderTable(
+    ['Specimen', 'Token / Class', 'Source / Rule', 'Usage'],
+    TYPOGRAPHY_SPECS.map((spec) => [
+      spec.name,
+      `\`${spec.tokenOrClass}\``,
+      `\`${spec.source}\``,
+      spec.usage,
+    ]),
+  );
+
   const densityTable = renderTable(
     ['Token', 'Category', 'Default', 'Compact', 'Usage'],
     DENSITY_TOKENS.map((token) => [
@@ -226,6 +237,12 @@ export function renderDesignSystemMarkdown(): string {
     'Activate dark mode via `.dark` or `[data-theme="dark"]` on `<html>`.',
     '',
     colorTable,
+    '',
+    '## Typography & Numeric Rhythm',
+    '',
+    'Self-host `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono` (zero external font CDNs). Use `.rubric-prose` for scoped documentation copy and `.rubric-numeric` (`font-variant-numeric: tabular-nums`) for aligned numeric columns.',
+    '',
+    typographyTable,
     '',
     '## Density & Radii',
     '',

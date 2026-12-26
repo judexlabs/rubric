@@ -9,68 +9,22 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { RUBRIC_MOTION, useRubricTransition } from '@/lib/motion';
-import { cn } from '@/lib/utils';
 import {
   COLOR_TOKENS,
   DENSITY_TOKENS,
   FORBIDDEN_PATTERNS,
   MOTION_SPECS,
   RESPONSIVE_RULES,
+  TYPOGRAPHY_SPECS,
 } from '~/catalog/design-system-data';
 import { useSiteState } from '~/lib/site-state';
 
-const TOP_LEVEL_MOBILE_LINKS = [
-  { label: 'Home', href: '/' },
-  { label: 'Design System', href: '/design-system' },
-  { label: 'Components', href: '/components' },
-  { label: 'Blocks', href: '/blocks' },
-  { label: 'Docs', href: '/docs' },
+const NUMERIC_RHYTHM_ROWS = [
+  { metric: 'Neutral dark canvas', value: '0.145', timing: '111.11 ms', count: '1,111' },
+  { metric: 'Paper light canvas', value: '0.980', timing: '888.88 ms', count: '8,888' },
+  { metric: 'Snappy spring duration', value: '0.180', timing: '180.00 ms', count: '2,048' },
+  { metric: 'Sheet spring duration', value: '0.260', timing: '260.00 ms', count: '4,096' },
 ] as const;
-
-export function DocsMobileSheetTop({
-  currentHref,
-}: {
-  readonly currentHref: string;
-}): ReactElement {
-  const { preset, togglePreset, density, toggleDensity } = useSiteState();
-
-  return (
-    <div className="flex flex-col gap-3">
-      <nav aria-label="Primary mobile navigation" className="flex flex-col gap-0.5">
-        {TOP_LEVEL_MOBILE_LINKS.map((item) => {
-          const active =
-            item.href === '/'
-              ? currentHref === '/'
-              : currentHref === item.href || currentHref.startsWith(`${item.href}/`);
-          return (
-            <a
-              key={item.href}
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
-              className={cn(
-                'rounded-md px-2.5 py-1.5 text-sm font-medium no-underline transition-colors',
-                active
-                  ? 'bg-accent text-accent-foreground'
-                  : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
-              )}
-            >
-              {item.label}
-            </a>
-          );
-        })}
-      </nav>
-
-      <div className="flex flex-wrap gap-1.5">
-        <Button type="button" variant="outline" size="xs" onClick={togglePreset}>
-          {preset === 'paper' ? 'Preset: Paper' : 'Preset: Neutral'}
-        </Button>
-        <Button type="button" variant="outline" size="xs" onClick={toggleDensity}>
-          {density === 'compact' ? 'Density: Compact' : 'Density: Default'}
-        </Button>
-      </div>
-    </div>
-  );
-}
 
 export function ColorTokensSection(): ReactElement {
   const { preset, togglePreset } = useSiteState();
@@ -141,6 +95,165 @@ export function ColorTokensSection(): ReactElement {
               <td className="min-w-[14rem] px-3 py-2.5 align-top text-xs text-muted-foreground">
                 {item.usage}
               </td>
+            </tr>
+          ))}
+        </tbody>
+      </ResponsiveTable>
+    </section>
+  );
+}
+
+export function TypographySection(): ReactElement {
+  return (
+    <section id="typography" className="scroll-mt-20 space-y-4">
+      <div>
+        <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">
+          Typography &amp; Numeric Rhythm
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Self-hosted <code className="font-mono text-xs">@fontsource-variable/inter</code> and{' '}
+          <code className="font-mono text-xs">@fontsource-variable/jetbrains-mono</code> pair with
+          scoped <code className="font-mono text-xs">.rubric-prose</code> and{' '}
+          <code className="font-mono text-xs">.rubric-numeric</code> utilities—with zero external
+          font CDNs.
+        </p>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="text-sm">Self-Hosted Font Specimens</CardTitle>
+              <Badge variant="outline" className="font-mono text-[0.6875rem]">
+                @fontsource-variable
+              </Badge>
+            </div>
+            <CardDescription>
+              Variable stacks bound to <code className="font-mono text-xs">--font-sans</code> and{' '}
+              <code className="font-mono text-xs">--font-mono</code>.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {TYPOGRAPHY_SPECS.slice(0, 2).map((spec) => (
+              <div
+                key={spec.id}
+                className="space-y-1 rounded-lg border border-border bg-muted/30 p-3"
+              >
+                <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
+                  <span>{spec.name}</span>
+                  <code>{spec.tokenOrClass}</code>
+                </div>
+                <p
+                  className={
+                    spec.id === 'font-mono'
+                      ? 'font-mono text-xs text-foreground'
+                      : 'font-sans text-base font-semibold tracking-[-0.02em] text-foreground'
+                  }
+                >
+                  {spec.sample}
+                </p>
+                <p className="text-xs text-muted-foreground">{spec.usage}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="text-sm">Scoped Prose Specimen</CardTitle>
+              <Badge variant="secondary" className="font-mono text-[0.6875rem]">
+                .rubric-prose
+              </Badge>
+            </div>
+            <CardDescription>
+              Long-form styling capped at <code className="font-mono text-xs">68ch</code> that stays
+              isolated from live demos.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div
+              data-testid="rubric-prose-specimen"
+              className="rubric-prose rounded-lg border border-border bg-muted/30 p-4 text-sm"
+            >
+              <h3 className="mt-0!">Design-system prose rhythm</h3>
+              <p>
+                Inline code like <code>data-density=&quot;compact&quot;</code> inherits subtle
+                border framing while links retain crisp underline offsets.
+              </p>
+              <blockquote className="mb-0!">
+                Set <code>prose=&#123;false&#125;</code> on <code>DocsLayout</code> when rendering
+                interactive component canvases.
+              </blockquote>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader className="gap-1">
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="text-sm">Tabular-Nums Alignment Demo</CardTitle>
+            <Badge variant="outline" className="font-mono text-[0.6875rem]">
+              .rubric-numeric
+            </Badge>
+          </div>
+          <CardDescription>
+            Equal-width <code className="font-mono text-xs">tabular-nums</code> columns keep narrow
+            digits (<code className="font-mono text-xs">1</code>) aligned with wide digits (
+            <code className="font-mono text-xs">8</code>).
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ResponsiveTable label="Tabular numeric alignment specimen">
+            <thead>
+              <tr className="border-b border-border bg-muted/50 text-left text-xs text-muted-foreground">
+                <th className="px-3 py-2 font-medium">Specimen</th>
+                <th className="px-3 py-2 text-right font-medium">Lightness / Sec</th>
+                <th className="px-3 py-2 text-right font-medium">Timing</th>
+                <th className="px-3 py-2 text-right font-medium">Samples</th>
+              </tr>
+            </thead>
+            <tbody className="rubric-numeric" data-testid="rubric-numeric-specimen">
+              {NUMERIC_RHYTHM_ROWS.map((row) => (
+                <tr key={row.metric} className="border-b border-border last:border-b-0">
+                  <td className="px-3 py-2 text-xs text-foreground">{row.metric}</td>
+                  <td className="px-3 py-2 text-right font-mono text-xs text-foreground">
+                    {row.value}
+                  </td>
+                  <td className="px-3 py-2 text-right font-mono text-xs text-muted-foreground">
+                    {row.timing}
+                  </td>
+                  <td className="px-3 py-2 text-right font-sans text-xs font-medium text-foreground">
+                    {row.count}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </ResponsiveTable>
+        </CardContent>
+      </Card>
+
+      <ResponsiveTable label="Typography and numeric rhythm tokens">
+        <thead>
+          <tr className="border-b border-border bg-muted/50 text-left text-xs text-muted-foreground">
+            <th className="px-3 py-2.5 font-medium">Specimen</th>
+            <th className="px-3 py-2.5 font-medium">Token / Class</th>
+            <th className="px-3 py-2.5 font-medium">Source / Rule</th>
+            <th className="px-3 py-2.5 font-medium">Usage</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TYPOGRAPHY_SPECS.map((spec) => (
+            <tr key={spec.id} className="border-b border-border last:border-b-0">
+              <td className="px-3 py-2.5 text-xs font-medium whitespace-nowrap text-foreground">
+                {spec.name}
+              </td>
+              <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap text-foreground">
+                {spec.tokenOrClass}
+              </td>
+              <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">{spec.source}</td>
+              <td className="px-3 py-2.5 text-xs text-muted-foreground">{spec.usage}</td>
             </tr>
           ))}
         </tbody>

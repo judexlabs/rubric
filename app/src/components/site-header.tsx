@@ -11,12 +11,15 @@ import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { useSiteState } from '~/lib/site-state';
 
-const TOP_NAV_ITEMS = [
+export const TOP_LEVEL_NAV_LINKS = [
+  { label: 'Home', href: '/' },
   { label: 'Design System', href: '/design-system' },
   { label: 'Components', href: '/components' },
   { label: 'Blocks', href: '/blocks' },
   { label: 'Docs', href: '/docs' },
 ] as const;
+
+const HEADER_NAV_ITEMS = TOP_LEVEL_NAV_LINKS.filter((item) => item.href !== '/');
 
 function isNavItemActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -81,7 +84,7 @@ export function SiteHeader({
           </Badge>
 
           <nav aria-label="Primary" className="ml-3 hidden items-center gap-1 lg:flex">
-            {TOP_NAV_ITEMS.map((item) => {
+            {HEADER_NAV_ITEMS.map((item) => {
               const active = isNavItemActive(pathname, item.href);
               return (
                 <a

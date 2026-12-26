@@ -11,7 +11,7 @@ import { DocsTabItem, DocsTabs } from '@/components/rubric/docs/docs-tabs';
 import type { DocsTocEntry } from '@/components/rubric/docs/docs-toc';
 import { ResponsiveTable } from '@/components/rubric/docs/responsive-table';
 import { Steps } from '@/components/rubric/docs/steps';
-import { DocsMobileSheetTop } from '~/components/design-system-sections';
+import { DocsMobileSheetTop } from '~/components/site-shell';
 import { PageMdActions } from '~/components/page-md-actions';
 import { SITE_ORIGIN } from '~/config/routes';
 import { useDocsMobileNavRegistration, useSiteState } from '~/lib/site-state';

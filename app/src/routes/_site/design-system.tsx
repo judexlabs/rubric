@@ -8,16 +8,18 @@ import {
   ArchitecturalInvariantsSection,
   ColorTokensSection,
   DensityRadiiSection,
-  DocsMobileSheetTop,
   MotionPlaygroundSection,
   ResponsiveContractsSection,
+  TypographySection,
 } from '~/components/design-system-sections';
 import { PageMdActions } from '~/components/page-md-actions';
+import { DocsMobileSheetTop } from '~/components/site-shell';
 import { SITE_ORIGIN } from '~/config/routes';
 import { useDocsMobileNavRegistration, useSiteState } from '~/lib/site-state';
 
 const DESIGN_SYSTEM_TOC: readonly DocsTocEntry[] = [
   { id: 'colors', text: 'Color & Surface Tokens', depth: 2 },
+  { id: 'typography', text: 'Typography & Numeric Rhythm', depth: 2 },
   { id: 'density', text: 'Density & Radii', depth: 2 },
   { id: 'motion', text: 'Motion System', depth: 2 },
   { id: 'responsive', text: 'Responsive Contracts', depth: 2 },
@@ -30,6 +32,7 @@ const DESIGN_SYSTEM_SIDEBAR_GROUPS: readonly DocsSidebarGroup[] = [
     label: 'Design System',
     items: [
       { label: 'Color & Surface Tokens', href: '/design-system#colors' },
+      { label: 'Typography & Numeric Rhythm', href: '/design-system#typography' },
       { label: 'Density & Radii', href: '/design-system#density' },
       { label: 'Motion System', href: '/design-system#motion' },
       { label: 'Responsive Contracts', href: '/design-system#responsive' },
@@ -104,6 +107,7 @@ export function DesignSystemView(): ReactElement {
     >
       <div className="flex flex-col gap-12">
         <ColorTokensSection />
+        <TypographySection />
         <DensityRadiiSection />
         <MotionPlaygroundSection />
         <ResponsiveContractsSection />

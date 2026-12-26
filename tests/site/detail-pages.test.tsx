@@ -8,7 +8,7 @@ import { ThemeProvider } from '@/lib/theme';
 import { COMPONENT_GROUPS } from '~/catalog/groups';
 import { BLOCK_ITEMS, COMPONENT_ITEMS, getBlockBySlug, getComponentBySlug } from '~/catalog/index';
 import { ItemDetailView } from '~/components/item-detail-view';
-import { runSiteSearch } from '~/lib/site-search';
+import { buildMarkedSummary, runSiteSearch } from '~/lib/site-search';
 import { SiteStateProvider } from '~/lib/site-state';
 import { BlocksIndexView } from '~/routes/_site/blocks.index';
 import { ComponentsIndexView } from '~/routes/_site/components.index';
@@ -253,5 +253,50 @@ describe('runSiteSearch', () => {
 
     const oklchResults = await runSiteSearch('oklch');
     expect(oklchResults.map((item) => item.url)).toContain('/design-system');
+  });
+
+  it('preserves escaped <kbd> entities when highlighting single-letter queries like "t"', async () => {
+    const kbdItem = getComponentBySlug('kbd');
+    if (kbdItem === undefined) {
+      throw new Error('Expected kbd catalog item to exist.');
+    }
+
+    const markedHtml = buildMarkedSummary(kbdItem.summary, ['t']);
+    expect(markedHtml).toContain('&lt;kbd&gt;');
+    expect(markedHtml).not.toContain('&l<mark>t</mark>;');
+    expect(markedHtml).not.toContain('&g<mark>t</mark>;');
+
+    const results = await runSiteSearch('t');
+    const kbdResult = results.find((item) => item.url === '/components/kbd');
+    expect(kbdResult).toBeDefined();
+    if (kbdResult === undefined) {
+      throw new Error('Expected /components/kbd in search results for "t".');
+    }
+
+    const { container } = render(<p>{kbdResult.excerpt}</p>);
+    expect(container.textContent).toContain('<kbd>');
+    expect(container.textContent).not.toContain('&lt;');
+    expect(container.textContent).not.toContain('&gt;');
+  });
+
+  it('matches raw "<kbd>" queries and wraps escaped &lt;kbd&gt; cleanly in <mark>', async () => {
+    const kbdItem = getComponentBySlug('kbd');
+    if (kbdItem === undefined) {
+      throw new Error('Expected kbd catalog item to exist.');
+    }
+
+    const markedHtml = buildMarkedSummary(kbdItem.summary, ['<kbd>']);
+    expect(markedHtml).toContain('<mark>&lt;kbd&gt;</mark>');
+
+    const results = await runSiteSearch('<kbd>');
+    const kbdResult = results.find((item) => item.url === '/components/kbd');
+    expect(kbdResult).toBeDefined();
+    if (kbdResult === undefined) {
+      throw new Error('Expected /components/kbd in search results for "<kbd>".');
+    }
+
+    const { container } = render(<p>{kbdResult.excerpt}</p>);
+    const marks = Array.from(container.querySelectorAll('mark')).map((node) => node.textContent);
+    expect(marks).toContain('<kbd>');
   });
 });

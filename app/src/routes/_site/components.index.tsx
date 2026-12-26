@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import type { ComponentGroupId } from '~/catalog/catalog-types';
 import { COMPONENT_GROUPS } from '~/catalog/groups';
 import { COMPONENT_ITEMS } from '~/catalog/index';
-import { DocsMobileSheetTop } from '~/components/design-system-sections';
+import { DocsMobileSheetTop } from '~/components/site-shell';
 import { buildComponentsSidebar } from '~/components/item-detail-view';
 import { PageMdActions } from '~/components/page-md-actions';
 import { SITE_ORIGIN } from '~/config/routes';

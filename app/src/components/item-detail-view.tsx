@@ -16,7 +16,7 @@ import { getDemoEntry } from '~/catalog/demos/index';
 import { BLOCK_SCENES, COMPONENT_GROUPS } from '~/catalog/groups';
 import { BLOCK_ITEMS, COMPONENT_ITEMS, getBlockBySlug, getComponentBySlug } from '~/catalog/index';
 import { DemoStage } from '~/components/demo-stage';
-import { DocsMobileSheetTop } from '~/components/design-system-sections';
+import { DocsMobileSheetTop } from '~/components/site-shell';
 import { PageMdActions } from '~/components/page-md-actions';
 import { useDocsMobileNavRegistration, useSiteState } from '~/lib/site-state';
 

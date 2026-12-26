@@ -9,6 +9,15 @@ interface ColorTokenSpec {
   readonly paperInheritsStyle?: boolean;
 }
 
+interface TypographySpec {
+  readonly id: 'font-sans' | 'font-mono' | 'rubric-prose' | 'rubric-numeric';
+  readonly name: string;
+  readonly tokenOrClass: string;
+  readonly source: string;
+  readonly sample: string;
+  readonly usage: string;
+}
+
 interface DensityTokenSpec {
   readonly token: string;
   readonly category: 'control-height' | 'radius';
@@ -228,6 +237,45 @@ export const COLOR_TOKENS: readonly ColorTokenSpec[] = [
     neutralDark: 'oklch(0.58 0 0)',
     paperLight: 'oklch(0.56 0.01 260)',
     paperDark: 'oklch(0.58 0.008 85)',
+  },
+];
+
+export const TYPOGRAPHY_SPECS: readonly TypographySpec[] = [
+  {
+    id: 'font-sans',
+    name: 'Inter Variable',
+    tokenOrClass: '--font-sans / --font-heading',
+    source: '@fontsource-variable/inter (self-hosted)',
+    sample: 'Precision interfaces built on neutral OKLCH tokens.',
+    usage:
+      'Primary sans-serif stack for headings, UI chrome, and body copy with zero external font CDNs.',
+  },
+  {
+    id: 'font-mono',
+    name: 'JetBrains Mono Variable',
+    tokenOrClass: '--font-mono',
+    source: '@fontsource-variable/jetbrains-mono (self-hosted)',
+    sample: 'npx shadcn@latest add https://rubric.judexlabs.com/r/style.json',
+    usage:
+      'Monospace stack for CLI commands, OKLCH values, CSS variables, code blocks, and keycaps.',
+  },
+  {
+    id: 'rubric-prose',
+    name: 'Scoped Documentation Prose',
+    tokenOrClass: '.rubric-prose',
+    source: 'max-width: 68ch; line-height: 1.75; border-bottom h2',
+    sample: 'Long-form heading rhythm, balanced wrapping, inline code pills, and tabular tables.',
+    usage:
+      'Opt-in prose wrapper enabled on /docs and disabled (prose={false}) around live UI demos.',
+  },
+  {
+    id: 'rubric-numeric',
+    name: 'Tabular Numeric Rhythm',
+    tokenOrClass: '.rubric-numeric',
+    source: 'font-variant-numeric: tabular-nums',
+    sample: '0.145 · 0.985 · 111.11 · 888.88',
+    usage:
+      'Equal-width numerals for counters, version stamps, latency readouts, and aligned table columns.',
   },
 ];
 

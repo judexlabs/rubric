@@ -72,9 +72,14 @@ describe('site markdown renderer contracts', () => {
     }
   });
 
-  it('renders all five required sections on /design-system', () => {
+  it('renders all six required sections on /design-system', () => {
     const content = renderRouteMarkdown('/design-system') ?? '';
     expect(content).toContain('## Color & Surface Tokens');
+    expect(content).toContain('## Typography & Numeric Rhythm');
+    expect(content).toContain('Inter Variable');
+    expect(content).toContain('JetBrains Mono Variable');
+    expect(content).toContain('.rubric-prose');
+    expect(content).toContain('.rubric-numeric');
     expect(content).toContain('## Density & Radii');
     expect(content).toContain('## Motion System');
     expect(content).toContain('## Responsive & Narrow-Viewport Contracts');

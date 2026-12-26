@@ -2,11 +2,8 @@ import { HeadContent, Outlet, Scripts, createRootRoute, useNavigate } from '@tan
 import { useCallback, type ReactElement, type ReactNode } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { RubricMotionProvider } from '@/lib/motion';
-import { ThemeProvider } from '@/lib/theme';
 import { NotFoundView } from '~/components/not-found-view';
-import { SiteFooter } from '~/components/site-footer';
-import { SiteHeader } from '~/components/site-header';
-import { SiteStateProvider } from '~/lib/site-state';
+import { SiteShell } from '~/components/site-shell';
 import { THEME_INIT_SCRIPT } from '~/lib/theme-init';
 import appCss from '../styles/globals.css?url';
 
@@ -58,14 +55,8 @@ function RootNotFound(): ReactElement {
   );
 
   return (
-    <ThemeProvider>
-      <SiteStateProvider>
-        <SiteHeader pathname="/404" onNavigate={handleNavigate} />
-        <main id="main" className="flex flex-1 flex-col">
-          <NotFoundView />
-        </main>
-        <SiteFooter />
-      </SiteStateProvider>
-    </ThemeProvider>
+    <SiteShell pathname="/404" onNavigate={handleNavigate}>
+      <NotFoundView />
+    </SiteShell>
   );
 }
