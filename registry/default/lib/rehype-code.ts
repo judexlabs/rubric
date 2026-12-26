@@ -1,9 +1,14 @@
 import rehypeShikiFromHighlighter from '@shikijs/rehype/core';
 import type { ShikiTransformer } from 'shiki/types';
-import { RUBRIC_LANGUAGES, resolveLanguage } from '@/lib/code-tokens/language';
+import {
+  RUBRIC_LANGUAGE_ALIASES,
+  RUBRIC_LANGUAGES,
+  resolveLanguage,
+} from '@/lib/code-tokens/language';
 import { getRubricHighlighter } from '@/lib/highlight/highlighter';
 import { kindFromColor, RUBRIC_THEME_NAME } from '@/lib/highlight/theme';
 
+type RehypeHighlighter = Parameters<typeof rehypeShikiFromHighlighter>[0];
 type HastRoot = Parameters<ReturnType<typeof rehypeShikiFromHighlighter>>[0];
 type ShikiTransformerFn = ReturnType<typeof rehypeShikiFromHighlighter>;
 type HastChild = HastRoot['children'][number];
@@ -171,6 +176,27 @@ const rubricCodeTransformer: ShikiTransformer = {
   },
 };
 
+function wrapHighlighter(highlighter: RehypeHighlighter): RehypeHighlighter {
+  return {
+    codeToHast: highlighter.codeToHast.bind(highlighter),
+    loadLanguage: highlighter.loadLanguage.bind(highlighter),
+    getLoadedLanguages() {
+      const all = highlighter.getLoadedLanguages();
+      const loadedCanonical = new Set<string>();
+      for (const name of all) {
+        if (!Object.hasOwn(RUBRIC_LANGUAGE_ALIASES, name)) {
+          loadedCanonical.add(name);
+        }
+      }
+      return all.filter(
+        (name) =>
+          !Object.hasOwn(RUBRIC_LANGUAGE_ALIASES, name) ||
+          loadedCanonical.has(resolveLanguage(name)),
+      );
+    },
+  };
+}
+
 export function rehypeRubricCode(
   options?: RehypeRubricCodeOptions,
 ): (tree: HastRoot, file: unknown) => Promise<void> {
@@ -181,7 +207,7 @@ export function rehypeRubricCode(
     if (transformerPromise === undefined) {
       transformerPromise = getRubricHighlighter(langs)
         .then((highlighter) =>
-          rehypeShikiFromHighlighter(highlighter, {
+          rehypeShikiFromHighlighter(wrapHighlighter(highlighter), {
             theme: RUBRIC_THEME_NAME,
             defaultLanguage: 'text',
             fallbackLanguage: 'text',
