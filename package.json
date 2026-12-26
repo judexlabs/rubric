@@ -9,6 +9,7 @@
     "dev": "vp dev",
     "format": "vp fmt",
     "lint": "vp check --deny-warnings",
+    "llms:sync": "node scripts/sync-llms.ts",
     "registry:build": "shadcn build -o app/public/r",
     "registry:check": "node scripts/check-registry.ts",
     "smoke:install": "node scripts/smoke-install.ts",
