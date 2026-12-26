@@ -31,6 +31,7 @@ const EXPECTED_CORE_ITEMS = [
   'utils',
   'motion',
   'theme',
+  'code-tokens',
   'callout',
   'copy-button',
   'code-block',

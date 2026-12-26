@@ -519,6 +519,35 @@
       ]
     },
     {
+      "name": "code-tokens",
+      "type": "registry:lib",
+      "title": "Code Tokens",
+      "description": "Zero-dependency syntax token types, language normalization, incremental line helpers, and DOM-contract React renderer.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/default/lib/code-tokens/types.ts",
+          "type": "registry:lib",
+          "target": "@lib/code-tokens/types.ts"
+        },
+        {
+          "path": "registry/default/lib/code-tokens/language.ts",
+          "type": "registry:lib",
+          "target": "@lib/code-tokens/language.ts"
+        },
+        {
+          "path": "registry/default/lib/code-tokens/result.ts",
+          "type": "registry:lib",
+          "target": "@lib/code-tokens/result.ts"
+        },
+        {
+          "path": "registry/default/lib/code-tokens/render.tsx",
+          "type": "registry:lib",
+          "target": "@lib/code-tokens/render.tsx"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
