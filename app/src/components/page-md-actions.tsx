@@ -1,7 +1,8 @@
 import { FileTextIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { CopyButton } from '@/components/rubric/docs/copy-button';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { renderRouteMarkdown } from '~/catalog/markdown';
 import { getMarkdownPathForRoute } from '~/config/routes';
 
@@ -19,15 +20,16 @@ export function PageMdActions({ routePath }: PageMdActionsProps): ReactElement |
 
   return (
     <div className="inline-flex items-center gap-1.5">
-      <Button
-        variant="outline"
-        size="sm"
-        className="gap-1.5 font-mono text-xs"
-        render={<a href={mdPath} />}
+      <a
+        href={mdPath}
+        className={cn(
+          buttonVariants({ variant: 'outline', size: 'sm' }),
+          'gap-1.5 font-mono text-xs',
+        )}
       >
         <FileTextIcon className="size-3.5" aria-hidden="true" />
         <span>View .md</span>
-      </Button>
+      </a>
       <CopyButton
         text={markdown}
         label="Copy .md"

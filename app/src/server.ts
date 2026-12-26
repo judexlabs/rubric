@@ -42,7 +42,7 @@ export function createServerFetch(
     }
 
     if (pathname.length > 1 && pathname.endsWith('/')) {
-      const normalized = pathname.replace(/\/+$/, '') || '/';
+      const normalized = pathname.replace(/\/+$/, '').replace(/^\/+/, '/') || '/';
       return applySecurityHeaders(
         new Response(null, {
           status: 301,

@@ -60,6 +60,16 @@ describe('createServerFetch', () => {
     expect(calls).toHaveLength(0);
   });
 
+  it('collapses leading slashes to prevent protocol-relative open redirects', async () => {
+    const { fetch, calls } = createTestServer();
+    const response = await fetch(new Request('https://rubric.judexlabs.com//evil.com/'));
+
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe('/evil.com');
+    expectSecurityHeaders(response);
+    expect(calls).toHaveLength(0);
+  });
+
   it('redirects GET /.md to /index.md with 301', async () => {
     const { fetch, calls } = createTestServer();
     const response = await fetch(new Request('https://rubric.judexlabs.com/.md'));
