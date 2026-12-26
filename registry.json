@@ -782,6 +782,21 @@
       ]
     },
     {
+      "name": "rehype-code",
+      "type": "registry:lib",
+      "title": "Rehype Code Plugin",
+      "description": "Build-time rehype plugin powered by @shikijs/rehype/core emitting Rubric DOM-contract code blocks with zero inline styles.",
+      "dependencies": ["@shikijs/rehype", "shiki"],
+      "registryDependencies": ["@rubric/highlight", "@rubric/code-tokens"],
+      "files": [
+        {
+          "path": "registry/default/lib/rehype-code.ts",
+          "type": "registry:lib",
+          "target": "@lib/rehype-code.ts"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",

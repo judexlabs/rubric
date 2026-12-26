@@ -33,6 +33,7 @@ const EXPECTED_CORE_ITEMS = [
   'theme',
   'code-tokens',
   'highlight',
+  'rehype-code',
   'callout',
   'copy-button',
   'code-block',
