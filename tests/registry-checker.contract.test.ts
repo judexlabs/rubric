@@ -339,4 +339,136 @@ describe('validateRegistryFiles', () => {
       ),
     ).toBe(true);
   });
+
+  it('accepts cross-item imports of directory libs via their directory item', () => {
+    const input = createValidInput();
+    const typesSource = `export interface Token { readonly value: string; }\nexport const TOKEN_KIND = 'plain';\n`;
+    const consumerSource = `import { TOKEN_KIND, type Token } from '@/lib/code-tokens/types';\nexport function useToken(t: Token): string { return t.value + TOKEN_KIND; }\n`;
+
+    const violations = validateRegistryFiles({
+      manifest: {
+        ...input.manifest,
+        items: [
+          ...input.manifest.items,
+          {
+            name: 'code-tokens',
+            type: 'registry:lib',
+            files: [{ path: 'registry/default/lib/code-tokens/types.ts', type: 'registry:lib' }],
+          },
+          {
+            name: 'b',
+            type: 'registry:lib',
+            registryDependencies: ['@rubric/code-tokens'],
+            files: [{ path: 'registry/default/lib/b.ts', type: 'registry:lib' }],
+          },
+        ],
+      },
+      sourceFiles: {
+        ...input.sourceFiles,
+        'registry/default/lib/code-tokens/types.ts': typesSource,
+        'registry/default/lib/b.ts': consumerSource,
+      },
+      compiledItems: {
+        ...input.compiledItems,
+        'code-tokens': {
+          name: 'code-tokens',
+          files: [{ path: 'registry/default/lib/code-tokens/types.ts', content: typesSource }],
+        },
+        b: {
+          name: 'b',
+          registryDependencies: ['@rubric/code-tokens'],
+          files: [{ path: 'registry/default/lib/b.ts', content: consumerSource }],
+        },
+      },
+    });
+
+    expect(violations.filter((v) => v.rule === 'missing-registry-dependency')).toEqual([]);
+    expect(violations).toEqual([]);
+  });
+
+  it('requires the directory item for directory-lib imports', () => {
+    const input = createValidInput();
+    const typesSource = `export interface Token { readonly value: string; }\nexport const TOKEN_KIND = 'plain';\n`;
+    const consumerSource = `import { TOKEN_KIND, type Token } from '@/lib/code-tokens/types';\nexport function useToken(t: Token): string { return t.value + TOKEN_KIND; }\n`;
+
+    const violations = validateRegistryFiles({
+      manifest: {
+        ...input.manifest,
+        items: [
+          ...input.manifest.items,
+          {
+            name: 'code-tokens',
+            type: 'registry:lib',
+            files: [{ path: 'registry/default/lib/code-tokens/types.ts', type: 'registry:lib' }],
+          },
+          {
+            name: 'b',
+            type: 'registry:lib',
+            files: [{ path: 'registry/default/lib/b.ts', type: 'registry:lib' }],
+          },
+        ],
+      },
+      sourceFiles: {
+        ...input.sourceFiles,
+        'registry/default/lib/code-tokens/types.ts': typesSource,
+        'registry/default/lib/b.ts': consumerSource,
+      },
+      compiledItems: {
+        ...input.compiledItems,
+        'code-tokens': {
+          name: 'code-tokens',
+          files: [{ path: 'registry/default/lib/code-tokens/types.ts', content: typesSource }],
+        },
+        b: {
+          name: 'b',
+          files: [{ path: 'registry/default/lib/b.ts', content: consumerSource }],
+        },
+      },
+    });
+
+    const missingDepViolations = violations.filter((v) => v.rule === 'missing-registry-dependency');
+    expect(missingDepViolations).toHaveLength(1);
+    expect(missingDepViolations[0]?.message).toContain('"@rubric/code-tokens"');
+    expect(missingDepViolations[0]?.message).not.toContain('@rubric/code-tokens/types');
+  });
+
+  it('accepts same-item sibling imports inside a directory lib', () => {
+    const input = createValidInput();
+    const languagesSource = `export const LANGS = ['ts'] as const;\n`;
+    const highlighterSource = `import { LANGS } from '@/lib/highlight/languages';\nexport { LANGS };\n`;
+
+    const violations = validateRegistryFiles({
+      manifest: {
+        ...input.manifest,
+        items: [
+          ...input.manifest.items,
+          {
+            name: 'highlight',
+            type: 'registry:lib',
+            files: [
+              { path: 'registry/default/lib/highlight/languages.ts', type: 'registry:lib' },
+              { path: 'registry/default/lib/highlight/highlighter.ts', type: 'registry:lib' },
+            ],
+          },
+        ],
+      },
+      sourceFiles: {
+        ...input.sourceFiles,
+        'registry/default/lib/highlight/languages.ts': languagesSource,
+        'registry/default/lib/highlight/highlighter.ts': highlighterSource,
+      },
+      compiledItems: {
+        ...input.compiledItems,
+        highlight: {
+          name: 'highlight',
+          files: [
+            { path: 'registry/default/lib/highlight/languages.ts', content: languagesSource },
+            { path: 'registry/default/lib/highlight/highlighter.ts', content: highlighterSource },
+          ],
+        },
+      },
+    });
+
+    expect(violations).toEqual([]);
+  });
 });

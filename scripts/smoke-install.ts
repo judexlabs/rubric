@@ -4,20 +4,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-
-interface FixtureSpec {
-  readonly name: string;
-  readonly rsc: boolean;
-  readonly uiAlias: string;
-  readonly libAlias: string;
-  readonly utilsAlias: string;
-  readonly tsPaths: Readonly<Record<string, readonly string[]>>;
-  readonly viteAliases: readonly { readonly find: string; readonly target: string }[];
-  readonly expectedPaths: readonly string[];
-  readonly precreateUtilsPath?: string;
-  readonly expectedImportSnippets: readonly { readonly file: string; readonly snippet: string }[];
-  readonly forbiddenImportPrefixes?: readonly string[];
-}
+import { SMOKE_FIXTURES, type FixtureSpec } from './lib/smoke-fixtures.ts';
 
 interface PackageJsonLite {
   readonly dependencies?: Readonly<Record<string, string>>;
@@ -29,70 +16,6 @@ const REGISTRY_OUT_DIR = path.join(REPO_ROOT, 'app', 'public', 'r');
 const SHADCN_BIN = path.join(REPO_ROOT, 'node_modules', '.bin', 'shadcn');
 const TSC_BIN = path.join(REPO_ROOT, 'node_modules', '.bin', 'tsc');
 const VITE_BIN = path.join(REPO_ROOT, 'node_modules', '.bin', 'vite');
-
-const FIXTURES: readonly FixtureSpec[] = [
-  {
-    name: 'fixture-a-default',
-    rsc: false,
-    uiAlias: '@/components/ui',
-    libAlias: '@/lib',
-    utilsAlias: '@/lib/utils',
-    tsPaths: { '@/*': ['./src/*'] },
-    viteAliases: [{ find: '@', target: 'src' }],
-    expectedPaths: [
-      'src/components/ui/button.tsx',
-      'src/lib/utils.ts',
-      'src/components/rubric/docs/docs-layout.tsx',
-    ],
-    expectedImportSnippets: [
-      { file: 'src/components/ui/button.tsx', snippet: "from '@/lib/utils'" },
-      {
-        file: 'src/components/rubric/docs/docs-layout.tsx',
-        snippet: "from '@/components/ui/button'",
-      },
-    ],
-  },
-  {
-    name: 'fixture-b-custom-aliases',
-    rsc: true,
-    uiAlias: '@/ui',
-    libAlias: '@/shared',
-    utilsAlias: '@/shared/cn',
-    // WHY: shadcn@4.24.1 requires a @/* catch-all in TS 7 paths (no baseUrl) to avoid writing literal ./@/ dirs.
-    tsPaths: {
-      '@/ui/*': ['./src/ui/*'],
-      '@/shared/cn': ['./src/shared/cn.ts'],
-      '@/shared/*': ['./src/shared/*'],
-      '@/components/*': ['./src/components/*'],
-      '@/*': ['./src/*'],
-    },
-    viteAliases: [
-      { find: '@/ui', target: 'src/ui' },
-      { find: '@/shared/cn', target: 'src/shared/cn.ts' },
-      { find: '@/shared', target: 'src/shared' },
-      { find: '@/components', target: 'src/components' },
-    ],
-    expectedPaths: [
-      'src/ui/button.tsx',
-      // WHY: Verified shadcn@4.24.1 placement: registry:lib utils.ts lands at <aliases.lib>/utils.ts even when aliases.utils is @/shared/cn.
-      'src/shared/utils.ts',
-      'src/shared/motion.ts',
-      'src/shared/theme.ts',
-      'src/components/rubric/docs/docs-layout.tsx',
-    ],
-    // WHY: shadcn@4.24.1 places registry:lib utils.ts under aliases.lib while rewriting imports to aliases.utils.
-    precreateUtilsPath: 'src/shared/cn.ts',
-    expectedImportSnippets: [
-      { file: 'src/ui/button.tsx', snippet: "from '@/shared/cn'" },
-      { file: 'src/components/rubric/docs/docs-layout.tsx', snippet: "from '@/ui/button'" },
-      {
-        file: 'src/components/rubric/docs/docs-search-dialog.tsx',
-        snippet: "from '@/shared/motion'",
-      },
-    ],
-    forbiddenImportPrefixes: ['@/lib/', '@/components/ui/'],
-  },
-];
 
 function startRegistryServer(rootDir: string): Promise<{
   readonly server: http.Server;
@@ -241,9 +164,11 @@ function writeFixtureScaffold(
       motion: deps['motion'] ?? '^15.0.3',
       react: deps['react'] ?? '^19.3.1',
       'react-dom': deps['react-dom'] ?? '^19.3.1',
+      shiki: deps['shiki'] ?? '^4.8.2',
       'tailwind-merge': deps['tailwind-merge'] ?? '^3.7.3',
     },
     devDependencies: {
+      '@shikijs/rehype': devDeps['@shikijs/rehype'] ?? '^4.8.2',
       '@tailwindcss/vite': devDeps['@tailwindcss/vite'] ?? '^4.3.5',
       '@types/node': devDeps['@types/node'] ?? '^26.6.12',
       '@types/react': devDeps['@types/react'] ?? '^19.3.4',
@@ -445,7 +370,14 @@ async function main(): Promise<void> {
   if (uiItems.length !== 20) {
     throw new Error(`Expected 20 registry:ui items, found ${uiItems.length}.`);
   }
-  const installItems = ['@rubric/style', ...uiItems, '@rubric/docs'];
+  const installItems = [
+    '@rubric/style',
+    '@rubric/code-tokens',
+    ...uiItems,
+    '@rubric/docs',
+    '@rubric/live-code-block',
+    '@rubric/rehype-code',
+  ];
   const rootPkg = JSON.parse(
     fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'),
   ) as PackageJsonLite;
@@ -453,11 +385,11 @@ async function main(): Promise<void> {
   const { server, baseUrl } = await startRegistryServer(REGISTRY_OUT_DIR);
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'rubric-smoke-'));
   try {
-    for (const fixture of FIXTURES) {
+    for (const fixture of SMOKE_FIXTURES) {
       await verifyFixture(tempRoot, fixture, baseUrl, rootPkg, installItems);
     }
     console.log(
-      `Smoke install passed: ${FIXTURES.length} fixtures installed ${installItems.length} items each and built cleanly.`,
+      `Smoke install passed: ${SMOKE_FIXTURES.length} fixtures installed ${installItems.length} items each and built cleanly.`,
     );
   } finally {
     await closeServer(server);

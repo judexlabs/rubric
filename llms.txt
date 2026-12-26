@@ -9,19 +9,23 @@ Registry endpoint: `https://rubric.judexlabs.com/r/{name}.json`
 - [Home](https://rubric.judexlabs.com/index.md) (`/index.md`) — Overview, quick start, and site map.
 - [Design System](https://rubric.judexlabs.com/design-system.md) (`/design-system.md`) — OKLCH tokens, density/radii, motion specs, responsive rules, and invariants.
 - [Components](https://rubric.judexlabs.com/components.md) (`/components.md`) — All 20 Layer 1 UI primitives (individual pages at `/components/{slug}.md`).
-- [Blocks](https://rubric.judexlabs.com/blocks.md) (`/blocks.md`) — All 4 Layer 2 composable blocks (individual pages at `/blocks/{slug}.md`).
+- [Blocks](https://rubric.judexlabs.com/blocks.md) (`/blocks.md`) — All 5 Layer 2 composable blocks (individual pages at `/blocks/{slug}.md`).
 - [Documentation](https://rubric.judexlabs.com/docs.md) (`/docs.md`) — CLI setup, ThemeProvider & density, Motion, and Agent `.md` usage.
 
 ## Registry Packages
 
-- `@rubric/style` (`registry:style`): Pure neutral OKLCH light/dark tokens, density control variables, reduced-motion defaults, and `@layer components` styles (`.rubric-prose`, `.rubric-steps`, `.rubric-scroll`, `.rubric-numeric`, `.shiki`).
+- `@rubric/style` (`registry:style`): Pure neutral OKLCH light/dark tokens, density control variables, reduced-motion defaults, and `@layer components` styles (`.rubric-prose`, `.rubric-steps`, `.rubric-scroll`, `.rubric-numeric`, `.rc-*`, `.shiki`).
 - `@rubric/theme-paper` (`registry:theme`): Optional warm Paper light & Obsidian dark theme override with neutral ink `--primary` and vermilion `--destructive`.
 - `@rubric/utils` (`registry:lib`): `cn(...inputs)` class-merging utility (`clsx` + `tailwind-merge`).
 - `@rubric/motion` (`registry:lib`): `RUBRIC_MOTION`, `useRubricTransition`, `useControllableOpen`, `OverlayOpenProvider`, `useOverlayOpen`, `RubricMotionProvider`.
 - `@rubric/theme` (`registry:lib`): `ThemeProvider`, `useTheme`, `readThemePreference`, `writeThemePreference`, `resolveIsDark`, `ThemePreference`.
+- `@rubric/code-tokens` (`registry:lib`): Zero-dependency token types, language aliases, incremental line helpers, and DOM-contract renderer.
+- `@rubric/highlight` (`registry:lib`): Lazy Shiki core highlighter (`highlightCode`, `getRubricHighlighter`, `useHighlightedCode`) with JS regex engine.
+- `@rubric/rehype-code` (`registry:lib`): Build-time `rehypeRubricCode` plugin emitting zero-inline-style Rubric DOM-contract blocks.
 - `@rubric/callout` (`registry:block`): Standalone four-tone documentation callout.
 - `@rubric/copy-button` (`registry:block`): Clipboard button with animated icon morph and live status announcement.
-- `@rubric/code-block` (`registry:block`): Scrollable code block with title/language header and `CopyButton`.
+- `@rubric/code-block` (`registry:block`): Scrollable code block with pre-tokenized `tokens`, line numbers, highlights, title/language header, and `CopyButton`.
+- `@rubric/live-code-block` (`registry:block`): Progressive client-side highlighting wrapper built on `CodeBlock` and `useHighlightedCode`.
 - `@rubric/docs` (`registry:block`): Complete 16-file documentation shell (`DocsLayout`, `DocsSidebar`, `DocsToc`, `DocsBreadcrumbs`, `DocsPagination`, `DocsSearchDialog`, `renderSafeMarkedExcerpt`, `normalizeSafeDocsUrl`, `ThemeSwitcher`, `DocsTabs`, `DocsTabItem`, `DocsCardGrid`, `DocsCard`, `DocsBadge`, `ResponsiveTable`, `Steps`, `Callout`, `CodeBlock`, `CopyButton`).
 
 ## Layer 1 UI Primitives (20)
@@ -49,12 +53,13 @@ All 20 `registry:ui` items live at `https://rubric.judexlabs.com/r/{name}.json`:
 - `textarea` ([/components/textarea.md](https://rubric.judexlabs.com/components/textarea.md)) — `Textarea`
 - `tooltip` ([/components/tooltip.md](https://rubric.judexlabs.com/components/tooltip.md)) — `TooltipProvider`, `Tooltip`, `TooltipTrigger`, `TooltipContent`
 
-## Layer 2 Composable Blocks (4)
+## Layer 2 Composable Blocks (5)
 
 - `docs` ([/blocks/docs.md](https://rubric.judexlabs.com/blocks/docs.md)) — Documentation Kit
 - `callout` ([/blocks/callout.md](https://rubric.judexlabs.com/blocks/callout.md)) — Callout
 - `copy-button` ([/blocks/copy-button.md](https://rubric.judexlabs.com/blocks/copy-button.md)) — Copy Button
 - `code-block` ([/blocks/code-block.md](https://rubric.judexlabs.com/blocks/code-block.md)) — Code Block
+- `live-code-block` ([/blocks/live-code-block.md](https://rubric.judexlabs.com/blocks/live-code-block.md)) — Live Code Block
 
 ## Core CSS Tokens
 

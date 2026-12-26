@@ -31,9 +31,13 @@ const EXPECTED_CORE_ITEMS = [
   'utils',
   'motion',
   'theme',
+  'code-tokens',
+  'highlight',
+  'rehype-code',
   'callout',
   'copy-button',
   'code-block',
+  'live-code-block',
   'docs',
 ] as const;
 

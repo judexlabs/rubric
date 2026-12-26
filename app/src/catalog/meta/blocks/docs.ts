@@ -108,7 +108,7 @@ export function DocsSearchExample() {
       />
       <DocsCardGrid>
         <DocsCard title="Components" description="20 Base UI primitives" href="/components" />
-        <DocsCard title="Blocks" description="4 composable documentation modules" href="/blocks" />
+        <DocsCard title="Blocks" description="5 composable documentation modules" href="/blocks" />
       </DocsCardGrid>
     </>
   );

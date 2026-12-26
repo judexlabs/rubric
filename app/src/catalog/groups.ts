@@ -34,6 +34,7 @@ export const BLOCK_SCENES: readonly (CatalogGroupSpec & { readonly id: BlockScen
   {
     id: 'documentation',
     label: 'Documentation',
-    description: 'Composable documentation layout, callouts, copy buttons, and Shiki code blocks.',
+    description:
+      'Composable documentation layout, callouts, copy buttons, pre-tokenized code blocks, and live highlighting.',
   },
 ];

@@ -15,6 +15,7 @@ import {
   SITE_ORIGIN,
   getMarkdownPathForRoute,
 } from '../app/src/config/routes.ts';
+import { RUBRIC_TOKEN_KINDS } from '../registry/default/lib/code-tokens/types.ts';
 import { validateBuiltSite } from '../scripts/check-site.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
@@ -72,7 +73,7 @@ describe('site markdown renderer contracts', () => {
     }
   });
 
-  it('renders all six required sections on /design-system', () => {
+  it('renders all seven required sections including Code syntax tokens on /design-system', () => {
     const content = renderRouteMarkdown('/design-system') ?? '';
     expect(content).toContain('## Color & Surface Tokens');
     expect(content).toContain('## Typography & Numeric Rhythm');
@@ -83,7 +84,15 @@ describe('site markdown renderer contracts', () => {
     expect(content).toContain('## Density & Radii');
     expect(content).toContain('## Motion System');
     expect(content).toContain('## Responsive & Narrow-Viewport Contracts');
+    expect(content).toContain('## Code syntax');
     expect(content).toContain('## Architectural Invariants');
+
+    const nonPlainKinds = RUBRIC_TOKEN_KINDS.filter((kind) => kind !== 'plain');
+    expect(nonPlainKinds).toHaveLength(14);
+    for (const kind of nonPlainKinds) {
+      expect(content).toContain(`--rubric-code-${kind}`);
+    }
+    expect(content).not.toContain('--rubric-code-plain');
   });
 
   it('links all primary Markdown mirrors and llms.txt from the home route', () => {
@@ -105,7 +114,7 @@ describe('site markdown renderer contracts', () => {
     }
   });
 
-  it('lists the Documentation scene and all 4 block .md links on /blocks', () => {
+  it('lists the Documentation scene and all 5 block .md links on /blocks', () => {
     const content = renderRouteMarkdown('/blocks') ?? '';
     for (const scene of BLOCK_SCENES) {
       expect(content).toContain(scene.label);
@@ -116,12 +125,16 @@ describe('site markdown renderer contracts', () => {
     }
   });
 
-  it('documents CLI setup, theming/density, motion, and agent .md usage on /docs', () => {
+  it('documents CLI setup, theming/density, motion, code highlighting, and agent .md usage on /docs', () => {
     const content = renderRouteMarkdown('/docs') ?? '';
     expect(content).toContain('npx shadcn@latest add');
     expect(content).toContain('ThemeProvider');
     expect(content).toContain('data-density="compact"');
     expect(content).toContain('RUBRIC_MOTION');
+    expect(content).toContain('## Code highlighting');
+    expect(content).toContain('rehypeRubricCode');
+    expect(content).toContain('highlightCode');
+    expect(content).toContain('LiveCodeBlock');
     expect(content).toContain('/llms.txt');
     expect(content).toContain('.md');
   });
@@ -131,6 +144,10 @@ describe('site markdown renderer contracts', () => {
     const lines = generated.split('\n');
     expect(lines.length).toBeLessThan(150);
 
+    expect(generated).toContain('@rubric/code-tokens');
+    expect(generated).toContain('@rubric/highlight');
+    expect(generated).toContain('@rubric/rehype-code');
+    expect(generated).toContain('@rubric/live-code-block');
     expect(generated).toContain('/index.md');
     expect(generated).toContain('/design-system.md');
     expect(generated).toContain('/components.md');
@@ -321,4 +338,135 @@ describe('validateBuiltSite', () => {
       expect(violations.some((v) => v.rule === 'missing-registry-index')).toBe(true);
     });
   });
+
+  it('reports shiki-isolation when a non-live page modulepreloads a Shiki chunk directly', () => {
+    withTempBuiltSite((tmpDir) => {
+      writeFixtureFile(
+        tmpDir,
+        'assets/shiki-core.js',
+        'export class ShikiError extends Error {}\n',
+      );
+      writeFixtureFile(
+        tmpDir,
+        'components/button/index.html',
+        [
+          '<!doctype html><html><head>',
+          '<link rel="alternate" type="text/markdown" href="/components/button.md" />',
+          '<link rel="modulepreload" href="/assets/shiki-core.js" />',
+          '</head><body>button</body></html>',
+        ].join(''),
+      );
+      const violations = validateBuiltSite(tmpDir);
+      expect(
+        violations.some(
+          (v) =>
+            v.rule === 'shiki-isolation' &&
+            v.route === '/components/button' &&
+            v.message.includes('shiki-core.js'),
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it('allows Shiki chunks referenced only by /blocks/live-code-block and /preview/live-code-block', () => {
+    withTempBuiltSite((tmpDir) => {
+      writeFixtureFile(
+        tmpDir,
+        'assets/shiki-core.js',
+        'export class ShikiError extends Error {}\n',
+      );
+      writeFixtureFile(
+        tmpDir,
+        'blocks/live-code-block/index.html',
+        [
+          '<!doctype html><html><head>',
+          '<link rel="alternate" type="text/markdown" href="/blocks/live-code-block.md" />',
+          '<link rel="modulepreload" href="/assets/shiki-core.js" />',
+          '</head><body>live-code-block</body></html>',
+        ].join(''),
+      );
+      writeFixtureFile(
+        tmpDir,
+        'preview/live-code-block/index.html',
+        [
+          '<!doctype html><html><head>',
+          '<meta name="robots" content="noindex" />',
+          '<script type="module" src="/assets/shiki-core.js"></script>',
+          '</head><body>preview</body></html>',
+        ].join(''),
+      );
+      expect(validateBuiltSite(tmpDir).filter((v) => v.rule === 'shiki-isolation')).toEqual([]);
+    });
+  });
+
+  it('follows static imports transitively and ignores dynamic import() for shiki-isolation', () => {
+    withTempBuiltSite((tmpDir) => {
+      writeFixtureFile(
+        tmpDir,
+        'assets/shiki-core.js',
+        'export class ShikiError extends Error {}\n',
+      );
+      writeFixtureFile(
+        tmpDir,
+        'assets/shiki-lang.js',
+        'export const g = {"scopeName":"source.ts"};\n',
+      );
+      writeFixtureFile(tmpDir, 'assets/static-entry.js', 'import"./shiki-core.js";\n');
+      writeFixtureFile(
+        tmpDir,
+        'assets/lazy-entry.js',
+        'export const load=()=>import("./shiki-lang.js");\n',
+      );
+      writeFixtureFile(
+        tmpDir,
+        'components/badge/index.html',
+        [
+          '<!doctype html><html><head>',
+          '<link rel="alternate" type="text/markdown" href="/components/badge.md" />',
+          '<script type="module" src="/assets/static-entry.js"></script>',
+          '</head><body>badge</body></html>',
+        ].join(''),
+      );
+      writeFixtureFile(
+        tmpDir,
+        'components/card/index.html',
+        [
+          '<!doctype html><html><head>',
+          '<link rel="alternate" type="text/markdown" href="/components/card.md" />',
+          '<script type="module" src="/assets/lazy-entry.js"></script>',
+          '</head><body>card</body></html>',
+        ].join(''),
+      );
+
+      const violations = validateBuiltSite(tmpDir);
+      expect(
+        violations.some(
+          (v) =>
+            v.rule === 'shiki-isolation' &&
+            v.route === '/components/badge' &&
+            v.message.includes('shiki-core.js'),
+        ),
+      ).toBe(true);
+      expect(
+        violations.some((v) => v.rule === 'shiki-isolation' && v.route === '/components/card'),
+      ).toBe(false);
+    });
+  });
+
+  const builtButtonHtmlPath = path.join(
+    REPO_ROOT,
+    'dist',
+    'client',
+    'components',
+    'button',
+    'index.html',
+  );
+  it.runIf(fs.existsSync(builtButtonHtmlPath))(
+    'renders tokenized classes with zero inline color styles in built components/button HTML',
+    () => {
+      const html = fs.readFileSync(builtButtonHtmlPath, 'utf8');
+      expect(html).toContain('rc-keyword');
+      expect(html).not.toContain('style="color:');
+    },
+  );
 });

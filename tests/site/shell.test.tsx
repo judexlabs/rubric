@@ -19,6 +19,7 @@ import {
   RESPONSIVE_RULES,
   TYPOGRAPHY_SPECS,
 } from '~/catalog/design-system-data';
+import { CODE_SYNTAX_TOKENS } from '~/catalog/code-syntax-data';
 import { BLOCK_ITEMS, COMPONENT_ITEMS } from '~/catalog/index';
 import { NotFoundView } from '~/components/not-found-view';
 import { SiteShell } from '~/components/site-shell';
@@ -214,6 +215,20 @@ describe('DesignSystemView (/design-system)', () => {
       expect(screen.getByText(item.pattern)).toBeDefined();
     }
 
+    const codeSyntaxSection = container.querySelector('#code-syntax');
+    expect(codeSyntaxSection).not.toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: /code syntax/i })).toBeDefined();
+    expect(CODE_SYNTAX_TOKENS).toHaveLength(14);
+    expect(screen.getAllByTestId('code-syntax-token-row')).toHaveLength(14);
+    for (const token of CODE_SYNTAX_TOKENS) {
+      expect(screen.getByText(token.cssVar)).toBeDefined();
+    }
+    expect(codeSyntaxSection?.querySelector('[data-theme="light"]')).not.toBeNull();
+    expect(codeSyntaxSection?.querySelector('[data-theme="dark"]')).not.toBeNull();
+    expect(codeSyntaxSection?.querySelector('[data-preset="paper"]')).not.toBeNull();
+    expect(codeSyntaxSection?.querySelectorAll('[data-slot="code-block"]')).toHaveLength(3);
+    expect(codeSyntaxSection?.querySelector('.rc-keyword')).not.toBeNull();
+
     const viewMdLink = screen.getByRole('link', { name: /view \.md/i });
     expect(viewMdLink.getAttribute('href')).toBe('/design-system.md');
     expect(screen.getByRole('button', { name: /copy \.md/i })).toBeDefined();
@@ -255,6 +270,12 @@ describe('DocsGuideView (/docs)', () => {
     expect(screen.getAllByText(/ThemeProvider/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/data-density="compact"/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/RubricMotionProvider/).length).toBeGreaterThan(0);
+
+    const codeHighlightingHeading = container.querySelector('#code-highlighting');
+    expect(codeHighlightingHeading).not.toBeNull();
+    expect(screen.getAllByText(/rehypeRubricCode/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/highlightCode/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/LiveCodeBlock/).length).toBeGreaterThan(0);
 
     const viewMdLink = screen.getByRole('link', { name: /view \.md/i });
     expect(viewMdLink.getAttribute('href')).toBe('/docs.md');

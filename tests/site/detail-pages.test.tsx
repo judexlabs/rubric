@@ -3,10 +3,15 @@ import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { normalizeCode } from '@/lib/code-tokens/result';
+import { highlightCode } from '@/lib/highlight/highlighter';
 import { RubricMotionProvider } from '@/lib/motion';
 import { ThemeProvider } from '@/lib/theme';
+import type { EnrichedCatalogItem } from '~/catalog/catalog-types';
 import { COMPONENT_GROUPS } from '~/catalog/groups';
+import type { CatalogHighlightBundle } from '~/catalog/highlight-bundle-types';
 import { BLOCK_ITEMS, COMPONENT_ITEMS, getBlockBySlug, getComponentBySlug } from '~/catalog/index';
+import { getInstallCommands } from '~/catalog/install-commands';
 import { ItemDetailView } from '~/components/item-detail-view';
 import { buildMarkedSummary, runSiteSearch } from '~/lib/site-search';
 import { SiteStateProvider } from '~/lib/site-state';
@@ -91,6 +96,48 @@ describe('ItemDetailView', () => {
     expect(screen.getByRole('region', { name: /keyboard interactions/i })).toBeDefined();
 
     expect(container.querySelector('[data-slot="docs-pagination"]')).not.toBeNull();
+  });
+
+  it('links @rubric/code-tokens and @rubric/highlight dependencies to /docs#code-highlighting and documents new CodeBlock props', () => {
+    const codeBlockItem = getBlockBySlug('code-block');
+    expect(codeBlockItem).toBeDefined();
+    if (codeBlockItem === undefined) {
+      throw new Error('Expected code-block catalog item to exist.');
+    }
+
+    const codeBlockApi = codeBlockItem.apis.find((api) => api.name === 'CodeBlock');
+    const propNames = new Set((codeBlockApi?.props ?? []).map((prop) => prop.name));
+    expect(propNames.has('tokens')).toBe(true);
+    expect(propNames.has('showLineNumbers')).toBe(true);
+    expect(propNames.has('highlightLines')).toBe(true);
+    expect(
+      codeBlockItem.examples.some((example) => example.id === 'pre-tokenized-code-block'),
+    ).toBe(true);
+
+    render(
+      <TestWrapper>
+        <ItemDetailView item={codeBlockItem} />
+      </TestWrapper>,
+    );
+    expect(screen.getByRole('link', { name: '@rubric/code-tokens' }).getAttribute('href')).toBe(
+      '/docs#code-highlighting',
+    );
+    cleanup();
+
+    const liveCodeItem = getBlockBySlug('live-code-block');
+    expect(liveCodeItem).toBeDefined();
+    if (liveCodeItem === undefined) {
+      throw new Error('Expected live-code-block catalog item to exist.');
+    }
+
+    render(
+      <TestWrapper>
+        <ItemDetailView item={liveCodeItem} />
+      </TestWrapper>,
+    );
+    expect(screen.getByRole('link', { name: '@rubric/highlight' }).getAttribute('href')).toBe(
+      '/docs#code-highlighting',
+    );
   });
 
   it('renders full block detail sections including bundledModules and @rubric/* links for docs', () => {
@@ -180,7 +227,111 @@ describe('ItemDetailView', () => {
     expect(within(docsEx2).getByText('Launch the safe search dialog')).toBeDefined();
     expect(within(docsEx2).getByRole('button', { name: /open search/i })).toBeDefined();
   });
+
+  it('renders syntax token classes in examples and install commands when highlights are provided', async () => {
+    const buttonItem = getComponentBySlug('button');
+    if (buttonItem === undefined) {
+      throw new Error('Expected button catalog item to exist.');
+    }
+
+    const highlights = await buildLiveHighlightBundle(buttonItem);
+    const { container } = render(
+      <TestWrapper>
+        <ItemDetailView item={buttonItem} highlights={highlights} />
+      </TestWrapper>,
+    );
+
+    expect(container.querySelector('#examples .rc-keyword, #examples .rc-function')).not.toBeNull();
+    expect(
+      container.querySelector('#installation .rc-keyword, #installation .rc-function'),
+    ).not.toBeNull();
+  });
+
+  it('renders plain text code without rc-* classes when highlights are omitted', () => {
+    const buttonItem = getComponentBySlug('button');
+    if (buttonItem === undefined) {
+      throw new Error('Expected button catalog item to exist.');
+    }
+
+    const { container } = render(
+      <TestWrapper>
+        <ItemDetailView item={buttonItem} />
+      </TestWrapper>,
+    );
+
+    expect(container.querySelector('[class*="rc-"]')).toBeNull();
+    const commands = getInstallCommands(buttonItem.installUrl);
+    expect(container.querySelector('#installation')?.textContent).toContain(commands.pnpm);
+    for (const example of buttonItem.examples) {
+      const card = container.querySelector<HTMLElement>(
+        `#examples [data-example-id="${example.id}"] pre code`,
+      );
+      expect(card).not.toBeNull();
+      expect(card?.textContent).toBe(normalizeCode(example.code));
+    }
+  });
+
+  it('falls back to plain text without crashing when highlights.examples omits an example id', async () => {
+    const buttonItem = getComponentBySlug('button');
+    if (buttonItem === undefined) {
+      throw new Error('Expected button catalog item to exist.');
+    }
+
+    const [firstExample, secondExample] = buttonItem.examples;
+    if (firstExample === undefined || secondExample === undefined) {
+      throw new Error('Expected button item to have at least two examples.');
+    }
+
+    const fullHighlights = await buildLiveHighlightBundle(buttonItem);
+    const partialExamples: Record<string, (typeof fullHighlights.examples)[string]> = {};
+    const secondTokens = fullHighlights.examples[secondExample.id];
+    if (secondTokens !== undefined) {
+      partialExamples[secondExample.id] = secondTokens;
+    }
+
+    const { container } = render(
+      <TestWrapper>
+        <ItemDetailView
+          item={buttonItem}
+          highlights={{
+            examples: partialExamples,
+            install: fullHighlights.install,
+          }}
+        />
+      </TestWrapper>,
+    );
+
+    const firstCard = container.querySelector<HTMLElement>(
+      `#examples [data-example-id="${firstExample.id}"]`,
+    );
+    const secondCard = container.querySelector<HTMLElement>(
+      `#examples [data-example-id="${secondExample.id}"]`,
+    );
+    expect(firstCard).not.toBeNull();
+    expect(secondCard).not.toBeNull();
+    expect(firstCard?.querySelector('[class*="rc-"]')).toBeNull();
+    expect(firstCard?.querySelector('pre code')?.textContent).toBe(
+      normalizeCode(firstExample.code),
+    );
+    expect(secondCard?.querySelector('.rc-keyword, .rc-function')).not.toBeNull();
+  });
 });
+
+async function buildLiveHighlightBundle(
+  item: EnrichedCatalogItem,
+): Promise<CatalogHighlightBundle> {
+  const examples: Record<string, Awaited<ReturnType<typeof highlightCode>>> = {};
+  for (const example of item.examples) {
+    examples[example.id] = await highlightCode(example.code, 'tsx');
+  }
+  const commands = getInstallCommands(item.installUrl);
+  const [pnpm, npm, bun] = await Promise.all([
+    highlightCode(commands.pnpm, 'bash'),
+    highlightCode(commands.npm, 'bash'),
+    highlightCode(commands.bun, 'bash'),
+  ]);
+  return { examples, install: { pnpm, npm, bun } };
+}
 
 describe('ComponentsIndexView', () => {
   it('renders all 5 groups when unfiltered and omits the right TOC rail', () => {

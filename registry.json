@@ -97,6 +97,46 @@
       },
       "css": {
         "@custom-variant dark (&:where(.dark, .dark *, [data-theme=\"dark\"], [data-theme=\"dark\"] *))": {},
+        ":root": {
+          "--rubric-code-bg": "oklch(0.985 0 0)",
+          "--rubric-code-comment": "oklch(0.5 0 0)",
+          "--rubric-code-keyword": "oklch(0.45 0.095 292)",
+          "--rubric-code-string": "oklch(0.44 0.088 152)",
+          "--rubric-code-number": "oklch(0.46 0.09 55)",
+          "--rubric-code-function": "oklch(0.44 0.095 256)",
+          "--rubric-code-type": "oklch(0.44 0.068 188)",
+          "--rubric-code-variable": "oklch(0.42 0.015 260)",
+          "--rubric-code-property": "oklch(0.44 0.072 324)",
+          "--rubric-code-tag": "oklch(0.46 0.11 25)",
+          "--rubric-code-attribute": "oklch(0.46 0.085 78)",
+          "--rubric-code-punctuation": "oklch(0.45 0 0)",
+          "--rubric-code-regexp": "oklch(0.45 0.1 352)",
+          "--rubric-code-inserted": "oklch(0.43 0.095 152)",
+          "--rubric-code-deleted": "oklch(0.45 0.12 25)",
+          "--rubric-code-line-highlight": "oklch(0.145 0 0 / 5%)",
+          "--rubric-code-inserted-bg": "oklch(0.54 0.145 152 / 11%)",
+          "--rubric-code-deleted-bg": "oklch(0.53 0.195 25 / 10%)"
+        },
+        ".dark": {
+          "--rubric-code-bg": "oklch(0.195 0 0)",
+          "--rubric-code-comment": "oklch(0.74 0 0)",
+          "--rubric-code-keyword": "oklch(0.78 0.09 292)",
+          "--rubric-code-string": "oklch(0.79 0.09 152)",
+          "--rubric-code-number": "oklch(0.8 0.095 62)",
+          "--rubric-code-function": "oklch(0.79 0.09 254)",
+          "--rubric-code-type": "oklch(0.8 0.075 188)",
+          "--rubric-code-variable": "oklch(0.84 0.012 260)",
+          "--rubric-code-property": "oklch(0.79 0.068 324)",
+          "--rubric-code-tag": "oklch(0.76 0.11 25)",
+          "--rubric-code-attribute": "oklch(0.81 0.088 80)",
+          "--rubric-code-punctuation": "oklch(0.77 0 0)",
+          "--rubric-code-regexp": "oklch(0.78 0.095 352)",
+          "--rubric-code-inserted": "oklch(0.8 0.108 152)",
+          "--rubric-code-deleted": "oklch(0.76 0.12 25)",
+          "--rubric-code-line-highlight": "oklch(0.965 0 0 / 6%)",
+          "--rubric-code-inserted-bg": "oklch(0.7 0.145 152 / 12%)",
+          "--rubric-code-deleted-bg": "oklch(0.66 0.19 25 / 12%)"
+        },
         "[data-theme=\"dark\"]": {
           "--background": "oklch(0.145 0 0)",
           "--foreground": "oklch(0.965 0 0)",
@@ -118,7 +158,25 @@
           "--warning": "oklch(0.78 0.15 78)",
           "--border": "oklch(1 0 0 / 11%)",
           "--input": "oklch(1 0 0 / 16%)",
-          "--ring": "oklch(0.58 0 0)"
+          "--ring": "oklch(0.58 0 0)",
+          "--rubric-code-bg": "oklch(0.195 0 0)",
+          "--rubric-code-comment": "oklch(0.74 0 0)",
+          "--rubric-code-keyword": "oklch(0.78 0.09 292)",
+          "--rubric-code-string": "oklch(0.79 0.09 152)",
+          "--rubric-code-number": "oklch(0.8 0.095 62)",
+          "--rubric-code-function": "oklch(0.79 0.09 254)",
+          "--rubric-code-type": "oklch(0.8 0.075 188)",
+          "--rubric-code-variable": "oklch(0.84 0.012 260)",
+          "--rubric-code-property": "oklch(0.79 0.068 324)",
+          "--rubric-code-tag": "oklch(0.76 0.11 25)",
+          "--rubric-code-attribute": "oklch(0.81 0.088 80)",
+          "--rubric-code-punctuation": "oklch(0.77 0 0)",
+          "--rubric-code-regexp": "oklch(0.78 0.095 352)",
+          "--rubric-code-inserted": "oklch(0.8 0.108 152)",
+          "--rubric-code-deleted": "oklch(0.76 0.12 25)",
+          "--rubric-code-line-highlight": "oklch(0.965 0 0 / 6%)",
+          "--rubric-code-inserted-bg": "oklch(0.7 0.145 152 / 12%)",
+          "--rubric-code-deleted-bg": "oklch(0.66 0.19 25 / 12%)"
         },
         "[data-density=\"compact\"]": {
           "--control-h-xs": "22px",
@@ -172,6 +230,94 @@
             "font-style": "var(--shiki-dark-font-style)",
             "font-weight": "var(--shiki-dark-font-weight)",
             "text-decoration": "var(--shiki-dark-text-decoration)"
+          },
+          ".rc-comment": {
+            "color": "var(--rubric-code-comment)",
+            "font-style": "italic"
+          },
+          ".rc-keyword": {
+            "color": "var(--rubric-code-keyword)"
+          },
+          ".rc-string": {
+            "color": "var(--rubric-code-string)"
+          },
+          ".rc-number": {
+            "color": "var(--rubric-code-number)"
+          },
+          ".rc-function": {
+            "color": "var(--rubric-code-function)"
+          },
+          ".rc-type": {
+            "color": "var(--rubric-code-type)"
+          },
+          ".rc-variable": {
+            "color": "var(--rubric-code-variable)"
+          },
+          ".rc-property": {
+            "color": "var(--rubric-code-property)"
+          },
+          ".rc-tag": {
+            "color": "var(--rubric-code-tag)"
+          },
+          ".rc-attribute": {
+            "color": "var(--rubric-code-attribute)"
+          },
+          ".rc-punctuation": {
+            "color": "var(--rubric-code-punctuation)"
+          },
+          ".rc-regexp": {
+            "color": "var(--rubric-code-regexp)"
+          },
+          ".rc-inserted": {
+            "color": "var(--rubric-code-inserted)"
+          },
+          ".rc-deleted": {
+            "color": "var(--rubric-code-deleted)"
+          },
+          "pre code:has(> [data-line])": {
+            "display": "block",
+            "width": "max-content",
+            "min-width": "100%"
+          },
+          "[data-line]": {
+            "display": "inline-block",
+            "min-width": "100%",
+            "min-height": "1lh",
+            "vertical-align": "top"
+          },
+          "[data-line][data-highlighted]": {
+            "background-color": "var(--rubric-code-line-highlight)"
+          },
+          "[data-line]:has(.rc-inserted)": {
+            "background-color": "var(--rubric-code-inserted-bg)"
+          },
+          "[data-line]:has(.rc-deleted)": {
+            "background-color": "var(--rubric-code-deleted-bg)"
+          },
+          "pre[data-line-numbers]": {
+            "counter-reset": "rubric-line"
+          },
+          "pre[data-line-numbers] [data-line]": {
+            "counter-increment": "rubric-line"
+          },
+          "pre[data-line-numbers] [data-line]::before": {
+            "content": "counter(rubric-line)",
+            "display": "inline-block",
+            "min-width": "2.25rem",
+            "margin-inline-end": "1rem",
+            "color": "var(--muted-foreground)",
+            "font-variant-numeric": "tabular-nums",
+            "text-align": "end",
+            "user-select": "none",
+            "-webkit-user-select": "none"
+          },
+          "@media (forced-colors: active)": {
+            ".rc-comment, .rc-keyword, .rc-string, .rc-number, .rc-function, .rc-type, .rc-variable, .rc-property, .rc-tag, .rc-attribute, .rc-punctuation, .rc-regexp, .rc-inserted, .rc-deleted": {
+              "color": "CanvasText"
+            },
+            "[data-line][data-highlighted], [data-line]:has(.rc-inserted), [data-line]:has(.rc-deleted)": {
+              "background-color": "transparent"
+            }
           },
           ".rubric-numeric": {
             "font-variant-numeric": "tabular-nums"
@@ -456,6 +602,46 @@
         }
       },
       "css": {
+        ":root": {
+          "--rubric-code-bg": "oklch(0.972 0.004 85)",
+          "--rubric-code-comment": "oklch(0.49 0.014 75)",
+          "--rubric-code-keyword": "oklch(0.44 0.09 296)",
+          "--rubric-code-string": "oklch(0.43 0.085 148)",
+          "--rubric-code-number": "oklch(0.45 0.09 52)",
+          "--rubric-code-function": "oklch(0.43 0.09 250)",
+          "--rubric-code-type": "oklch(0.43 0.065 186)",
+          "--rubric-code-variable": "oklch(0.42 0.018 70)",
+          "--rubric-code-property": "oklch(0.44 0.072 326)",
+          "--rubric-code-tag": "oklch(0.45 0.11 25)",
+          "--rubric-code-attribute": "oklch(0.45 0.084 74)",
+          "--rubric-code-punctuation": "oklch(0.44 0.012 75)",
+          "--rubric-code-regexp": "oklch(0.44 0.095 10)",
+          "--rubric-code-inserted": "oklch(0.42 0.092 148)",
+          "--rubric-code-deleted": "oklch(0.44 0.12 25)",
+          "--rubric-code-line-highlight": "oklch(0.35 0.02 75 / 6%)",
+          "--rubric-code-inserted-bg": "oklch(0.52 0.12 148 / 11%)",
+          "--rubric-code-deleted-bg": "oklch(0.51 0.19 25 / 10%)"
+        },
+        ".dark": {
+          "--rubric-code-bg": "oklch(0.195 0.008 260)",
+          "--rubric-code-comment": "oklch(0.74 0.012 80)",
+          "--rubric-code-keyword": "oklch(0.79 0.088 296)",
+          "--rubric-code-string": "oklch(0.8 0.086 148)",
+          "--rubric-code-number": "oklch(0.81 0.092 62)",
+          "--rubric-code-function": "oklch(0.8 0.086 248)",
+          "--rubric-code-type": "oklch(0.81 0.072 186)",
+          "--rubric-code-variable": "oklch(0.84 0.015 80)",
+          "--rubric-code-property": "oklch(0.8 0.068 326)",
+          "--rubric-code-tag": "oklch(0.77 0.11 25)",
+          "--rubric-code-attribute": "oklch(0.82 0.082 78)",
+          "--rubric-code-punctuation": "oklch(0.77 0.01 80)",
+          "--rubric-code-regexp": "oklch(0.78 0.092 10)",
+          "--rubric-code-inserted": "oklch(0.81 0.102 148)",
+          "--rubric-code-deleted": "oklch(0.77 0.12 25)",
+          "--rubric-code-line-highlight": "oklch(0.94 0.004 85 / 6%)",
+          "--rubric-code-inserted-bg": "oklch(0.68 0.12 148 / 12%)",
+          "--rubric-code-deleted-bg": "oklch(0.68 0.19 25 / 12%)"
+        },
         "[data-theme=\"dark\"]": {
           "--background": "oklch(0.16 0.008 260)",
           "--foreground": "oklch(0.94 0.004 85)",
@@ -475,7 +661,25 @@
           "--destructive-foreground": "oklch(0.16 0.008 260)",
           "--border": "oklch(0.94 0.004 85 / 12%)",
           "--input": "oklch(0.94 0.004 85 / 17%)",
-          "--ring": "oklch(0.58 0.008 85)"
+          "--ring": "oklch(0.58 0.008 85)",
+          "--rubric-code-bg": "oklch(0.195 0.008 260)",
+          "--rubric-code-comment": "oklch(0.74 0.012 80)",
+          "--rubric-code-keyword": "oklch(0.79 0.088 296)",
+          "--rubric-code-string": "oklch(0.8 0.086 148)",
+          "--rubric-code-number": "oklch(0.81 0.092 62)",
+          "--rubric-code-function": "oklch(0.8 0.086 248)",
+          "--rubric-code-type": "oklch(0.81 0.072 186)",
+          "--rubric-code-variable": "oklch(0.84 0.015 80)",
+          "--rubric-code-property": "oklch(0.8 0.068 326)",
+          "--rubric-code-tag": "oklch(0.77 0.11 25)",
+          "--rubric-code-attribute": "oklch(0.82 0.082 78)",
+          "--rubric-code-punctuation": "oklch(0.77 0.01 80)",
+          "--rubric-code-regexp": "oklch(0.78 0.092 10)",
+          "--rubric-code-inserted": "oklch(0.81 0.102 148)",
+          "--rubric-code-deleted": "oklch(0.77 0.12 25)",
+          "--rubric-code-line-highlight": "oklch(0.94 0.004 85 / 6%)",
+          "--rubric-code-inserted-bg": "oklch(0.68 0.12 148 / 12%)",
+          "--rubric-code-deleted-bg": "oklch(0.68 0.19 25 / 12%)"
         }
       }
     },
@@ -515,6 +719,80 @@
         {
           "path": "registry/default/lib/theme.ts",
           "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "code-tokens",
+      "type": "registry:lib",
+      "title": "Code Tokens",
+      "description": "Zero-dependency syntax token types, language normalization, incremental line helpers, and DOM-contract React renderer.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/default/lib/code-tokens/types.ts",
+          "type": "registry:lib",
+          "target": "@lib/code-tokens/types.ts"
+        },
+        {
+          "path": "registry/default/lib/code-tokens/language.ts",
+          "type": "registry:lib",
+          "target": "@lib/code-tokens/language.ts"
+        },
+        {
+          "path": "registry/default/lib/code-tokens/result.ts",
+          "type": "registry:lib",
+          "target": "@lib/code-tokens/result.ts"
+        },
+        {
+          "path": "registry/default/lib/code-tokens/render.tsx",
+          "type": "registry:lib",
+          "target": "@lib/code-tokens/render.tsx"
+        }
+      ]
+    },
+    {
+      "name": "highlight",
+      "type": "registry:lib",
+      "title": "Syntax Highlighter",
+      "description": "Lazy Shiki core highlighter using the JavaScript regex engine and Rubric CSS variable token theme.",
+      "dependencies": ["shiki"],
+      "registryDependencies": ["@rubric/code-tokens"],
+      "files": [
+        {
+          "path": "registry/default/lib/highlight/languages.ts",
+          "type": "registry:lib",
+          "target": "@lib/highlight/languages.ts"
+        },
+        {
+          "path": "registry/default/lib/highlight/theme.ts",
+          "type": "registry:lib",
+          "target": "@lib/highlight/theme.ts"
+        },
+        {
+          "path": "registry/default/lib/highlight/highlighter.ts",
+          "type": "registry:lib",
+          "target": "@lib/highlight/highlighter.ts"
+        },
+        {
+          "path": "registry/default/lib/highlight/use-highlighted-code.ts",
+          "type": "registry:lib",
+          "target": "@lib/highlight/use-highlighted-code.ts"
+        }
+      ]
+    },
+    {
+      "name": "rehype-code",
+      "type": "registry:lib",
+      "title": "Rehype Code Plugin",
+      "description": "Build-time rehype plugin powered by @shikijs/rehype/core emitting Rubric DOM-contract code blocks with zero inline styles.",
+      "dependencies": ["@shikijs/rehype", "shiki"],
+      "registryDependencies": ["@rubric/highlight", "@rubric/code-tokens"],
+      "files": [
+        {
+          "path": "registry/default/lib/rehype-code.ts",
+          "type": "registry:lib",
+          "target": "@lib/rehype-code.ts"
         }
       ]
     },
@@ -832,14 +1110,29 @@
       "name": "code-block",
       "type": "registry:block",
       "title": "Code Block",
-      "description": "Scrollable documentation code block extracting nested React text nodes for CopyButton with title and language headers.",
+      "description": "Scrollable documentation code block rendering pre-tokenized lines or nested React text nodes with line numbers, highlights, and CopyButton headers.",
       "dependencies": [],
-      "registryDependencies": ["@rubric/utils", "@rubric/copy-button"],
+      "registryDependencies": ["@rubric/utils", "@rubric/code-tokens", "@rubric/copy-button"],
       "files": [
         {
           "path": "registry/default/blocks/docs/code-block.tsx",
           "type": "registry:component",
           "target": "components/rubric/docs/code-block.tsx"
+        }
+      ]
+    },
+    {
+      "name": "live-code-block",
+      "type": "registry:block",
+      "title": "Live Code Block",
+      "description": "Client-side documentation code block with progressive Shiki syntax highlighting.",
+      "dependencies": [],
+      "registryDependencies": ["@rubric/code-block", "@rubric/highlight"],
+      "files": [
+        {
+          "path": "registry/default/blocks/docs/live-code-block.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/live-code-block.tsx"
         }
       ]
     },
@@ -853,6 +1146,7 @@
         "@rubric/utils",
         "@rubric/motion",
         "@rubric/theme",
+        "@rubric/code-tokens",
         "@rubric/alert",
         "@rubric/badge",
         "@rubric/button",

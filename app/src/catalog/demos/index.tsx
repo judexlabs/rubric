@@ -3,6 +3,7 @@ import { CALLOUT_DEMO } from './blocks/callout';
 import { CODE_BLOCK_DEMO } from './blocks/code-block';
 import { COPY_BUTTON_DEMO } from './blocks/copy-button';
 import { DOCS_DEMO } from './blocks/docs';
+import { LIVE_CODE_BLOCK_DEMO } from './blocks/live-code-block';
 import { ALERT_DEMO } from './components/alert';
 import { BADGE_DEMO } from './components/badge';
 import { BUTTON_DEMO } from './components/button';
@@ -56,6 +57,7 @@ const DEMO_REGISTRY: Readonly<Record<string, DemoEntry>> = {
   callout: CALLOUT_DEMO,
   'copy-button': COPY_BUTTON_DEMO,
   'code-block': CODE_BLOCK_DEMO,
+  'live-code-block': LIVE_CODE_BLOCK_DEMO,
 };
 
 export const DEMO_SLUGS: readonly string[] = Object.keys(DEMO_REGISTRY);

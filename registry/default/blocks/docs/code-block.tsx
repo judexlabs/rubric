@@ -1,10 +1,17 @@
 import { isValidElement, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { CopyButton } from '@/components/rubric/docs/copy-button';
+import { resolveLanguage } from '@/lib/code-tokens/language';
+import { renderTokenLines } from '@/lib/code-tokens/render';
+import { resultToText } from '@/lib/code-tokens/result';
+import type { RubricHighlightResult } from '@/lib/code-tokens/types';
 import { cn } from '@/lib/utils';
 
 export interface CodeBlockProps extends ComponentProps<'pre'> {
   readonly 'data-title'?: string;
   readonly 'data-lang'?: string;
+  readonly tokens?: RubricHighlightResult;
+  readonly showLineNumbers?: boolean;
+  readonly highlightLines?: readonly number[];
 }
 
 function extractTextContent(node: ReactNode): string {
@@ -41,18 +48,36 @@ export function CodeBlock({
   'data-title': dataTitle,
   'data-lang': dataLang,
   'aria-label': ariaLabel,
+  tokens,
+  showLineNumbers,
+  highlightLines,
   ...preProps
 }: CodeBlockProps): ReactElement {
-  const codeText = extractTextContent(children).replace(/\r?\n$/, '');
-  const lang = dataLang ?? extractLanguageFromChildren(children);
-  const headerLabel = dataTitle ?? (lang !== undefined && lang !== 'text' ? lang : undefined);
+  const hasTokens = tokens !== undefined;
+  if (
+    hasTokens &&
+    children !== undefined &&
+    children !== null &&
+    children !== false &&
+    globalThis.process?.env?.NODE_ENV !== 'production'
+  ) {
+    console.warn('CodeBlock received both `tokens` and `children`; rendering `tokens`.');
+  }
+
+  const codeText = hasTokens
+    ? resultToText(tokens)
+    : extractTextContent(children).replace(/\r?\n$/, '');
+  const lang = hasTokens
+    ? resolveLanguage(tokens.lang)
+    : resolveLanguage(dataLang ?? extractLanguageFromChildren(children));
+  const headerLabel = dataTitle ?? (lang !== 'text' ? lang : undefined);
   const regionLabel =
     ariaLabel ?? (headerLabel !== undefined ? `${headerLabel} code block` : 'Code block');
 
   return (
     <div
       data-slot="code-block"
-      className="group/code-block relative my-5 overflow-hidden rounded-lg border border-border bg-muted/40"
+      className="group/code-block relative my-5 overflow-hidden rounded-lg border border-border bg-(--rubric-code-bg)"
     >
       {headerLabel !== undefined ? (
         <div
@@ -72,6 +97,7 @@ export function CodeBlock({
         aria-label={regionLabel}
         data-title={dataTitle}
         data-lang={lang}
+        data-line-numbers={showLineNumbers ? '' : undefined}
         className={cn(
           'rubric-scroll overflow-x-auto px-4 py-3.5 font-mono text-[0.8125rem] leading-6 text-foreground outline-none',
           'focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset',
@@ -80,7 +106,7 @@ export function CodeBlock({
         )}
         {...preProps}
       >
-        {children}
+        {hasTokens ? <code>{renderTokenLines(tokens, { highlightLines })}</code> : children}
       </pre>
     </div>
   );

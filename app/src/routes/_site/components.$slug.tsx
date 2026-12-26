@@ -1,5 +1,6 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router';
 import type { ReactElement, ReactNode } from 'react';
+import { loadHighlightBundle } from '~/catalog/highlight-bundles';
 import { getComponentBySlug } from '~/catalog/index';
 import { ItemDetailView } from '~/components/item-detail-view';
 import { SITE_ORIGIN, getMarkdownPathForRoute } from '~/config/routes';
@@ -37,12 +38,12 @@ function renderRouterLink({
 }
 
 export const Route = createFileRoute('/_site/components/$slug')({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const item = getComponentBySlug(params.slug);
     if (item === undefined) {
       throw notFound();
     }
-    return { item };
+    return { item, highlights: await loadHighlightBundle(item.slug) };
   },
   head: ({ loaderData }) => {
     const item = loaderData?.item;
@@ -68,6 +69,6 @@ export const Route = createFileRoute('/_site/components/$slug')({
 });
 
 function ComponentDetailRouteComponent(): ReactElement {
-  const { item } = Route.useLoaderData();
-  return <ItemDetailView item={item} renderLink={renderRouterLink} />;
+  const { item, highlights } = Route.useLoaderData();
+  return <ItemDetailView item={item} highlights={highlights} renderLink={renderRouterLink} />;
 }

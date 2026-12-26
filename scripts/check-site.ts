@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { parseSync } from 'oxc-parser';
 import {
   ALL_MARKDOWN_ROUTES,
   ALL_PRERENDER_ROUTES,
@@ -16,6 +17,10 @@ export interface SiteCheckViolation {
 }
 
 const REQUIRED_ITEM_HEADINGS = ['## Installation', '## Props', '## Accessibility'] as const;
+const SHIKI_ALLOWED_ROUTES = new Set(['/blocks/live-code-block', '/preview/live-code-block']);
+const SHIKI_ENGINE_MARKER = 'JavaScriptScanner';
+const SHIKI_GRAMMAR_PATTERN = /scopeName\\?"\s*:\s*\\?"(?:source|text)\./;
+const EXTERNAL_URL_PATTERN = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 
 function htmlRelPathForRoute(route: string): string {
   if (route === '/') {
@@ -210,6 +215,191 @@ function validateStaticSupportFiles(
   }
 }
 
+function stripUrlQueryAndHash(rawUrl: string): string {
+  const queryIndex = rawUrl.indexOf('?');
+  const hashIndex = rawUrl.indexOf('#');
+  const cutIndex =
+    queryIndex === -1 ? hashIndex : hashIndex === -1 ? queryIndex : Math.min(queryIndex, hashIndex);
+  return cutIndex === -1 ? rawUrl : rawUrl.slice(0, cutIndex);
+}
+
+function resolveClientAssetPath(fromRelFile: string, rawUrl: string): string | null {
+  const trimmed = rawUrl.trim();
+  if (trimmed.length === 0 || EXTERNAL_URL_PATTERN.test(trimmed)) {
+    return null;
+  }
+  const clean = stripUrlQueryAndHash(trimmed);
+  if (clean.length === 0) {
+    return null;
+  }
+  const resolved = clean.startsWith('/')
+    ? path.posix.normalize(clean.replace(/^\/+/, ''))
+    : path.posix.normalize(path.posix.join(path.posix.dirname(fromRelFile), clean));
+  if (resolved.startsWith('..') || !resolved.endsWith('.js')) {
+    return null;
+  }
+  return resolved;
+}
+
+function collectAssetJsFiles(resolvedClientDir: string): string[] {
+  const assetsDir = path.join(resolvedClientDir, 'assets');
+  if (!fs.existsSync(assetsDir)) {
+    return [];
+  }
+  const out: string[] = [];
+  const walk = (dirPath: string): void => {
+    for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+      const absPath = path.join(dirPath, entry.name);
+      if (entry.isDirectory()) {
+        walk(absPath);
+      } else if (entry.isFile() && entry.name.endsWith('.js')) {
+        out.push(path.relative(resolvedClientDir, absPath).split(path.sep).join('/'));
+      }
+    }
+  };
+  walk(assetsDir);
+  return out.toSorted();
+}
+
+function extractStaticJsImports(
+  chunkRel: string,
+  content: string,
+  chunkSet: ReadonlySet<string>,
+  violations: SiteCheckViolation[],
+): string[] {
+  const parsed = parseSync(chunkRel, content);
+  if (parsed.errors.length > 0) {
+    violations.push({
+      rule: 'shiki-isolation',
+      file: chunkRel,
+      message: `Failed to parse JavaScript chunk "${chunkRel}" for Shiki isolation: ${parsed.errors.map((err) => err.message).join('; ')}`,
+    });
+    return [];
+  }
+
+  const deps = new Set<string>();
+  const addSpecifier = (specifier: string): void => {
+    const resolved = resolveClientAssetPath(chunkRel, specifier);
+    if (resolved !== null && chunkSet.has(resolved)) {
+      deps.add(resolved);
+    }
+  };
+
+  for (const entry of parsed.module.staticImports) {
+    addSpecifier(entry.moduleRequest.value);
+  }
+  for (const exportGroup of parsed.module.staticExports) {
+    for (const entry of exportGroup.entries) {
+      if (entry.moduleRequest !== null) {
+        addSpecifier(entry.moduleRequest.value);
+      }
+    }
+  }
+  return [...deps].toSorted();
+}
+
+function extractHtmlModuleAssets(relHtmlFile: string, html: string): string[] {
+  const refs = new Set<string>();
+  for (const match of html.matchAll(/<script\b[^>]*>/gi)) {
+    const tag = match[0];
+    const srcMatch = /(?<![\w-])src=(?:"([^"]*)"|'([^']*)')/i.exec(tag);
+    const rawSrc = srcMatch?.[1] ?? srcMatch?.[2];
+    if (rawSrc !== undefined) {
+      const resolved = resolveClientAssetPath(relHtmlFile, rawSrc);
+      if (resolved !== null) {
+        refs.add(resolved);
+      }
+    }
+  }
+  for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
+    const tag = match[0];
+    if (
+      !/(?<![\w-])rel=(?:"[^"]*(?<![\w-])modulepreload(?![\w-])[^"]*"|'[^']*(?<![\w-])modulepreload(?![\w-])[^']*')/i.test(
+        tag,
+      )
+    ) {
+      continue;
+    }
+    const hrefMatch = /(?<![\w-])href=(?:"([^"]*)"|'([^']*)')/i.exec(tag);
+    const rawHref = hrefMatch?.[1] ?? hrefMatch?.[2];
+    if (rawHref !== undefined) {
+      const resolved = resolveClientAssetPath(relHtmlFile, rawHref);
+      if (resolved !== null) {
+        refs.add(resolved);
+      }
+    }
+  }
+  return [...refs].toSorted();
+}
+
+function validateShikiIsolation(resolvedClientDir: string, violations: SiteCheckViolation[]): void {
+  const jsFiles = collectAssetJsFiles(resolvedClientDir);
+  if (jsFiles.length === 0) {
+    return;
+  }
+
+  const chunkSet = new Set(jsFiles);
+  const shikiChunks = new Set<string>();
+  const staticDeps = new Map<string, readonly string[]>();
+
+  for (const chunkRel of jsFiles) {
+    const content = fs.readFileSync(path.join(resolvedClientDir, chunkRel), 'utf8');
+    if (
+      content.includes('ShikiError') ||
+      content.includes(SHIKI_ENGINE_MARKER) ||
+      SHIKI_GRAMMAR_PATTERN.test(content)
+    ) {
+      shikiChunks.add(chunkRel);
+    }
+    staticDeps.set(chunkRel, extractStaticJsImports(chunkRel, content, chunkSet, violations));
+  }
+
+  if (shikiChunks.size === 0) {
+    return;
+  }
+
+  for (const route of ALL_PRERENDER_ROUTES) {
+    if (SHIKI_ALLOWED_ROUTES.has(route)) {
+      continue;
+    }
+    const relFile = htmlRelPathForRoute(route);
+    const fullPath = path.join(resolvedClientDir, relFile);
+    if (!fs.existsSync(fullPath)) {
+      continue;
+    }
+
+    const html = fs.readFileSync(fullPath, 'utf8');
+    const queue = extractHtmlModuleAssets(relFile, html).filter((asset) => chunkSet.has(asset));
+    const visited = new Set<string>();
+    const reachedShiki = new Set<string>();
+
+    while (queue.length > 0) {
+      const current = queue.shift();
+      if (current === undefined || visited.has(current)) {
+        continue;
+      }
+      visited.add(current);
+      if (shikiChunks.has(current)) {
+        reachedShiki.add(current);
+      }
+      for (const dep of staticDeps.get(current) ?? []) {
+        if (!visited.has(dep)) {
+          queue.push(dep);
+        }
+      }
+    }
+
+    for (const chunkRel of [...reachedShiki].toSorted()) {
+      violations.push({
+        rule: 'shiki-isolation',
+        route,
+        file: relFile,
+        message: `Page "${route}" (${relFile}) statically loads Shiki chunk "${chunkRel}".`,
+      });
+    }
+  }
+}
+
 export function validateBuiltSite(clientDir: string): readonly SiteCheckViolation[] {
   const resolvedClientDir = path.resolve(clientDir);
   const violations: SiteCheckViolation[] = [];
@@ -217,6 +407,7 @@ export function validateBuiltSite(clientDir: string): readonly SiteCheckViolatio
   validateHtmlRoutes(resolvedClientDir, violations);
   validateMarkdownMirrors(resolvedClientDir, violations);
   validateStaticSupportFiles(resolvedClientDir, violations);
+  validateShikiIsolation(resolvedClientDir, violations);
 
   return violations;
 }

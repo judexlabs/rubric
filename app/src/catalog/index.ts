@@ -4,6 +4,7 @@ import { CALLOUT_META } from './meta/blocks/callout.ts';
 import { CODE_BLOCK_META } from './meta/blocks/code-block.ts';
 import { COPY_BUTTON_META } from './meta/blocks/copy-button.ts';
 import { DOCS_META } from './meta/blocks/docs.ts';
+import { LIVE_CODE_BLOCK_META } from './meta/blocks/live-code-block.ts';
 import { ALERT_META } from './meta/components/alert.ts';
 import { BADGE_META } from './meta/components/badge.ts';
 import { BUTTON_META } from './meta/components/button.ts';
@@ -67,6 +68,7 @@ const RAW_BLOCK_METAS: readonly CatalogItemMeta[] = [
   CALLOUT_META,
   COPY_BUTTON_META,
   CODE_BLOCK_META,
+  LIVE_CODE_BLOCK_META,
 ];
 
 const REGISTRY_ITEMS_BY_NAME = new Map<string, RegistryItemRecord>(
