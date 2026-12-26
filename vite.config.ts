@@ -15,6 +15,7 @@ const sharedIgnorePatterns = [
   '.wrangler/**',
   '.superpowers/**',
   '.worktrees/**',
+  'app/src/catalog/highlighted/**',
   'app/src/routeTree.gen.ts',
 ];
 

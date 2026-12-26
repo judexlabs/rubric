@@ -5,6 +5,8 @@ import { useState, type ReactElement, type ReactNode } from 'react';
 import { CodeBlock } from '@/components/rubric/docs/code-block';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { plainResult } from '@/lib/code-tokens/result';
+import type { RubricHighlightResult } from '@/lib/code-tokens/types';
 import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import type { PreviewMode } from '~/catalog/catalog-types';
@@ -17,6 +19,7 @@ interface DemoStageProps {
   readonly slug: string;
   readonly title: string;
   readonly code: string;
+  readonly tokens?: RubricHighlightResult;
   readonly previewMode: PreviewMode;
   readonly children: ReactNode;
 }
@@ -25,6 +28,7 @@ export function DemoStage({
   slug,
   title,
   code,
+  tokens,
   previewMode,
   children,
 }: DemoStageProps): ReactElement {
@@ -115,9 +119,12 @@ export function DemoStage({
       </TabsContent>
 
       <TabsContent value="code" className="mt-0">
-        <CodeBlock data-title={`${slug}.tsx`} data-lang="tsx" className="my-0">
-          <code>{code}</code>
-        </CodeBlock>
+        <CodeBlock
+          data-title={`${slug}.tsx`}
+          data-lang="tsx"
+          tokens={tokens ?? plainResult(code, 'tsx')}
+          className="my-0"
+        />
       </TabsContent>
     </Tabs>
   );

@@ -1,56 +1,31 @@
 'use client';
 
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement } from 'react';
 import { CodeBlock } from '@/components/rubric/docs/code-block';
 import { DocsBreadcrumbs } from '@/components/rubric/docs/docs-breadcrumbs';
 import { DocsLayout } from '@/components/rubric/docs/docs-layout';
 import { DocsPagination, type DocsPaginationItem } from '@/components/rubric/docs/docs-pagination';
 import { DocsSidebar, type DocsSidebarGroup } from '@/components/rubric/docs/docs-sidebar';
-import { DocsTabItem, DocsTabs } from '@/components/rubric/docs/docs-tabs';
 import type { DocsTocEntry } from '@/components/rubric/docs/docs-toc';
 import { ResponsiveTable } from '@/components/rubric/docs/responsive-table';
 import { Badge } from '@/components/ui/badge';
 import { Kbd } from '@/components/ui/kbd';
+import { plainResult } from '@/lib/code-tokens/result';
 import type { EnrichedCatalogItem } from '~/catalog/catalog-types';
 import { getDemoEntry } from '~/catalog/demos/index';
 import { BLOCK_SCENES, COMPONENT_GROUPS } from '~/catalog/groups';
-import { BLOCK_ITEMS, COMPONENT_ITEMS, getBlockBySlug, getComponentBySlug } from '~/catalog/index';
+import type { CatalogHighlightBundle } from '~/catalog/highlight-bundle-types';
+import { BLOCK_ITEMS, COMPONENT_ITEMS } from '~/catalog/index';
 import { DemoStage } from '~/components/demo-stage';
+import { ItemInstallSection, type RenderDetailLink } from '~/components/item-install-section';
 import { DocsMobileSheetTop } from '~/components/site-shell';
 import { PageMdActions } from '~/components/page-md-actions';
 import { useDocsMobileNavRegistration, useSiteState } from '~/lib/site-state';
 
-type RenderDetailLink = (props: {
-  readonly href: string;
-  readonly className: string;
-  readonly children: ReactNode;
-  readonly 'aria-current'?: 'page';
-  readonly rel?: 'prev' | 'next';
-  readonly onClick?: () => void;
-}) => ReactElement;
-
 interface ItemDetailViewProps {
   readonly item: EnrichedCatalogItem;
+  readonly highlights?: CatalogHighlightBundle;
   readonly renderLink?: RenderDetailLink;
-}
-
-const REGISTRY_DEP_FALLBACK_ROUTES: Readonly<Record<string, string>> = {
-  style: '/design-system#colors',
-  'theme-paper': '/design-system#colors',
-  motion: '/design-system#motion',
-  theme: '/docs#theming-density',
-  utils: '/docs#cli-setup',
-};
-
-function resolveRegistryDependencyHref(dependency: string): string {
-  const slug = dependency.startsWith('@rubric/') ? dependency.slice('@rubric/'.length) : dependency;
-  if (getComponentBySlug(slug) !== undefined) {
-    return `/components/${slug}`;
-  }
-  if (getBlockBySlug(slug) !== undefined) {
-    return `/blocks/${slug}`;
-  }
-  return REGISTRY_DEP_FALLBACK_ROUTES[slug] ?? '/docs#cli-setup';
 }
 
 function getAdjacentPagination(item: EnrichedCatalogItem): {
@@ -126,7 +101,11 @@ export function buildBlocksSidebar(): readonly DocsSidebarGroup[] {
   ];
 }
 
-export function ItemDetailView({ item, renderLink }: ItemDetailViewProps): ReactElement {
+export function ItemDetailView({
+  item,
+  highlights,
+  renderLink,
+}: ItemDetailViewProps): ReactElement {
   useDocsMobileNavRegistration();
   const { mobileNavOpen, setMobileNavOpen } = useSiteState();
 
@@ -139,7 +118,14 @@ export function ItemDetailView({ item, renderLink }: ItemDetailViewProps): React
   const toc = buildDetailToc(item);
   const demoEntry = getDemoEntry(item.slug);
   const PrimaryDemo = demoEntry?.primary;
-  const primaryCode = item.examples[0]?.code ?? '';
+  const primaryExample = item.examples[0];
+  const primaryCode = primaryExample?.code ?? '';
+  const primaryTokens =
+    primaryExample !== undefined &&
+    highlights !== undefined &&
+    Object.hasOwn(highlights.examples, primaryExample.id)
+      ? highlights.examples[primaryExample.id]
+      : undefined;
 
   return (
     <DocsLayout
@@ -194,84 +180,18 @@ export function ItemDetailView({ item, renderLink }: ItemDetailViewProps): React
             slug={item.slug}
             title={item.title}
             code={primaryCode}
+            tokens={primaryTokens}
             previewMode={item.previewMode}
           >
             {PrimaryDemo !== undefined ? <PrimaryDemo /> : null}
           </DemoStage>
         </section>
 
-        <section id="installation" className="scroll-mt-20 space-y-4">
-          <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">Installation</h2>
-
-          <DocsTabs
-            items={[
-              { value: 'pnpm', label: 'pnpm' },
-              { value: 'npx', label: 'npx' },
-              { value: 'bunx', label: 'bunx' },
-            ]}
-          >
-            <DocsTabItem value="pnpm">
-              <CodeBlock data-title="Terminal" data-lang="bash" className="my-0">
-                <code>{`pnpm dlx shadcn@latest add ${item.installUrl}`}</code>
-              </CodeBlock>
-            </DocsTabItem>
-            <DocsTabItem value="npx">
-              <CodeBlock data-title="Terminal" data-lang="bash" className="my-0">
-                <code>{`npx shadcn@latest add ${item.installUrl}`}</code>
-              </CodeBlock>
-            </DocsTabItem>
-            <DocsTabItem value="bunx">
-              <CodeBlock data-title="Terminal" data-lang="bash" className="my-0">
-                <code>{`bunx shadcn@latest add ${item.installUrl}`}</code>
-              </CodeBlock>
-            </DocsTabItem>
-          </DocsTabs>
-
-          <div className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <p className="font-mono text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase">
-                Registry Dependencies
-              </p>
-              {item.registryDependencies.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {item.registryDependencies.map((dependency) => {
-                    const href = resolveRegistryDependencyHref(dependency);
-                    const depClassName =
-                      'inline-flex items-center rounded-md border border-border bg-muted/50 px-2 py-0.5 font-mono text-xs text-foreground no-underline transition-colors hover:border-foreground/30 hover:bg-muted';
-                    return renderLink !== undefined ? (
-                      <span key={dependency}>
-                        {renderLink({ href, className: depClassName, children: dependency })}
-                      </span>
-                    ) : (
-                      <a key={dependency} href={href} className={depClassName}>
-                        {dependency}
-                      </a>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">None</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <p className="font-mono text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase">
-                Package Dependencies
-              </p>
-              {item.dependencies.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {item.dependencies.map((pkg) => (
-                    <Badge key={pkg} variant="secondary" className="font-mono text-xs">
-                      {pkg}
-                    </Badge>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">None</p>
-              )}
-            </div>
-          </div>
-        </section>
+        <ItemInstallSection
+          item={item}
+          installTokens={highlights?.install}
+          renderLink={renderLink}
+        />
 
         {item.bundledModules !== undefined && item.bundledModules.length > 0 ? (
           <section id="bundled-modules" className="scroll-mt-20 space-y-4">
@@ -305,6 +225,10 @@ export function ItemDetailView({ item, renderLink }: ItemDetailViewProps): React
                     ? undefined
                     : demoEntry?.primary
                   : demoEntry?.examples[index - 1];
+              const exampleTokens =
+                highlights !== undefined && Object.hasOwn(highlights.examples, example.id)
+                  ? highlights.examples[example.id]
+                  : undefined;
               return (
                 <div
                   key={example.id}
@@ -320,9 +244,12 @@ export function ItemDetailView({ item, renderLink }: ItemDetailViewProps): React
                       <ExampleDemo />
                     </div>
                   ) : null}
-                  <CodeBlock data-title={`${example.id}.tsx`} data-lang="tsx" className="my-0">
-                    <code>{example.code}</code>
-                  </CodeBlock>
+                  <CodeBlock
+                    data-title={`${example.id}.tsx`}
+                    data-lang="tsx"
+                    tokens={exampleTokens ?? plainResult(example.code, 'tsx')}
+                    className="my-0"
+                  />
                 </div>
               );
             })}
