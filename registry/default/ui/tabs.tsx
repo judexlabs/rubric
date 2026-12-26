@@ -11,12 +11,12 @@ const TabsIndicatorContext = createContext<string | null>(null);
 const TABS_ROOT_CLASS = 'flex flex-col gap-2 data-[orientation=vertical]:flex-row';
 
 const TABS_LIST_CLASS = [
-  'inline-flex w-fit items-center justify-center rounded-lg bg-muted p-0.5 text-muted-foreground',
-  'data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
+  'rubric-scroll inline-flex w-fit max-w-full items-center justify-start overflow-x-auto rounded-lg bg-muted p-0.5 text-muted-foreground',
+  'data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:overflow-visible',
 ].join(' ');
 
 const TABS_TRIGGER_CLASS = [
-  'relative inline-flex h-[calc(var(--control-h-md)-4px)] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--radius-md)-2px)] px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground select-none',
+  'relative inline-flex h-[calc(var(--control-h-md)-4px)] flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--radius-md)-2px)] px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground select-none',
   'transition-[color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
   'hover:text-foreground data-[active]:text-foreground',
   'outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-1 focus-visible:ring-offset-background',

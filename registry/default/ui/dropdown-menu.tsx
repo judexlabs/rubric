@@ -29,7 +29,7 @@ type FloatingSide = 'top' | 'bottom' | 'left' | 'right' | 'inline-start' | 'inli
 const MenuActionsContext = createContext<RefObject<MenuPrimitive.Root.Actions | null> | null>(null);
 
 const MENU_CONTENT_CLASS = [
-  'min-w-36 overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none',
+  'min-w-36 max-w-[var(--available-width)] overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none',
   'max-h-[var(--available-height)] origin-[var(--transform-origin)]',
   'data-[closed]:pointer-events-none',
 ].join(' ');
@@ -182,6 +182,7 @@ export function DropdownMenuContent({
             data-slot="dropdown-menu-positioner"
             align={align}
             alignOffset={alignOffset}
+            collisionPadding={8}
             side={side}
             sideOffset={sideOffset}
             hidden={false}

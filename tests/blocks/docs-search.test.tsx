@@ -249,4 +249,16 @@ describe('DocsSearchDialog', () => {
     });
     expect(input.getAttribute('aria-expanded')).toBe('false');
   });
+
+  it('bounds dialog width on narrow screens and keeps zero sm:p-* padding classes', () => {
+    render(<DocsSearchDialog open onOpenChange={() => {}} onSearch={async () => []} />);
+
+    const dialog = document.querySelector<HTMLElement>('[data-slot="docs-search-dialog"]');
+    expect(dialog).not.toBeNull();
+    const tokens = (dialog?.className ?? '').split(/\s+/);
+    expect(tokens).toContain('max-w-[calc(100%-1.5rem)]');
+    expect(tokens).toContain('sm:max-w-[38rem]');
+    expect(tokens).toContain('p-0');
+    expect(tokens.filter((token) => token.startsWith('sm:p-'))).toEqual([]);
+  });
 });

@@ -366,6 +366,61 @@ describe('DocsLayout', () => {
       expect(screen.queryByText('Product switcher')).toBeNull();
     });
   });
+
+  it('supports headerActions, prose={false}, contentWidth="wide", empty toc, and controlled mobile Sheet with hideMobileBar', () => {
+    const sidebar: ReactNode = (
+      <DocsSidebar groups={SAMPLE_SIDEBAR} currentHref="/docs/install" ariaLabel="Sidebar" />
+    );
+
+    const { container, rerender } = render(
+      <DocsLayout
+        title="Component Gallery"
+        description="Interactive preview."
+        headerActions={<button type="button">Copy CLI</button>}
+        prose={false}
+        contentWidth="wide"
+        toc={[]}
+        sidebar={sidebar}
+        hideMobileBar
+        mobileNavOpen={false}
+        onMobileNavOpenChange={() => {}}
+        mobileSheetTopSlot={<div>Drawer switcher</div>}
+      >
+        <div>Custom non-prose showcase</div>
+      </DocsLayout>,
+    );
+
+    const layout = container.querySelector<HTMLElement>('[data-slot="docs-layout"]');
+    expect(layout).not.toBeNull();
+    expect(layout?.className).not.toContain('xl:grid-cols-[240px_minmax(0,1fr)_220px]');
+    expect(container.querySelectorAll('aside')).toHaveLength(1);
+    expect(container.querySelector('.rubric-prose')).toBeNull();
+    expect(container.querySelector('.max-w-4xl')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Copy CLI' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Open navigation/ })).toBeNull();
+    expect(screen.queryByText('Drawer switcher')).toBeNull();
+
+    rerender(
+      <DocsLayout
+        title="Component Gallery"
+        description="Interactive preview."
+        headerActions={<button type="button">Copy CLI</button>}
+        prose={false}
+        contentWidth="wide"
+        toc={[]}
+        sidebar={sidebar}
+        hideMobileBar
+        mobileNavOpen
+        onMobileNavOpenChange={() => {}}
+        mobileSheetTopSlot={<div>Drawer switcher</div>}
+      >
+        <div>Custom non-prose showcase</div>
+      </DocsLayout>,
+    );
+
+    expect(screen.queryByRole('button', { name: /Open navigation/, hidden: true })).toBeNull();
+    expect(screen.getByText('Drawer switcher')).toBeTruthy();
+  });
 });
 
 describe('ThemeSwitcher', () => {

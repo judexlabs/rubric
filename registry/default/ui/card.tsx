@@ -20,7 +20,7 @@ export function CardHeader({ className, ...props }: ComponentProps<'div'>): Reac
       data-slot="card-header"
       className={cn(
         'grid auto-rows-min grid-rows-[auto_auto] items-start gap-1 px-4',
-        'has-data-[slot=card-action]:grid-cols-[1fr_auto]',
+        'has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto]',
         '[.border-b]:pb-4',
         className,
       )}
@@ -67,7 +67,7 @@ export function CardFooter({ className, ...props }: ComponentProps<'div'>): Reac
   return (
     <div
       data-slot="card-footer"
-      className={cn('flex items-center px-4 [.border-t]:pt-4', className)}
+      className={cn('flex flex-wrap items-center gap-2 px-4 [.border-t]:pt-4', className)}
       {...props}
     />
   );

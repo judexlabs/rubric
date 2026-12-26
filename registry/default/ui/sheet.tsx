@@ -48,10 +48,10 @@ const SHEET_BASE_CLASS = [
 ].join(' ');
 
 const SHEET_SIDE_CLASS: Record<SheetSide, string> = {
-  right: 'inset-y-0 right-0 h-full w-3/4 max-w-sm border-l',
-  left: 'inset-y-0 left-0 h-full w-3/4 max-w-sm border-r',
-  top: 'inset-x-0 top-0 h-auto w-full border-b',
-  bottom: 'inset-x-0 bottom-0 h-auto w-full border-t',
+  right: 'inset-y-0 right-0 h-full w-[min(86%,24rem)] overflow-y-auto border-l',
+  left: 'inset-y-0 left-0 h-full w-[min(86%,24rem)] overflow-y-auto border-r',
+  top: 'inset-x-0 top-0 h-auto max-h-[85dvh] w-full overflow-y-auto border-b',
+  bottom: 'inset-x-0 bottom-0 h-auto max-h-[85dvh] w-full overflow-y-auto border-t',
 };
 
 interface SheetMotionConfig {

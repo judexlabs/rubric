@@ -29,7 +29,7 @@ const TooltipActionsContext = createContext<RefObject<TooltipPrimitive.Root.Acti
 );
 
 const TOOLTIP_CONTENT_CLASS = [
-  'inline-flex w-fit max-w-xs items-center gap-1.5 rounded-md bg-foreground px-2.5 py-1.5 text-xs text-background shadow-sm outline-none',
+  'inline-flex w-fit max-w-[min(20rem,var(--available-width))] items-center gap-1.5 rounded-md bg-foreground px-2.5 py-1.5 text-xs text-balance text-background shadow-sm outline-none',
   'origin-[var(--transform-origin)]',
   'data-[closed]:pointer-events-none',
 ].join(' ');
@@ -172,6 +172,7 @@ export function TooltipContent({
             data-slot="tooltip-positioner"
             align={align}
             alignOffset={alignOffset}
+            collisionPadding={8}
             side={side}
             sideOffset={sideOffset}
             hidden={false}
