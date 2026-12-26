@@ -4,6 +4,7 @@ import { DocsBreadcrumbs } from '@/components/rubric/docs/docs-breadcrumbs';
 import { DocsLayout } from '@/components/rubric/docs/docs-layout';
 import { DocsSidebar, type DocsSidebarGroup } from '@/components/rubric/docs/docs-sidebar';
 import type { DocsTocEntry } from '@/components/rubric/docs/docs-toc';
+import { CodeSyntaxSection } from '~/components/code-syntax-section';
 import {
   ArchitecturalInvariantsSection,
   ColorTokensSection,
@@ -23,6 +24,7 @@ const DESIGN_SYSTEM_TOC: readonly DocsTocEntry[] = [
   { id: 'density', text: 'Density & Radii', depth: 2 },
   { id: 'motion', text: 'Motion System', depth: 2 },
   { id: 'responsive', text: 'Responsive Contracts', depth: 2 },
+  { id: 'code-syntax', text: 'Code Syntax', depth: 2 },
   { id: 'invariants', text: 'Architectural Invariants', depth: 2 },
 ];
 
@@ -36,6 +38,7 @@ const DESIGN_SYSTEM_SIDEBAR_GROUPS: readonly DocsSidebarGroup[] = [
       { label: 'Density & Radii', href: '/design-system#density' },
       { label: 'Motion System', href: '/design-system#motion' },
       { label: 'Responsive Contracts', href: '/design-system#responsive' },
+      { label: 'Code Syntax', href: '/design-system#code-syntax' },
       { label: 'Architectural Invariants', href: '/design-system#invariants' },
     ],
   },
@@ -111,6 +114,7 @@ export function DesignSystemView(): ReactElement {
         <DensityRadiiSection />
         <MotionPlaygroundSection />
         <ResponsiveContractsSection />
+        <CodeSyntaxSection />
         <ArchitecturalInvariantsSection />
       </div>
     </DocsLayout>

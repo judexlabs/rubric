@@ -20,6 +20,7 @@ const DOCS_TOC: readonly DocsTocEntry[] = [
   { id: 'cli-setup', text: 'CLI Setup & Installation', depth: 2 },
   { id: 'theming-density', text: 'Theme & Density Runtime', depth: 2 },
   { id: 'motion-provider', text: 'Motion Provider', depth: 2 },
+  { id: 'code-highlighting', text: 'Code Highlighting', depth: 2 },
   { id: 'agent-mirrors', text: 'Agent Markdown Mirrors', depth: 2 },
 ];
 
@@ -31,6 +32,7 @@ const DOCS_SIDEBAR_GROUPS: readonly DocsSidebarGroup[] = [
       { label: 'CLI Setup & Installation', href: '/docs#cli-setup' },
       { label: 'Theme & Density Runtime', href: '/docs#theming-density' },
       { label: 'Motion Provider', href: '/docs#motion-provider' },
+      { label: 'Code Highlighting', href: '/docs#code-highlighting' },
       { label: 'Agent Markdown Mirrors', href: '/docs#agent-mirrors' },
     ],
   },
@@ -224,6 +226,98 @@ export function DocsGuideView(): ReactElement {
         <code>AnimatePresence</code> via <code>useControllableOpen</code> and{' '}
         <code>OverlayOpenProvider</code>.
       </Callout>
+
+      <h2 id="code-highlighting">Code Highlighting</h2>
+      <p>
+        Every highlighting path emits the same DOM contract (
+        <code>&lt;code&gt;&lt;span data-line=&quot;&quot;&gt;...&lt;/span&gt;&lt;/code&gt;</code>)
+        using semantic <code>.rc-*</code> classes styled by <code>--rubric-code-*</code> tokens from{' '}
+        <code>@rubric/style</code> and <code>@rubric/theme-paper</code>—with zero inline{' '}
+        <code>style=&quot;color:&quot;</code> attributes and zero runtime Shiki on static pages.
+      </p>
+
+      <h3>Install combinations</h3>
+      <DocsTabs
+        items={[
+          { value: 'runtime', label: 'Runtime only' },
+          { value: 'mdx', label: 'MDX' },
+          { value: 'tokens', label: 'Pre-tokenized only' },
+        ]}
+      >
+        <DocsTabItem value="runtime">
+          <CodeBlock data-title="Terminal" data-lang="bash">
+            <code>{`npx shadcn@latest add ${SITE_ORIGIN}/r/live-code-block.json`}</code>
+          </CodeBlock>
+        </DocsTabItem>
+        <DocsTabItem value="mdx">
+          <CodeBlock data-title="Terminal" data-lang="bash">
+            <code>{`npx shadcn@latest add ${SITE_ORIGIN}/r/rehype-code.json ${SITE_ORIGIN}/r/code-block.json`}</code>
+          </CodeBlock>
+        </DocsTabItem>
+        <DocsTabItem value="tokens">
+          <CodeBlock data-title="Terminal" data-lang="bash">
+            <code>{`npx shadcn@latest add ${SITE_ORIGIN}/r/code-tokens.json ${SITE_ORIGIN}/r/code-block.json`}</code>
+          </CodeBlock>
+        </DocsTabItem>
+      </DocsTabs>
+
+      <h3>MDX integration</h3>
+      <p>
+        Attach <code>rehypeRubricCode</code> to your unified pipeline and map <code>pre</code> to{' '}
+        <code>CodeBlock</code> in MDX components.
+      </p>
+      <CodeBlock data-title="mdx-pipeline.ts" data-lang="ts">
+        <code>
+          {[
+            "import rehypeStringify from 'rehype-stringify';",
+            "import remarkParse from 'remark-parse';",
+            "import remarkRehype from 'remark-rehype';",
+            "import { unified } from 'unified';",
+            "import { rehypeRubricCode } from '@/lib/rehype-code';",
+            '',
+            'const processor = unified()',
+            '  .use(remarkParse)',
+            '  .use(remarkRehype)',
+            "  .use(rehypeRubricCode, { langs: ['ts', 'tsx', 'bash'] })",
+            '  .use(rehypeStringify);',
+            '',
+            '// MDX component mapping:',
+            '// export const mdxComponents = { pre: CodeBlock };',
+          ].join('\n')}
+        </code>
+      </CodeBlock>
+
+      <h3>Server pre-tokenization</h3>
+      <p>
+        Call <code>highlightCode</code> in a server function, route loader, or build script, then
+        pass the serializable <code>RubricHighlightResult</code> as <code>tokens</code> to{' '}
+        <a href="/blocks/code-block">CodeBlock</a>.
+      </p>
+      <CodeBlock data-title="snippet.tsx" data-lang="tsx">
+        <code>
+          {[
+            "import { CodeBlock } from '@/components/rubric/docs/code-block';",
+            "import type { RubricHighlightResult } from '@/lib/code-tokens/types';",
+            "import { highlightCode } from '@/lib/highlight/highlighter';",
+            '',
+            'export async function loadCode(): Promise<RubricHighlightResult> {',
+            "  return highlightCode('export const ok = true;\\nconsole.log(ok);', 'ts');",
+            '}',
+            '',
+            'export function Snippet({ tokens }: { readonly tokens: RubricHighlightResult }) {',
+            '  return (',
+            '    <CodeBlock data-title="snippet.ts" tokens={tokens} showLineNumbers highlightLines={[2]} />',
+            '  );',
+            '}',
+          ].join('\n')}
+        </code>
+      </CodeBlock>
+
+      <p>
+        For interactive editors or streaming output, render{' '}
+        <a href="/blocks/live-code-block">LiveCodeBlock</a> or call <code>useHighlightedCode</code>{' '}
+        from <code>@/lib/highlight/use-highlighted-code</code>.
+      </p>
 
       <h2 id="agent-mirrors">Agent Markdown Mirrors</h2>
       <p>

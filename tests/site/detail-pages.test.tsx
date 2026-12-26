@@ -98,6 +98,48 @@ describe('ItemDetailView', () => {
     expect(container.querySelector('[data-slot="docs-pagination"]')).not.toBeNull();
   });
 
+  it('links @rubric/code-tokens and @rubric/highlight dependencies to /docs#code-highlighting and documents new CodeBlock props', () => {
+    const codeBlockItem = getBlockBySlug('code-block');
+    expect(codeBlockItem).toBeDefined();
+    if (codeBlockItem === undefined) {
+      throw new Error('Expected code-block catalog item to exist.');
+    }
+
+    const codeBlockApi = codeBlockItem.apis.find((api) => api.name === 'CodeBlock');
+    const propNames = new Set((codeBlockApi?.props ?? []).map((prop) => prop.name));
+    expect(propNames.has('tokens')).toBe(true);
+    expect(propNames.has('showLineNumbers')).toBe(true);
+    expect(propNames.has('highlightLines')).toBe(true);
+    expect(
+      codeBlockItem.examples.some((example) => example.id === 'pre-tokenized-code-block'),
+    ).toBe(true);
+
+    render(
+      <TestWrapper>
+        <ItemDetailView item={codeBlockItem} />
+      </TestWrapper>,
+    );
+    expect(screen.getByRole('link', { name: '@rubric/code-tokens' }).getAttribute('href')).toBe(
+      '/docs#code-highlighting',
+    );
+    cleanup();
+
+    const liveCodeItem = getBlockBySlug('live-code-block');
+    expect(liveCodeItem).toBeDefined();
+    if (liveCodeItem === undefined) {
+      throw new Error('Expected live-code-block catalog item to exist.');
+    }
+
+    render(
+      <TestWrapper>
+        <ItemDetailView item={liveCodeItem} />
+      </TestWrapper>,
+    );
+    expect(screen.getByRole('link', { name: '@rubric/highlight' }).getAttribute('href')).toBe(
+      '/docs#code-highlighting',
+    );
+  });
+
   it('renders full block detail sections including bundledModules and @rubric/* links for docs', () => {
     const docsItem = getBlockBySlug('docs');
     expect(docsItem).toBeDefined();

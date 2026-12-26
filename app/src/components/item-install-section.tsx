@@ -29,6 +29,9 @@ const REGISTRY_DEP_FALLBACK_ROUTES: Readonly<Record<string, string>> = {
   motion: '/design-system#motion',
   theme: '/docs#theming-density',
   utils: '/docs#cli-setup',
+  'code-tokens': '/docs#code-highlighting',
+  highlight: '/docs#code-highlighting',
+  'rehype-code': '/docs#code-highlighting',
 };
 
 function resolveRegistryDependencyHref(dependency: string): string {

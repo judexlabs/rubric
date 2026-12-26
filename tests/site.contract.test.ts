@@ -15,6 +15,7 @@ import {
   SITE_ORIGIN,
   getMarkdownPathForRoute,
 } from '../app/src/config/routes.ts';
+import { RUBRIC_TOKEN_KINDS } from '../registry/default/lib/code-tokens/types.ts';
 import { validateBuiltSite } from '../scripts/check-site.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
@@ -72,7 +73,7 @@ describe('site markdown renderer contracts', () => {
     }
   });
 
-  it('renders all six required sections on /design-system', () => {
+  it('renders all seven required sections including Code syntax tokens on /design-system', () => {
     const content = renderRouteMarkdown('/design-system') ?? '';
     expect(content).toContain('## Color & Surface Tokens');
     expect(content).toContain('## Typography & Numeric Rhythm');
@@ -83,7 +84,15 @@ describe('site markdown renderer contracts', () => {
     expect(content).toContain('## Density & Radii');
     expect(content).toContain('## Motion System');
     expect(content).toContain('## Responsive & Narrow-Viewport Contracts');
+    expect(content).toContain('## Code syntax');
     expect(content).toContain('## Architectural Invariants');
+
+    const nonPlainKinds = RUBRIC_TOKEN_KINDS.filter((kind) => kind !== 'plain');
+    expect(nonPlainKinds).toHaveLength(14);
+    for (const kind of nonPlainKinds) {
+      expect(content).toContain(`--rubric-code-${kind}`);
+    }
+    expect(content).not.toContain('--rubric-code-plain');
   });
 
   it('links all primary Markdown mirrors and llms.txt from the home route', () => {
@@ -116,12 +125,16 @@ describe('site markdown renderer contracts', () => {
     }
   });
 
-  it('documents CLI setup, theming/density, motion, and agent .md usage on /docs', () => {
+  it('documents CLI setup, theming/density, motion, code highlighting, and agent .md usage on /docs', () => {
     const content = renderRouteMarkdown('/docs') ?? '';
     expect(content).toContain('npx shadcn@latest add');
     expect(content).toContain('ThemeProvider');
     expect(content).toContain('data-density="compact"');
     expect(content).toContain('RUBRIC_MOTION');
+    expect(content).toContain('## Code highlighting');
+    expect(content).toContain('rehypeRubricCode');
+    expect(content).toContain('highlightCode');
+    expect(content).toContain('LiveCodeBlock');
     expect(content).toContain('/llms.txt');
     expect(content).toContain('.md');
   });
@@ -131,6 +144,10 @@ describe('site markdown renderer contracts', () => {
     const lines = generated.split('\n');
     expect(lines.length).toBeLessThan(150);
 
+    expect(generated).toContain('@rubric/code-tokens');
+    expect(generated).toContain('@rubric/highlight');
+    expect(generated).toContain('@rubric/rehype-code');
+    expect(generated).toContain('@rubric/live-code-block');
     expect(generated).toContain('/index.md');
     expect(generated).toContain('/design-system.md');
     expect(generated).toContain('/components.md');
