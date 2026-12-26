@@ -16,6 +16,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -99,13 +100,15 @@ export function PlaygroundOverlays({
             <ChevronDownIcon className="size-3.5" aria-hidden="true" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
-            <DropdownMenuLabel>Preview Options</DropdownMenuLabel>
-            <DropdownMenuCheckboxItem
-              checked={livePreviewEnabled}
-              onCheckedChange={setLivePreviewEnabled}
-            >
-              Live token preview
-            </DropdownMenuCheckboxItem>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Preview Options</DropdownMenuLabel>
+              <DropdownMenuCheckboxItem
+                checked={livePreviewEnabled}
+                onCheckedChange={setLivePreviewEnabled}
+              >
+                Live token preview
+              </DropdownMenuCheckboxItem>
+            </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={onOpenSearch}>
               Search docs
