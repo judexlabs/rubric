@@ -4,6 +4,14 @@
 
 Registry endpoint: `https://rubric.judexlabs.com/r/{name}.json`
 
+## Agent Markdown Mirrors
+
+- [Home](https://rubric.judexlabs.com/index.md) (`/index.md`) — Overview, quick start, and site map.
+- [Design System](https://rubric.judexlabs.com/design-system.md) (`/design-system.md`) — OKLCH tokens, density/radii, motion specs, responsive rules, and invariants.
+- [Components](https://rubric.judexlabs.com/components.md) (`/components.md`) — All 20 Layer 1 UI primitives (individual pages at `/components/{slug}.md`).
+- [Blocks](https://rubric.judexlabs.com/blocks.md) (`/blocks.md`) — All 4 Layer 2 composable blocks (individual pages at `/blocks/{slug}.md`).
+- [Documentation](https://rubric.judexlabs.com/docs.md) (`/docs.md`) — CLI setup, ThemeProvider & density, Motion, and Agent `.md` usage.
+
 ## Registry Packages
 
 - `@rubric/style` (`registry:style`): Pure neutral OKLCH light/dark tokens, density control variables, reduced-motion defaults, and `@layer components` styles (`.rubric-prose`, `.rubric-steps`, `.rubric-scroll`, `.rubric-numeric`, `.shiki`).
@@ -20,26 +28,33 @@ Registry endpoint: `https://rubric.judexlabs.com/r/{name}.json`
 
 All 20 `registry:ui` items live at `https://rubric.judexlabs.com/r/{name}.json`:
 
-- `alert` — `Alert`, `AlertTitle`, `AlertDescription`
-- `badge` — `Badge`, `badgeVariants`
-- `button` — `Button`, `buttonVariants`
-- `card` — `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`
-- `collapsible` — `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`
-- `dialog` — `Dialog`, `DialogTrigger`, `DialogClose`, `DialogPortal`, `DialogOverlay`, `DialogContent`, `DialogHeader`, `DialogFooter`, `DialogTitle`, `DialogDescription`
-- `dropdown-menu` — `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuLabel`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`
-- `input` — `Input`
-- `kbd` — `Kbd`
-- `popover` — `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverTitle`, `PopoverDescription`, `PopoverClose`
-- `radio-group` — `RadioGroup`, `RadioGroupItem`
-- `scroll-area` — `ScrollArea`, `ScrollBar`
-- `separator` — `Separator`
-- `sheet` — `Sheet`, `SheetTrigger`, `SheetClose`, `SheetPortal`, `SheetOverlay`, `SheetContent`, `SheetHeader`, `SheetFooter`, `SheetTitle`, `SheetDescription`
-- `skeleton` — `Skeleton`
-- `switch` — `Switch`
-- `table` — `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
-- `tabs` — `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`
-- `textarea` — `Textarea`
-- `tooltip` — `TooltipProvider`, `Tooltip`, `TooltipTrigger`, `TooltipContent`
+- `alert` ([/components/alert.md](https://rubric.judexlabs.com/components/alert.md)) — `Alert`, `AlertTitle`, `AlertDescription`
+- `badge` ([/components/badge.md](https://rubric.judexlabs.com/components/badge.md)) — `Badge`, `badgeVariants`
+- `button` ([/components/button.md](https://rubric.judexlabs.com/components/button.md)) — `Button`, `buttonVariants`
+- `card` ([/components/card.md](https://rubric.judexlabs.com/components/card.md)) — `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`
+- `collapsible` ([/components/collapsible.md](https://rubric.judexlabs.com/components/collapsible.md)) — `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`
+- `dialog` ([/components/dialog.md](https://rubric.judexlabs.com/components/dialog.md)) — `Dialog`, `DialogTrigger`, `DialogClose`, `DialogPortal`, `DialogOverlay`, `DialogContent`, `DialogHeader`, `DialogFooter`, `DialogTitle`, `DialogDescription`
+- `dropdown-menu` ([/components/dropdown-menu.md](https://rubric.judexlabs.com/components/dropdown-menu.md)) — `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuLabel`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`
+- `input` ([/components/input.md](https://rubric.judexlabs.com/components/input.md)) — `Input`
+- `kbd` ([/components/kbd.md](https://rubric.judexlabs.com/components/kbd.md)) — `Kbd`
+- `popover` ([/components/popover.md](https://rubric.judexlabs.com/components/popover.md)) — `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverTitle`, `PopoverDescription`, `PopoverClose`
+- `radio-group` ([/components/radio-group.md](https://rubric.judexlabs.com/components/radio-group.md)) — `RadioGroup`, `RadioGroupItem`
+- `scroll-area` ([/components/scroll-area.md](https://rubric.judexlabs.com/components/scroll-area.md)) — `ScrollArea`, `ScrollBar`
+- `separator` ([/components/separator.md](https://rubric.judexlabs.com/components/separator.md)) — `Separator`
+- `sheet` ([/components/sheet.md](https://rubric.judexlabs.com/components/sheet.md)) — `Sheet`, `SheetTrigger`, `SheetClose`, `SheetPortal`, `SheetOverlay`, `SheetContent`, `SheetHeader`, `SheetFooter`, `SheetTitle`, `SheetDescription`
+- `skeleton` ([/components/skeleton.md](https://rubric.judexlabs.com/components/skeleton.md)) — `Skeleton`
+- `switch` ([/components/switch.md](https://rubric.judexlabs.com/components/switch.md)) — `Switch`
+- `table` ([/components/table.md](https://rubric.judexlabs.com/components/table.md)) — `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
+- `tabs` ([/components/tabs.md](https://rubric.judexlabs.com/components/tabs.md)) — `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`
+- `textarea` ([/components/textarea.md](https://rubric.judexlabs.com/components/textarea.md)) — `Textarea`
+- `tooltip` ([/components/tooltip.md](https://rubric.judexlabs.com/components/tooltip.md)) — `TooltipProvider`, `Tooltip`, `TooltipTrigger`, `TooltipContent`
+
+## Layer 2 Composable Blocks (4)
+
+- `docs` ([/blocks/docs.md](https://rubric.judexlabs.com/blocks/docs.md)) — Documentation Kit
+- `callout` ([/blocks/callout.md](https://rubric.judexlabs.com/blocks/callout.md)) — Callout
+- `copy-button` ([/blocks/copy-button.md](https://rubric.judexlabs.com/blocks/copy-button.md)) — Copy Button
+- `code-block` ([/blocks/code-block.md](https://rubric.judexlabs.com/blocks/code-block.md)) — Code Block
 
 ## Core CSS Tokens
 
@@ -61,15 +76,8 @@ All 20 `registry:ui` items live at `https://rubric.judexlabs.com/r/{name}.json`:
 ## Install Examples
 
 ```bash
-# Base design tokens and prose styles
 npx shadcn@latest add https://rubric.judexlabs.com/r/style.json
-
-# Optional Paper & Obsidian theme preset
 npx shadcn@latest add https://rubric.judexlabs.com/r/theme-paper.json
-
-# Individual UI primitive
 npx shadcn@latest add https://rubric.judexlabs.com/r/button.json
-
-# Full documentation shell and MDX blocks
 npx shadcn@latest add https://rubric.judexlabs.com/r/docs.json
 ```

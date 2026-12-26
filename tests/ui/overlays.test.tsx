@@ -229,6 +229,24 @@ describe('Dialog', () => {
       { timeout: 2000 },
     );
   });
+
+  it('allows unprefixed p-0 override without sm:p-* residue and bounds dialog height', () => {
+    render(
+      <Dialog open>
+        <DialogContent className="p-0">
+          <DialogTitle>Compact Modal</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    const tokens = dialog.className.split(/\s+/);
+    expect(tokens).toContain('p-0');
+    expect(tokens.filter((token) => token.startsWith('sm:p-'))).toEqual([]);
+    expect(dialog.className).toContain('max-h-[calc(100dvh-2rem)]');
+    expect(dialog.className).toContain('overflow-y-auto');
+    expect(dialog.className).toContain('my-auto');
+  });
 });
 
 describe('Sheet', () => {
@@ -255,6 +273,9 @@ describe('Sheet', () => {
     expect(sheet.dataset['slot']).toBe('sheet-content');
     expect(sheet.dataset['side']).toBe('left');
     expect(sheet.className).toContain('left-0');
+    expect(sheet.className).toContain('w-[min(86%,24rem)]');
+    expect(sheet.className).toContain('overflow-y-auto');
+    expect(sheet.className).not.toContain('vw');
     expect(sheet.className).not.toContain('transition-all');
     expect(sheet.className).not.toContain('animate-in');
     expect(screen.getByText('Navigation').dataset['slot']).toBe('sheet-title');
@@ -270,6 +291,21 @@ describe('Sheet', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
+  });
+
+  it('bounds bottom sheet height with max-h-[85dvh] and overflow-y-auto', () => {
+    render(
+      <Sheet open>
+        <SheetContent side="bottom">
+          <SheetTitle>Filters</SheetTitle>
+        </SheetContent>
+      </Sheet>,
+    );
+
+    const sheet = screen.getByRole('dialog');
+    expect(sheet.dataset['side']).toBe('bottom');
+    expect(sheet.className).toContain('max-h-[85dvh]');
+    expect(sheet.className).toContain('overflow-y-auto');
   });
 });
 
@@ -314,6 +350,7 @@ describe('DropdownMenu', () => {
     await user.click(screen.getByRole('button', { name: 'Actions' }));
     const menu = await screen.findByRole('menu');
     expect(menu.dataset['slot']).toBe('dropdown-menu-content');
+    expect(menu.className).toContain('max-w-[var(--available-width)]');
     expect(menu.className).not.toContain('transition-all');
     expect(menu.className).not.toContain('animate-in');
 
@@ -352,6 +389,8 @@ describe('Popover and Tooltip', () => {
     await user.click(screen.getByRole('button', { name: 'Open popover' }));
     const popover = await screen.findByRole('dialog');
     expect(popover.dataset['slot']).toBe('popover-content');
+    expect(popover.className).toContain('max-w-[min(18rem,var(--available-width))]');
+    expect(popover.className).toContain('max-h-[var(--available-height)]');
     expect(screen.getByText('Filters').dataset['slot']).toBe('popover-title');
     expect(screen.getByText('Narrow visible records.').dataset['slot']).toBe('popover-description');
     await user.click(screen.getByRole('button', { name: 'Apply' }));
@@ -362,6 +401,7 @@ describe('Popover and Tooltip', () => {
     await user.hover(screen.getByRole('button', { name: 'Help trigger' }));
     const tooltip = await screen.findByRole('tooltip');
     expect(tooltip.dataset['slot']).toBe('tooltip-content');
+    expect(tooltip.className).toContain('max-w-[min(20rem,var(--available-width))]');
     expect(tooltip.textContent).toContain('Helpful hint');
   });
 
@@ -601,7 +641,12 @@ describe('Tabs', () => {
     );
 
     expect(container.querySelectorAll('[data-slot="tabs"]')).toHaveLength(2);
-    expect(container.querySelectorAll('[data-slot="tabs-list"]')).toHaveLength(2);
+    const tabsLists = container.querySelectorAll<HTMLElement>('[data-slot="tabs-list"]');
+    expect(tabsLists).toHaveLength(2);
+    expect(tabsLists[0]?.className).toContain('max-w-full');
+    expect(tabsLists[0]?.className).toContain('overflow-x-auto');
+    expect(tabsLists[0]?.className).toContain('rubric-scroll');
+    expect(screen.getByRole('tab', { name: 'Account' }).className).toContain('shrink-0');
     expect(container.querySelectorAll('[data-slot="tabs-indicator"]')).toHaveLength(2);
 
     const accountPanel = screen.getByText('Account settings');

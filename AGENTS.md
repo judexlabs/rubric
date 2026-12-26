@@ -13,9 +13,9 @@ visible. Trademarks and brand marks are reserved (see `NOTICE`).
 - `registry/default/lib/` — Shared utilities (`utils.ts`, motion presets, theme helpers).
 - `registry/default/ui/` — Layer 1 standalone base components built on `@base-ui/react` and `motion`.
 - `registry/default/blocks/` — Layer 2 composable scene modules (such as `docs/`).
-- `app/` — Vite + React 19 preview site and static host for `app/public/r/`.
-- `scripts/` — Zero-transpiler Node 24+ verification scripts (`oxc-parser` AST checks and smoke installs).
-- `tests/` — Vitest projects (`ui`, `blocks`, `contracts`).
+- `app/` — TanStack Start + React 19 prerendered site (54 HTML routes, 29 `.md` agent mirrors, `/llms.txt`, and static host for `app/public/r/`).
+- `scripts/` — Zero-transpiler Node 24+ scripts (`check-registry.ts`, `sync-llms.ts`, `build-static-endpoints.ts`, `check-site.ts`, `smoke-install.ts`).
+- `tests/` — Vitest projects (`ui`, `blocks`, `contracts`, `site`).
 
 ## Public Hygiene & Architecture Rules
 
@@ -32,12 +32,15 @@ Prerequisites: Node.js `>=24.0.0` and `pnpm@12.30.1`.
 
 ```bash
 pnpm install
-pnpm check           # vp check --deny-warnings (format, remand-lint, TS 7 type check)
 pnpm registry:build  # shadcn build -o app/public/r
+pnpm llms:sync       # node scripts/sync-llms.ts (sync tracked root llms.txt)
+pnpm check           # vp check --deny-warnings (format, remand-lint, TS 7 type check)
 pnpm registry:check  # node scripts/check-registry.ts
 pnpm test            # vp test
-pnpm build           # vp build
+pnpm build           # vp build && node scripts/build-static-endpoints.ts
+pnpm site:check      # node scripts/check-site.ts (verify dist/client HTML, .md, llms.txt, _headers)
 pnpm smoke:install   # node scripts/smoke-install.ts
+pnpm preview         # wrangler dev (local Cloudflare Workers Static Assets preview)
 ```
 
 `.vite-hooks/pre-commit` runs `vp staged` (`vp check --fix` on staged files).

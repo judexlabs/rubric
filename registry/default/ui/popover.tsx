@@ -29,7 +29,7 @@ const PopoverActionsContext = createContext<RefObject<PopoverPrimitive.Root.Acti
 );
 
 const POPOVER_CONTENT_CLASS = [
-  'flex w-72 flex-col gap-2.5 rounded-lg border border-border bg-popover p-3.5 text-sm text-popover-foreground shadow-md outline-none',
+  'flex w-72 max-w-[min(18rem,var(--available-width))] max-h-[var(--available-height)] flex-col gap-2.5 overflow-y-auto rounded-lg border border-border bg-popover p-3.5 text-sm text-popover-foreground shadow-md outline-none',
   'origin-[var(--transform-origin)]',
   'data-[closed]:pointer-events-none',
 ].join(' ');
@@ -165,6 +165,7 @@ export function PopoverContent({
             data-slot="popover-positioner"
             align={align}
             alignOffset={alignOffset}
+            collisionPadding={8}
             side={side}
             sideOffset={sideOffset}
             hidden={false}

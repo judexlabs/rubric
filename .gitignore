@@ -3,6 +3,7 @@ dist/
 app/dist/
 app/public/r/
 .wrangler/
+.tanstack/
 .worktrees/
 .superpowers/
 docs/superpowers/

@@ -23,6 +23,7 @@
 - **Neutral OKLCH tokens:** Pure neutral grayscale surface hierarchy with vermilion reserved strictly for destructive/error semantics, plus an optional `theme-paper` preset (warm Paper light & Obsidian dark).
 - **Precision motion:** Spring-driven transitions that degrade cleanly under `prefers-reduced-motion`.
 - **Self-hosted typography:** Preview bundles variable `Inter` and `JetBrains Mono` fonts with zero external CDNs or tracking.
+- **Agent-ready Markdown mirrors:** Every content page serves a deterministic UTF-8 `.md` mirror (`/index.md`, `/design-system.md`, `/components.md`, `/components/{slug}.md`, `/blocks.md`, `/blocks/{slug}.md`, `/docs.md`) alongside `/llms.txt`.
 - **TypeScript 7.1 & React 19:** Modern bundler resolution, strict AST hygiene checks, and shadcn-compatible JSON registry endpoints served at `https://rubric.judexlabs.com/r/{name}.json`.
 
 ## Quick Start (60 Seconds)
@@ -94,13 +95,14 @@ npx shadcn@latest add https://rubric.judexlabs.com/r/docs.json
 ## Repository Layout
 
 ```text
-registry.json          # Canonical registry manifest source of truth
-registry/default/lib/  # Shared utilities (utils, motion, theme)
-registry/default/ui/   # Layer 1 standalone Base UI primitives (20)
+registry.json            # Canonical registry manifest source of truth
+llms.txt                 # Tracked compact LLM registry index (synced via pnpm llms:sync)
+registry/default/lib/    # Shared utilities (utils, motion, theme)
+registry/default/ui/     # Layer 1 standalone Base UI primitives (20)
 registry/default/blocks/ # Layer 2 composable scene blocks (docs)
-app/                   # Vite + React 19 preview app and Workers asset host (app/public/r/)
-scripts/               # Registry contract and dual-fixture smoke-install checks
-tests/                 # Vitest suites (ui, blocks, contracts)
+app/                     # TanStack Start + React 19 prerendered site & Workers asset host (app/public/r/)
+scripts/                 # Registry, llms.txt, static .md endpoint, built-site, and smoke-install scripts
+tests/                   # Vitest suites (ui, blocks, contracts, site)
 ```
 
 ## Development & Verification
@@ -109,12 +111,15 @@ Requires **Node.js `>=24.0.0`** and **`pnpm@12.30.1`**.
 
 ```bash
 pnpm install
-pnpm check           # vp check --deny-warnings (format, remand-lint, TS 7 type check)
 pnpm registry:build  # Compile registry.json into app/public/r/*.json
+pnpm llms:sync       # Regenerate tracked root llms.txt from catalog metadata
+pnpm check           # vp check --deny-warnings (format, remand-lint, TS 7 type check)
 pnpm registry:check  # Validate registry contracts and AST hygiene
-pnpm test            # Run Vitest projects (ui, blocks, contracts)
-pnpm build           # Build preview app
+pnpm test            # Run Vitest projects (ui, blocks, contracts, site)
+pnpm build           # Prerender TanStack Start site and emit static .md & llms.txt endpoints
+pnpm site:check      # Verify built dist/client HTML routes, .md mirrors, llms.txt, and _headers
 pnpm smoke:install   # Verify dual-fixture shadcn install flow
+pnpm preview         # Preview built Workers Static Assets locally with wrangler dev
 ```
 
 ## License & Trademarks

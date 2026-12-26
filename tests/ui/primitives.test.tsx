@@ -257,14 +257,18 @@ describe('Static, layout, and table primitives', () => {
     );
 
     const header = container.querySelector('[data-slot="card-header"]');
+    const footer = container.querySelector('[data-slot="card-footer"]');
     expect(container.querySelector('[data-slot="card"]')).not.toBeNull();
     expect(header).not.toBeNull();
-    expect(header?.className).toContain('has-data-[slot=card-action]');
+    expect(header?.className).toContain(
+      'has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto]',
+    );
     expect(container.querySelector('[data-slot="card-title"]')).not.toBeNull();
     expect(container.querySelector('[data-slot="card-description"]')).not.toBeNull();
     expect(container.querySelector('[data-slot="card-action"]')).not.toBeNull();
     expect(container.querySelector('[data-slot="card-content"]')).not.toBeNull();
-    expect(container.querySelector('[data-slot="card-footer"]')).not.toBeNull();
+    expect(footer).not.toBeNull();
+    expect(footer?.className).toContain('flex-wrap');
   });
 
   it('renders Input and Textarea with expected roles, density height, and typing support', async () => {
@@ -339,8 +343,10 @@ describe('Static, layout, and table primitives', () => {
       </Table>,
     );
 
+    const tableContainer = container.querySelector('[data-slot="table-container"]');
     expect(screen.getByRole('table').dataset['slot']).toBe('table');
-    expect(container.querySelector('[data-slot="table-container"]')).not.toBeNull();
+    expect(tableContainer).not.toBeNull();
+    expect(tableContainer?.className).toContain('rubric-scroll');
     expect(container.querySelector('[data-slot="table-caption"]')).not.toBeNull();
     expect(container.querySelector('[data-slot="table-header"]')).not.toBeNull();
     expect(container.querySelector('[data-slot="table-body"]')).not.toBeNull();

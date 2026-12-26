@@ -6,7 +6,7 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "jsxImportSource": "react",
-    "types": ["node"],
+    "types": ["node", "@cloudflare/workers-types"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "allowImportingTsExtensions": true,
@@ -19,7 +19,8 @@
     "paths": {
       "@/components/ui/*": ["./registry/default/ui/*"],
       "@/components/rubric/*": ["./registry/default/blocks/*"],
-      "@/lib/*": ["./registry/default/lib/*"]
+      "@/lib/*": ["./registry/default/lib/*"],
+      "~/*": ["./app/src/*"]
     }
   },
   "include": [
@@ -32,5 +33,14 @@
     "tests/**/*.tsx",
     "vite.config.ts"
   ],
-  "exclude": ["node_modules", "dist", "app/dist", "app/public/r", ".wrangler", ".superpowers"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "app/dist",
+    "app/public/r",
+    ".tanstack",
+    ".wrangler",
+    ".superpowers",
+    ".worktrees"
+  ]
 }

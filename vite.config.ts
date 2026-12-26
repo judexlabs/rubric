@@ -1,16 +1,21 @@
-import fs from 'node:fs';
 import path from 'node:path';
+import { cloudflare } from '@cloudflare/vite-plugin';
 import remandLintAll from '@judexlabs/remand-lint/oxlint/all' with { type: 'json' };
 import tailwindcss from '@tailwindcss/vite';
+import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import { defineConfig, type UserConfig } from 'vite-plus';
+import { ALL_PRERENDER_ROUTES } from './app/src/config/routes.ts';
 
 const sharedIgnorePatterns = [
   'dist/**',
   'app/dist/**',
   'app/public/r/**',
+  '.tanstack/**',
   '.wrangler/**',
   '.superpowers/**',
+  '.worktrees/**',
+  'app/src/routeTree.gen.ts',
 ];
 
 const registryAliases = {
@@ -19,31 +24,39 @@ const registryAliases = {
   '@/lib': path.resolve(import.meta.dirname, 'registry/default/lib'),
 };
 
+const siteAliases = {
+  ...registryAliases,
+  '~': path.resolve(import.meta.dirname, 'app/src'),
+};
+
 const isVitest = process.env['VITEST'] === 'true';
 
 export default defineConfig({
-  root: isVitest ? import.meta.dirname : 'app',
-  publicDir: 'public',
+  publicDir: 'app/public',
   plugins: isVitest
     ? [viteReact()]
     : [
+        cloudflare({ viteEnvironment: { name: 'ssr' } }),
+        tanstackStart({
+          srcDirectory: 'app/src',
+          prerender: {
+            enabled: true,
+            crawlLinks: false,
+            failOnError: true,
+            autoStaticPathsDiscovery: false,
+          },
+          pages: ALL_PRERENDER_ROUTES.map((routePath) =>
+            routePath === '/404'
+              ? { path: routePath, prerender: { outputPath: '/404.html' } }
+              : { path: routePath },
+          ),
+        }),
         viteReact(),
         tailwindcss(),
-        {
-          name: 'copy-llms-txt',
-          apply: 'build',
-          generateBundle(): void {
-            const source = fs.readFileSync(path.resolve(import.meta.dirname, 'llms.txt'), 'utf8');
-            this.emitFile({ type: 'asset', fileName: 'llms.txt', source });
-          },
-        },
       ],
   resolve: {
-    alias: registryAliases,
-  },
-  build: {
-    outDir: 'dist',
-    emptyOutDir: true,
+    tsconfigPaths: true,
+    alias: siteAliases,
   },
   fmt: {
     singleQuote: true,
@@ -108,6 +121,17 @@ export default defineConfig({
           root: import.meta.dirname,
           environment: 'node',
           include: ['tests/**/*.contract.test.ts'],
+        },
+      },
+      {
+        resolve: {
+          alias: siteAliases,
+        },
+        test: {
+          name: 'site',
+          root: import.meta.dirname,
+          environment: 'jsdom',
+          include: ['tests/site/**/*.test.{ts,tsx}'],
         },
       },
     ],

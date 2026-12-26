@@ -211,7 +211,7 @@ export function DocsSearchDialog({
         showCloseButton={false}
         data-slot="docs-search-dialog"
         data-pagefind-ignore
-        className="mt-[10vh] max-w-[38rem] gap-0 self-start overflow-hidden p-0 sm:max-w-[38rem]"
+        className="mt-[max(1rem,6dvh)] max-w-[calc(100%-1.5rem)] gap-0 self-start overflow-hidden p-0 sm:mt-[10dvh] sm:max-w-[38rem]"
       >
         <DialogTitle className="sr-only">{titleLabel}</DialogTitle>
         <DialogDescription className="sr-only">{emptyPromptLabel}</DialogDescription>
@@ -331,7 +331,7 @@ export function DocsSearchDialog({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border bg-muted/40 px-4 py-2.5 text-xs text-muted-foreground">
+        <div className="hidden flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border bg-muted/40 px-4 py-2.5 text-xs text-muted-foreground sm:flex">
           <span className="inline-flex items-center gap-1.5">
             <Kbd>↑↓</Kbd>
             <span>{navigateHint}</span>

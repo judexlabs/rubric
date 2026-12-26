@@ -33,10 +33,10 @@ const DIALOG_OVERLAY_CLASS =
   'fixed inset-0 z-50 bg-[oklch(0_0_0_/_45%)] dark:bg-[oklch(0_0_0_/_65%)] supports-backdrop-filter:backdrop-blur-xs data-[closed]:pointer-events-none';
 
 const DIALOG_VIEWPORT_CLASS =
-  'fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4 data-[closed]:pointer-events-none';
+  'fixed inset-0 z-50 grid place-items-center overflow-y-auto p-3 sm:p-4 data-[closed]:pointer-events-none';
 
 const DIALOG_CONTENT_CLASS = [
-  'relative grid w-full max-w-[calc(100%-2rem)] gap-4 rounded-xl border border-border bg-background p-5 text-sm text-foreground shadow-lg outline-none sm:max-w-md',
+  'relative my-auto grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] gap-4 overflow-y-auto rounded-xl border border-border bg-background p-5 text-sm text-foreground shadow-lg outline-none sm:max-w-md',
   'data-[closed]:pointer-events-none',
 ].join(' ');
 
