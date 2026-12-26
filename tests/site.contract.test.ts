@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { BLOCK_SCENES, COMPONENT_GROUPS } from '../app/src/catalog/groups.ts';
@@ -8,7 +9,13 @@ import {
   renderRouteMarkdown,
   resolveMarkdownRoute,
 } from '../app/src/catalog/markdown.ts';
-import { ALL_MARKDOWN_ROUTES, SITE_ORIGIN } from '../app/src/config/routes.ts';
+import {
+  ALL_MARKDOWN_ROUTES,
+  ALL_PRERENDER_ROUTES,
+  SITE_ORIGIN,
+  getMarkdownPathForRoute,
+} from '../app/src/config/routes.ts';
+import { validateBuiltSite } from '../scripts/check-site.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 const LLMS_TXT_PATH = path.join(REPO_ROOT, 'llms.txt');
@@ -129,5 +136,184 @@ describe('site markdown renderer contracts', () => {
 
     const tracked = fs.readFileSync(LLMS_TXT_PATH, 'utf8');
     expect(generated).toBe(tracked);
+  });
+});
+
+function writeFixtureFile(rootDir: string, relPath: string, content: string): void {
+  const fullPath = path.join(rootDir, relPath);
+  fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+  fs.writeFileSync(fullPath, content, 'utf8');
+}
+
+function htmlRelPathForRoute(route: string): string {
+  if (route === '/') {
+    return 'index.html';
+  }
+  if (route === '/404') {
+    return '404.html';
+  }
+  return `${route.replace(/^\/+/, '')}/index.html`;
+}
+
+function createValidBuiltSiteFixture(rootDir: string): void {
+  for (const route of ALL_PRERENDER_ROUTES) {
+    const mdPath = getMarkdownPathForRoute(route);
+    const isNoindex = route === '/404' || route.startsWith('/preview/');
+    const headTags: string[] = [];
+    if (mdPath !== null) {
+      headTags.push(`<link rel="alternate" type="text/markdown" href="${mdPath}" />`);
+    }
+    if (isNoindex) {
+      headTags.push('<meta name="robots" content="noindex" />');
+    }
+    const html = `<!doctype html><html><head>${headTags.join('')}</head><body>${route}</body></html>`;
+    writeFixtureFile(rootDir, htmlRelPathForRoute(route), html);
+  }
+
+  for (const route of ALL_MARKDOWN_ROUTES) {
+    const mdPath = getMarkdownPathForRoute(route);
+    if (mdPath === null) {
+      continue;
+    }
+    const isItemRoute = route.startsWith('/components/') || route.startsWith('/blocks/');
+    const body = isItemRoute
+      ? `# ${route}\n\n## Installation\n\n## Props\n\n## Accessibility\n`
+      : `# ${route}\n`;
+    writeFixtureFile(rootDir, mdPath.replace(/^\/+/, ''), body);
+  }
+
+  writeFixtureFile(rootDir, 'llms.txt', '# Rubric\n');
+  writeFixtureFile(
+    rootDir,
+    '_headers',
+    [
+      '/*',
+      '  X-Content-Type-Options: nosniff',
+      '  X-Frame-Options: SAMEORIGIN',
+      '',
+      '/*.md',
+      '  Content-Type: text/markdown; charset=utf-8',
+      '',
+    ].join('\n'),
+  );
+  writeFixtureFile(rootDir, 'r/registry.json', '{"items":[]}\n');
+}
+
+function withTempBuiltSite(fn: (tmpDir: string) => void): void {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rubric-site-check-'));
+  try {
+    createValidBuiltSiteFixture(tmpDir);
+    fn(tmpDir);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+describe('validateBuiltSite', () => {
+  it('returns no violations for a valid built-site fixture', () => {
+    withTempBuiltSite((tmpDir) => {
+      expect(validateBuiltSite(tmpDir)).toEqual([]);
+    });
+  });
+
+  it('reports a missing HTML route', () => {
+    withTempBuiltSite((tmpDir) => {
+      fs.rmSync(path.join(tmpDir, 'components/button/index.html'));
+      const violations = validateBuiltSite(tmpDir);
+      expect(
+        violations.some((v) => v.rule === 'missing-html-route' && v.route === '/components/button'),
+      ).toBe(true);
+    });
+  });
+
+  it('reports a missing .md file', () => {
+    withTempBuiltSite((tmpDir) => {
+      fs.rmSync(path.join(tmpDir, 'components/button.md'));
+      const violations = validateBuiltSite(tmpDir);
+      expect(
+        violations.some(
+          (v) => v.rule === 'missing-markdown-file' && v.route === '/components/button',
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it('reports a missing markdown alternate link in content HTML', () => {
+    withTempBuiltSite((tmpDir) => {
+      writeFixtureFile(
+        tmpDir,
+        'design-system/index.html',
+        '<!doctype html><html><head><title>Design System</title></head><body></body></html>',
+      );
+      const violations = validateBuiltSite(tmpDir);
+      expect(
+        violations.some(
+          (v) => v.rule === 'missing-markdown-alternate-link' && v.route === '/design-system',
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it('reports a missing ## Accessibility heading in an item .md file', () => {
+    withTempBuiltSite((tmpDir) => {
+      writeFixtureFile(tmpDir, 'components/dialog.md', '# Dialog\n\n## Installation\n\n## Props\n');
+      const violations = validateBuiltSite(tmpDir);
+      expect(
+        violations.some(
+          (v) =>
+            v.rule === 'missing-markdown-section' &&
+            v.route === '/components/dialog' &&
+            v.message.includes('## Accessibility'),
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it('reports X-Frame-Options: DENY in _headers', () => {
+    withTempBuiltSite((tmpDir) => {
+      writeFixtureFile(
+        tmpDir,
+        '_headers',
+        [
+          '/*',
+          '  X-Frame-Options: DENY',
+          '',
+          '/*.md',
+          '  Content-Type: text/markdown; charset=utf-8',
+          '',
+        ].join('\n'),
+      );
+      const violations = validateBuiltSite(tmpDir);
+      expect(violations.some((v) => v.rule === 'forbidden-frame-deny-header')).toBe(true);
+      expect(violations.some((v) => v.rule === 'missing-sameorigin-frame-header')).toBe(true);
+    });
+  });
+
+  it('reports missing noindex on preview pages and 404.html', () => {
+    withTempBuiltSite((tmpDir) => {
+      writeFixtureFile(
+        tmpDir,
+        'preview/button/index.html',
+        '<!doctype html><html><head></head><body>preview</body></html>',
+      );
+      writeFixtureFile(
+        tmpDir,
+        '404.html',
+        '<!doctype html><html><head></head><body>not found</body></html>',
+      );
+      const violations = validateBuiltSite(tmpDir);
+      expect(
+        violations.some((v) => v.rule === 'missing-noindex' && v.route === '/preview/button'),
+      ).toBe(true);
+      expect(violations.some((v) => v.rule === 'missing-noindex' && v.route === '/404')).toBe(true);
+    });
+  });
+
+  it('reports missing r/registry.json', () => {
+    withTempBuiltSite((tmpDir) => {
+      fs.rmSync(path.join(tmpDir, 'r/registry.json'));
+      const violations = validateBuiltSite(tmpDir);
+      expect(violations.some((v) => v.rule === 'missing-registry-index')).toBe(true);
+    });
   });
 });

@@ -46,5 +46,8 @@ jobs:
       - name: Build preview app
         run: pnpm build
 
+      - name: Check built site contracts
+        run: pnpm site:check
+
       - name: Run dual-fixture smoke install
         run: pnpm smoke:install

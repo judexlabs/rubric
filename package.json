@@ -32,7 +32,7 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^2.2.3",
+    "@cloudflare/vite-plugin": "~1.72.4",
     "@cloudflare/workers-types": "^5.20261223.1",
     "@judexlabs/remand-lint": "^0.1.2",
     "@tailwindcss/vite": "^4.3.5",
