@@ -1107,6 +1107,21 @@
       ]
     },
     {
+      "name": "live-code-block",
+      "type": "registry:block",
+      "title": "Live Code Block",
+      "description": "Client-side documentation code block with progressive Shiki syntax highlighting.",
+      "dependencies": [],
+      "registryDependencies": ["@rubric/code-block", "@rubric/highlight"],
+      "files": [
+        {
+          "path": "registry/default/blocks/docs/live-code-block.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/docs/live-code-block.tsx"
+        }
+      ]
+    },
+    {
       "name": "docs",
       "type": "registry:block",
       "title": "Documentation Kit",

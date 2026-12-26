@@ -33,13 +33,13 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-describe('Demo registry coverage (24 items)', () => {
-  it('covers all 24 CATALOG_ITEMS slugs 1:1 and matches metadata example counts', () => {
+describe('Demo registry coverage (25 items)', () => {
+  it('covers all 25 CATALOG_ITEMS slugs 1:1 and matches metadata example counts', () => {
     const catalogSlugs = CATALOG_ITEMS.map((item) => item.slug).toSorted();
     const demoSlugs = [...DEMO_SLUGS].toSorted();
 
     expect(demoSlugs).toEqual(catalogSlugs);
-    expect(DEMO_SLUGS).toHaveLength(24);
+    expect(DEMO_SLUGS).toHaveLength(25);
 
     for (const item of CATALOG_ITEMS) {
       const entry = getDemoEntry(item.slug);

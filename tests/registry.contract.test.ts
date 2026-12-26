@@ -36,6 +36,7 @@ const EXPECTED_CORE_ITEMS = [
   'callout',
   'copy-button',
   'code-block',
+  'live-code-block',
   'docs',
 ] as const;
 

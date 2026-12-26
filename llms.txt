@@ -9,7 +9,7 @@ Registry endpoint: `https://rubric.judexlabs.com/r/{name}.json`
 - [Home](https://rubric.judexlabs.com/index.md) (`/index.md`) — Overview, quick start, and site map.
 - [Design System](https://rubric.judexlabs.com/design-system.md) (`/design-system.md`) — OKLCH tokens, density/radii, motion specs, responsive rules, and invariants.
 - [Components](https://rubric.judexlabs.com/components.md) (`/components.md`) — All 20 Layer 1 UI primitives (individual pages at `/components/{slug}.md`).
-- [Blocks](https://rubric.judexlabs.com/blocks.md) (`/blocks.md`) — All 4 Layer 2 composable blocks (individual pages at `/blocks/{slug}.md`).
+- [Blocks](https://rubric.judexlabs.com/blocks.md) (`/blocks.md`) — All 5 Layer 2 composable blocks (individual pages at `/blocks/{slug}.md`).
 - [Documentation](https://rubric.judexlabs.com/docs.md) (`/docs.md`) — CLI setup, ThemeProvider & density, Motion, and Agent `.md` usage.
 
 ## Registry Packages
@@ -49,12 +49,13 @@ All 20 `registry:ui` items live at `https://rubric.judexlabs.com/r/{name}.json`:
 - `textarea` ([/components/textarea.md](https://rubric.judexlabs.com/components/textarea.md)) — `Textarea`
 - `tooltip` ([/components/tooltip.md](https://rubric.judexlabs.com/components/tooltip.md)) — `TooltipProvider`, `Tooltip`, `TooltipTrigger`, `TooltipContent`
 
-## Layer 2 Composable Blocks (4)
+## Layer 2 Composable Blocks (5)
 
 - `docs` ([/blocks/docs.md](https://rubric.judexlabs.com/blocks/docs.md)) — Documentation Kit
 - `callout` ([/blocks/callout.md](https://rubric.judexlabs.com/blocks/callout.md)) — Callout
 - `copy-button` ([/blocks/copy-button.md](https://rubric.judexlabs.com/blocks/copy-button.md)) — Copy Button
 - `code-block` ([/blocks/code-block.md](https://rubric.judexlabs.com/blocks/code-block.md)) — Code Block
+- `live-code-block` ([/blocks/live-code-block.md](https://rubric.judexlabs.com/blocks/live-code-block.md)) — Live Code Block
 
 ## Core CSS Tokens
 

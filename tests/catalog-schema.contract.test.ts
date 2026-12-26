@@ -70,7 +70,7 @@ function readRuntimeExports(filePath: string): string[] {
   return exports.toSorted();
 }
 
-describe('catalog schema, 24 enriched registry specs, and canonical routes', () => {
+describe('catalog schema, 25 enriched registry specs, and canonical routes', () => {
   it('flags empty summary, examples, apis, ariaNotes, and keyboard bindings', () => {
     const invalid: CatalogItemMeta = {
       slug: 'invalid-item',
@@ -98,7 +98,7 @@ describe('catalog schema, 24 enriched registry specs, and canonical routes', () 
     expect(errors.some((message) => message.includes('keyboard'))).toBe(true);
   });
 
-  it('maintains 1:1 parity with all 20 registry:ui and 4 registry:block items in registry.json', () => {
+  it('maintains 1:1 parity with all 20 registry:ui and 5 registry:block items in registry.json', () => {
     const manifest = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')) as RegistryManifest;
     const uiItems = manifest.items.filter((item) => item.type === 'registry:ui');
     const blockItems = manifest.items.filter((item) => item.type === 'registry:block');
@@ -106,8 +106,8 @@ describe('catalog schema, 24 enriched registry specs, and canonical routes', () 
     expect(COMPONENT_GROUPS).toHaveLength(5);
     expect(BLOCK_SCENES).toHaveLength(1);
     expect(COMPONENT_ITEMS).toHaveLength(20);
-    expect(BLOCK_ITEMS).toHaveLength(4);
-    expect(CATALOG_ITEMS).toHaveLength(24);
+    expect(BLOCK_ITEMS).toHaveLength(5);
+    expect(CATALOG_ITEMS).toHaveLength(25);
     expect(COMPONENT_ITEMS.map((item) => item.slug).toSorted()).toEqual(
       uiItems.map((item) => item.name).toSorted(),
     );
@@ -182,17 +182,17 @@ describe('catalog schema, 24 enriched registry specs, and canonical routes', () 
     expect(docsBlock!.bundledModules).toEqual(docsBlock!.files);
   });
 
-  it('defines 54 canonical prerender routes and 29 markdown routes with deterministic mapping', () => {
+  it('defines 56 canonical prerender routes and 30 markdown routes with deterministic mapping', () => {
     expect(SITE_ORIGIN).toBe('https://rubric.judexlabs.com');
-    expect(ALL_PRERENDER_ROUTES).toHaveLength(54);
-    expect(new Set(ALL_PRERENDER_ROUTES).size).toBe(54);
+    expect(ALL_PRERENDER_ROUTES).toHaveLength(56);
+    expect(new Set(ALL_PRERENDER_ROUTES).size).toBe(56);
     for (const route of ALL_PRERENDER_ROUTES) {
       expect(route.startsWith('/')).toBe(true);
       expect(route === '/' || !route.endsWith('/')).toBe(true);
     }
 
-    expect(ALL_MARKDOWN_ROUTES).toHaveLength(29);
-    expect(new Set(ALL_MARKDOWN_ROUTES).size).toBe(29);
+    expect(ALL_MARKDOWN_ROUTES).toHaveLength(30);
+    expect(new Set(ALL_MARKDOWN_ROUTES).size).toBe(30);
     expect(ALL_MARKDOWN_ROUTES.every((route) => !route.startsWith('/preview/'))).toBe(true);
     expect(ALL_MARKDOWN_ROUTES.includes('/404')).toBe(false);
 

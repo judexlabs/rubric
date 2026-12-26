@@ -105,7 +105,7 @@ describe('site markdown renderer contracts', () => {
     }
   });
 
-  it('lists the Documentation scene and all 4 block .md links on /blocks', () => {
+  it('lists the Documentation scene and all 5 block .md links on /blocks', () => {
     const content = renderRouteMarkdown('/blocks') ?? '';
     for (const scene of BLOCK_SCENES) {
       expect(content).toContain(scene.label);
