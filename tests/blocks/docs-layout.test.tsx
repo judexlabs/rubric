@@ -366,6 +366,23 @@ describe('DocsLayout', () => {
       expect(screen.queryByText('Product switcher')).toBeNull();
     });
   });
+
+  it('includes the fallback sidebarTitle in mobile trigger aria-label when mobileHeaderTitle is omitted', () => {
+    render(
+      <DocsLayout
+        title="Overview"
+        toc={SAMPLE_TOC}
+        sidebar={<DocsSidebar groups={SAMPLE_SIDEBAR} currentHref="/docs" ariaLabel="Sidebar" />}
+      >
+        <p>Body</p>
+      </DocsLayout>,
+    );
+
+    const openMenu = screen.getByRole('button', {
+      name: 'Open navigation: Documentation navigation',
+    });
+    expect(openMenu.textContent).toContain('Documentation navigation');
+  });
 });
 
 describe('ThemeSwitcher', () => {

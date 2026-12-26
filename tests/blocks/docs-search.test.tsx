@@ -226,6 +226,52 @@ describe('DocsSearchDialog', () => {
     expect(options[0]?.getAttribute('aria-selected')).toBe('true');
   });
 
+  it('ignores ArrowDown and Enter while a follow-up search is still loading', async () => {
+    const user = userEvent.setup();
+    const navigated: string[] = [];
+    let callCount = 0;
+    const pending: { resolve?: (value: readonly DocsSearchResult[]) => void } = {};
+
+    render(
+      <DocsSearchDialog
+        open
+        onOpenChange={() => {}}
+        onSearch={() => {
+          callCount += 1;
+          if (callCount === 1) {
+            return Promise.resolve(sampleResults);
+          }
+          return new Promise<readonly DocsSearchResult[]>((resolve) => {
+            pending.resolve = resolve;
+          });
+        }}
+        onNavigate={(url) => {
+          navigated.push(url);
+        }}
+      />,
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Search documentation' });
+    await user.type(input, 'r');
+
+    await waitFor(() => {
+      expect(screen.getByRole('listbox')).toBeTruthy();
+    });
+
+    await user.type(input, 'u');
+    await waitFor(() => {
+      expect(screen.getByRole('status').textContent).toBe('Searching...');
+    });
+
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(navigated).toEqual([]);
+
+    pending.resolve?.([]);
+    await waitFor(() => {
+      expect(screen.getByRole('status').textContent).toBe('No matching documents found.');
+    });
+  });
+
   it('transitions to unavailable status when onSearch rejects', async () => {
     const user = userEvent.setup();
 
