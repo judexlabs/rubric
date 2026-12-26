@@ -1,10 +1,12 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "judexlabs-rubric",
+  "main": "./app/src/server.ts",
   "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "assets": {
-    "directory": "./app/dist",
+    "directory": "./dist/client",
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
   },

@@ -3,7 +3,9 @@ dist/
 app/dist/
 app/public/r/
 .wrangler/
+.tanstack/
 .superpowers/
+.worktrees/
 .env*
 !.env.example
 .DS_Store
