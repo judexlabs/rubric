@@ -752,6 +752,36 @@
       ]
     },
     {
+      "name": "highlight",
+      "type": "registry:lib",
+      "title": "Syntax Highlighter",
+      "description": "Lazy Shiki core highlighter using the JavaScript regex engine and Rubric CSS variable token theme.",
+      "dependencies": ["shiki"],
+      "registryDependencies": ["@rubric/code-tokens"],
+      "files": [
+        {
+          "path": "registry/default/lib/highlight/languages.ts",
+          "type": "registry:lib",
+          "target": "@lib/highlight/languages.ts"
+        },
+        {
+          "path": "registry/default/lib/highlight/theme.ts",
+          "type": "registry:lib",
+          "target": "@lib/highlight/theme.ts"
+        },
+        {
+          "path": "registry/default/lib/highlight/highlighter.ts",
+          "type": "registry:lib",
+          "target": "@lib/highlight/highlighter.ts"
+        },
+        {
+          "path": "registry/default/lib/highlight/use-highlighted-code.ts",
+          "type": "registry:lib",
+          "target": "@lib/highlight/use-highlighted-code.ts"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
