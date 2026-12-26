@@ -76,11 +76,11 @@ function makeUpdatedCatalog(): EcosystemCatalog {
   return {
     ...STATIC_ECOSYSTEM_CATALOG,
     items: STATIC_ECOSYSTEM_CATALOG.items.map((item) =>
-      item.id === 'rostra'
+      item.id === 'miter'
         ? {
             ...item,
             status: 'live',
-            href: 'https://rostra.judexlabs.com',
+            href: 'https://miter.judexlabs.com',
           }
         : item,
     ),
@@ -107,7 +107,7 @@ afterEach(() => {
 });
 
 describe('ecosystem catalog contract', () => {
-  it('ships all 7 canonical products including rostra and marks miter/assize/rostra as dev', () => {
+  it('ships all 7 canonical products including rostra and marks miter/assize as dev', () => {
     expect(STATIC_ECOSYSTEM_CATALOG.schemaVersion).toBe(1);
     expect(STATIC_ECOSYSTEM_CATALOG.orgHomeUrl).toBe('https://judexlabs.com');
     expect(STATIC_ECOSYSTEM_CATALOG.items.map((item) => item.id)).toEqual(EXPECTED_PRODUCT_IDS);
@@ -123,7 +123,7 @@ describe('ecosystem catalog contract', () => {
       rubric: 'live',
       miter: 'dev',
       assize: 'dev',
-      rostra: 'dev',
+      rostra: 'live',
     });
   });
 
@@ -228,7 +228,7 @@ describe('EcosystemSwitcher', () => {
           ) !== null,
       )
       .map((item) => item.id);
-    expect(devBadgeIds).toEqual(['miter', 'assize', 'rostra']);
+    expect(devBadgeIds).toEqual(['miter', 'assize']);
   });
 
   it('fetches live ecosystem.json with credentials omitted, caches valid responses, and ignores invalid payloads', async () => {
@@ -261,9 +261,9 @@ describe('EcosystemSwitcher', () => {
 
     await user.click(screen.getByRole('button', { name: 'Rubric — Products' }));
     const popup = await screen.findByRole('dialog', { name: 'Judex Labs ecosystem' });
-    const rostraLink = within(popup).getByRole('link', { name: /Rostra/ });
-    expect(rostraLink.getAttribute('href')).toBe('https://rostra.judexlabs.com');
-    expect(within(rostraLink).queryByText('In Dev')).toBeNull();
+    const miterLink = within(popup).getByRole('link', { name: /Miter/ });
+    expect(miterLink.getAttribute('href')).toBe('https://miter.judexlabs.com');
+    expect(within(miterLink).queryByText('In Dev')).toBeNull();
 
     cleanup();
 
@@ -286,11 +286,9 @@ describe('EcosystemSwitcher', () => {
 
     await user.click(screen.getByRole('button', { name: 'Rubric — Products' }));
     const cachedPopup = await screen.findByRole('dialog', { name: 'Judex Labs ecosystem' });
-    expect(
-      within(cachedPopup)
-        .getByRole('link', { name: /Rostra/ })
-        .getAttribute('href'),
-    ).toBe('https://rostra.judexlabs.com');
+    expect(within(cachedPopup).getByRole('link', { name: /Miter/ }).getAttribute('href')).toBe(
+      'https://miter.judexlabs.com',
+    );
     expect(secondFetchCount).toBe(0);
 
     cleanup();
@@ -336,7 +334,7 @@ describe('EcosystemSwitcher', () => {
       within(fallbackPopup)
         .getByRole('link', { name: /Rostra/ })
         .getAttribute('href'),
-    ).toBe('https://github.com/judexlabs/rostra');
+    ).toBe('https://rostra.judexlabs.com');
   });
 
   it('survives SecurityError-throwing sessionStorage cleanly', async () => {
@@ -363,11 +361,9 @@ describe('EcosystemSwitcher', () => {
 
     await user.click(screen.getByRole('button', { name: 'Rubric — Products' }));
     const popup = await screen.findByRole('dialog', { name: 'Judex Labs ecosystem' });
-    expect(
-      within(popup)
-        .getByRole('link', { name: /Rostra/ })
-        .getAttribute('href'),
-    ).toBe('https://rostra.judexlabs.com');
+    expect(within(popup).getByRole('link', { name: /Miter/ }).getAttribute('href')).toBe(
+      'https://miter.judexlabs.com',
+    );
   });
 });
 
@@ -404,7 +400,7 @@ describe('SiteHeader and SiteShell ecosystem integration', () => {
       within(popup)
         .getByRole('link', { name: /Rostra/ })
         .getAttribute('href'),
-    ).toBe('https://github.com/judexlabs/rostra');
+    ).toBe('https://rostra.judexlabs.com');
     expect(fetchCount).toBe(0);
   });
 
