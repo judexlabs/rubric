@@ -171,7 +171,7 @@ function validateSpecifier(
   if (specifier.startsWith('@/lib/')) {
     const name = stripTsExtension(specifier.slice('@/lib/'.length));
     const expectedLocal = `registry/default/lib/${name}`;
-    const requiredDep = `${REGISTRY_PREFIX}${name}`;
+    const requiredDep = `${REGISTRY_PREFIX}${name.split('/')[0] ?? name}`;
     if (!hasSameItemFile(itemFilePaths, expectedLocal) && !itemRegistryDeps.has(requiredDep)) {
       violations.push({
         rule: 'missing-registry-dependency',
