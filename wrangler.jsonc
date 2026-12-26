@@ -2,6 +2,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "judexlabs-rubric",
   "compatibility_date": "2026-12-20",
+  "workers_dev": true,
   "assets": {
     "directory": "./app/dist",
     "html_handling": "drop-trailing-slash",
@@ -15,5 +16,8 @@
   ],
   "observability": {
     "enabled": true,
+    "traces": {
+      "enabled": true,
+    },
   },
 }
