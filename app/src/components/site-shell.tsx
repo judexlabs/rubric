@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, type MouseEvent, type ReactElement, type ReactNode } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { DocsSearchDialog } from '@/components/rubric/docs/docs-search-dialog';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,8 +19,11 @@ import {
 } from '@/components/ui/sheet';
 import { ThemeProvider } from '@/lib/theme';
 import { cn } from '@/lib/utils';
+import { EcosystemCatalogContext, EcosystemCatalogPanel } from '~/components/ecosystem-switcher';
 import { SiteFooter } from '~/components/site-footer';
 import { SiteHeader, TOP_LEVEL_NAV_LINKS } from '~/components/site-header';
+import { STATIC_ECOSYSTEM_CATALOG } from '~/lib/ecosystem/catalog';
+import { useEcosystemCatalog } from '~/lib/ecosystem/use-ecosystem-catalog';
 import { runSiteSearch } from '~/lib/site-search';
 import { SiteStateProvider, useSiteState } from '~/lib/site-state';
 
@@ -34,7 +44,8 @@ export function DocsMobileSheetTop({
 }: {
   readonly currentHref: string;
 }): ReactElement {
-  const { preset, togglePreset, density, toggleDensity } = useSiteState();
+  const { preset, togglePreset, density, toggleDensity, setMobileNavOpen } = useSiteState();
+  const ecosystemCatalog = useContext(EcosystemCatalogContext) ?? STATIC_ECOSYSTEM_CATALOG;
 
   return (
     <div className="flex flex-col gap-3">
@@ -67,6 +78,18 @@ export function DocsMobileSheetTop({
           {density === 'compact' ? 'Density: Compact' : 'Density: Default'}
         </Button>
       </div>
+
+      <div className="border-t border-border pt-3">
+        <EcosystemCatalogPanel
+          catalog={ecosystemCatalog}
+          currentProductId="rubric"
+          locale="en"
+          hrefOverrides={{ rubric: '/' }}
+          onNavigate={() => {
+            setMobileNavOpen(false);
+          }}
+        />
+      </div>
     </div>
   );
 }
@@ -91,6 +114,7 @@ function SiteShellInner({
     setMobileNavOpen,
     docsNavRegistered,
   } = useSiteState();
+  const ecosystemCatalog = useContext(EcosystemCatalogContext) ?? STATIC_ECOSYSTEM_CATALOG;
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
@@ -181,6 +205,18 @@ function SiteShellInner({
                 {density === 'compact' ? 'Density: Compact' : 'Density: Default'}
               </Button>
             </div>
+
+            <div className="border-t border-border pt-4">
+              <EcosystemCatalogPanel
+                catalog={ecosystemCatalog}
+                currentProductId="rubric"
+                locale="en"
+                hrefOverrides={{ rubric: '/' }}
+                onNavigate={() => {
+                  setMobileNavOpen(false);
+                }}
+              />
+            </div>
           </SheetContent>
         </Sheet>
       ) : null}
@@ -197,12 +233,16 @@ export function SiteShell({
   readonly onNavigate: (href: string) => void;
   readonly children: ReactNode;
 }): ReactElement {
+  const ecosystemCatalog = useEcosystemCatalog();
+
   return (
     <ThemeProvider>
       <SiteStateProvider>
-        <SiteShellInner pathname={pathname} onNavigate={onNavigate}>
-          {children}
-        </SiteShellInner>
+        <EcosystemCatalogContext.Provider value={ecosystemCatalog}>
+          <SiteShellInner pathname={pathname} onNavigate={onNavigate}>
+            {children}
+          </SiteShellInner>
+        </EcosystemCatalogContext.Provider>
       </SiteStateProvider>
     </ThemeProvider>
   );

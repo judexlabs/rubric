@@ -9,6 +9,7 @@ import { Kbd } from '@/components/ui/kbd';
 import { Separator } from '@/components/ui/separator';
 import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
+import { EcosystemSwitcher } from '~/components/ecosystem-switcher';
 import { useSiteState } from '~/lib/site-state';
 
 export const TOP_LEVEL_NAV_LINKS = [
@@ -79,7 +80,14 @@ export function SiteHeader({
             <span>Rubric</span>
           </a>
 
-          <Badge variant="outline" className="hidden font-mono text-[0.6875rem] sm:inline-flex">
+          <EcosystemSwitcher
+            currentProductId="rubric"
+            locale="en"
+            hrefOverrides={{ rubric: '/' }}
+            className="hidden sm:inline-flex"
+          />
+
+          <Badge variant="outline" className="hidden font-mono text-[0.6875rem] xl:inline-flex">
             @rubric
           </Badge>
 
