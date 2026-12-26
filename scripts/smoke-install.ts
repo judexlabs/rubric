@@ -164,9 +164,11 @@ function writeFixtureScaffold(
       motion: deps['motion'] ?? '^15.0.3',
       react: deps['react'] ?? '^19.3.1',
       'react-dom': deps['react-dom'] ?? '^19.3.1',
+      shiki: deps['shiki'] ?? '^4.8.2',
       'tailwind-merge': deps['tailwind-merge'] ?? '^3.7.3',
     },
     devDependencies: {
+      '@shikijs/rehype': devDeps['@shikijs/rehype'] ?? '^4.8.2',
       '@tailwindcss/vite': devDeps['@tailwindcss/vite'] ?? '^4.3.5',
       '@types/node': devDeps['@types/node'] ?? '^26.6.12',
       '@types/react': devDeps['@types/react'] ?? '^19.3.4',
@@ -368,7 +370,14 @@ async function main(): Promise<void> {
   if (uiItems.length !== 20) {
     throw new Error(`Expected 20 registry:ui items, found ${uiItems.length}.`);
   }
-  const installItems = ['@rubric/style', '@rubric/code-tokens', ...uiItems, '@rubric/docs'];
+  const installItems = [
+    '@rubric/style',
+    '@rubric/code-tokens',
+    ...uiItems,
+    '@rubric/docs',
+    '@rubric/live-code-block',
+    '@rubric/rehype-code',
+  ];
   const rootPkg = JSON.parse(
     fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'),
   ) as PackageJsonLite;

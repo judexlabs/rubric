@@ -28,7 +28,10 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
       'src/lib/code-tokens/language.ts',
       'src/lib/code-tokens/result.ts',
       'src/lib/code-tokens/render.tsx',
+      'src/lib/highlight/highlighter.ts',
+      'src/lib/rehype-code.ts',
       'src/components/rubric/docs/docs-layout.tsx',
+      'src/components/rubric/docs/live-code-block.tsx',
     ],
     expectedImportSnippets: [
       { file: 'src/components/ui/button.tsx', snippet: "from '@/lib/utils'" },
@@ -68,17 +71,25 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
       'src/shared/code-tokens/language.ts',
       'src/shared/code-tokens/result.ts',
       'src/shared/code-tokens/render.tsx',
+      'src/shared/highlight/highlighter.ts',
+      'src/shared/rehype-code.ts',
       'src/components/rubric/docs/docs-layout.tsx',
+      'src/components/rubric/docs/live-code-block.tsx',
     ],
     // WHY: shadcn@4.24.1 places registry:lib utils.ts under aliases.lib while rewriting imports to aliases.utils.
     precreateUtilsPath: 'src/shared/cn.ts',
     expectedImportSnippets: [
       { file: 'src/ui/button.tsx', snippet: "from '@/shared/cn'" },
       { file: 'src/shared/code-tokens/result.ts', snippet: "from '@/shared/code-tokens/language'" },
+      { file: 'src/shared/rehype-code.ts', snippet: "from '@/shared/highlight/highlighter'" },
       { file: 'src/components/rubric/docs/docs-layout.tsx', snippet: "from '@/ui/button'" },
       {
         file: 'src/components/rubric/docs/docs-search-dialog.tsx',
         snippet: "from '@/shared/motion'",
+      },
+      {
+        file: 'src/components/rubric/docs/live-code-block.tsx',
+        snippet: "from '@/shared/highlight/use-highlighted-code'",
       },
     ],
     forbiddenImportPrefixes: ['@/lib/', '@/components/ui/'],

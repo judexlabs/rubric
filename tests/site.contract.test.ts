@@ -338,4 +338,135 @@ describe('validateBuiltSite', () => {
       expect(violations.some((v) => v.rule === 'missing-registry-index')).toBe(true);
     });
   });
+
+  it('reports shiki-isolation when a non-live page modulepreloads a Shiki chunk directly', () => {
+    withTempBuiltSite((tmpDir) => {
+      writeFixtureFile(
+        tmpDir,
+        'assets/shiki-core.js',
+        'export class ShikiError extends Error {}\n',
+      );
+      writeFixtureFile(
+        tmpDir,
+        'components/button/index.html',
+        [
+          '<!doctype html><html><head>',
+          '<link rel="alternate" type="text/markdown" href="/components/button.md" />',
+          '<link rel="modulepreload" href="/assets/shiki-core.js" />',
+          '</head><body>button</body></html>',
+        ].join(''),
+      );
+      const violations = validateBuiltSite(tmpDir);
+      expect(
+        violations.some(
+          (v) =>
+            v.rule === 'shiki-isolation' &&
+            v.route === '/components/button' &&
+            v.message.includes('shiki-core.js'),
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it('allows Shiki chunks referenced only by /blocks/live-code-block and /preview/live-code-block', () => {
+    withTempBuiltSite((tmpDir) => {
+      writeFixtureFile(
+        tmpDir,
+        'assets/shiki-core.js',
+        'export class ShikiError extends Error {}\n',
+      );
+      writeFixtureFile(
+        tmpDir,
+        'blocks/live-code-block/index.html',
+        [
+          '<!doctype html><html><head>',
+          '<link rel="alternate" type="text/markdown" href="/blocks/live-code-block.md" />',
+          '<link rel="modulepreload" href="/assets/shiki-core.js" />',
+          '</head><body>live-code-block</body></html>',
+        ].join(''),
+      );
+      writeFixtureFile(
+        tmpDir,
+        'preview/live-code-block/index.html',
+        [
+          '<!doctype html><html><head>',
+          '<meta name="robots" content="noindex" />',
+          '<script type="module" src="/assets/shiki-core.js"></script>',
+          '</head><body>preview</body></html>',
+        ].join(''),
+      );
+      expect(validateBuiltSite(tmpDir).filter((v) => v.rule === 'shiki-isolation')).toEqual([]);
+    });
+  });
+
+  it('follows static imports transitively and ignores dynamic import() for shiki-isolation', () => {
+    withTempBuiltSite((tmpDir) => {
+      writeFixtureFile(
+        tmpDir,
+        'assets/shiki-core.js',
+        'export class ShikiError extends Error {}\n',
+      );
+      writeFixtureFile(
+        tmpDir,
+        'assets/shiki-lang.js',
+        'export const g = {"scopeName":"source.ts"};\n',
+      );
+      writeFixtureFile(tmpDir, 'assets/static-entry.js', 'import"./shiki-core.js";\n');
+      writeFixtureFile(
+        tmpDir,
+        'assets/lazy-entry.js',
+        'export const load=()=>import("./shiki-lang.js");\n',
+      );
+      writeFixtureFile(
+        tmpDir,
+        'components/badge/index.html',
+        [
+          '<!doctype html><html><head>',
+          '<link rel="alternate" type="text/markdown" href="/components/badge.md" />',
+          '<script type="module" src="/assets/static-entry.js"></script>',
+          '</head><body>badge</body></html>',
+        ].join(''),
+      );
+      writeFixtureFile(
+        tmpDir,
+        'components/card/index.html',
+        [
+          '<!doctype html><html><head>',
+          '<link rel="alternate" type="text/markdown" href="/components/card.md" />',
+          '<script type="module" src="/assets/lazy-entry.js"></script>',
+          '</head><body>card</body></html>',
+        ].join(''),
+      );
+
+      const violations = validateBuiltSite(tmpDir);
+      expect(
+        violations.some(
+          (v) =>
+            v.rule === 'shiki-isolation' &&
+            v.route === '/components/badge' &&
+            v.message.includes('shiki-core.js'),
+        ),
+      ).toBe(true);
+      expect(
+        violations.some((v) => v.rule === 'shiki-isolation' && v.route === '/components/card'),
+      ).toBe(false);
+    });
+  });
+
+  const builtButtonHtmlPath = path.join(
+    REPO_ROOT,
+    'dist',
+    'client',
+    'components',
+    'button',
+    'index.html',
+  );
+  it.runIf(fs.existsSync(builtButtonHtmlPath))(
+    'renders tokenized classes with zero inline color styles in built components/button HTML',
+    () => {
+      const html = fs.readFileSync(builtButtonHtmlPath, 'utf8');
+      expect(html).toContain('rc-keyword');
+      expect(html).not.toContain('style="color:');
+    },
+  );
 });
