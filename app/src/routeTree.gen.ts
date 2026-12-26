@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root';
 import { Route as SiteRouteImport } from './routes/_site';
 import { Route as Site404RouteImport } from './routes/_site/404';
+import { Route as PreviewSlugRouteImport } from './routes/preview.$slug';
 
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
@@ -21,30 +22,39 @@ const Site404Route = Site404RouteImport.update({
   path: '/404',
   getParentRoute: () => SiteRoute,
 } as any);
+const PreviewSlugRoute = PreviewSlugRouteImport.update({
+  id: '/preview/$slug',
+  path: '/preview/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof SiteRouteWithChildren;
   '/404': typeof Site404Route;
+  '/preview/$slug': typeof PreviewSlugRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof SiteRouteWithChildren;
   '/404': typeof Site404Route;
+  '/preview/$slug': typeof PreviewSlugRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   '/_site': typeof SiteRouteWithChildren;
   '/_site/404': typeof Site404Route;
+  '/preview/$slug': typeof PreviewSlugRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/' | '/404';
+  fullPaths: '/' | '/404' | '/preview/$slug';
   fileRoutesByTo: FileRoutesByTo;
-  to: '/' | '/404';
-  id: '__root__' | '/_site' | '/_site/404';
+  to: '/' | '/404' | '/preview/$slug';
+  id: '__root__' | '/_site' | '/_site/404' | '/preview/$slug';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   SiteRoute: typeof SiteRouteWithChildren;
+  PreviewSlugRoute: typeof PreviewSlugRoute;
 }
 
 declare module '@tanstack/react-router' {
@@ -63,6 +73,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Site404RouteImport;
       parentRoute: typeof SiteRoute;
     };
+    '/preview/$slug': {
+      id: '/preview/$slug';
+      path: '/preview/$slug';
+      fullPath: '/preview/$slug';
+      preLoaderRoute: typeof PreviewSlugRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
@@ -78,6 +95,7 @@ const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren);
 
 const rootRouteChildren: RootRouteChildren = {
   SiteRoute: SiteRouteWithChildren,
+  PreviewSlugRoute: PreviewSlugRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
