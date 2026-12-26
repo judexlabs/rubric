@@ -11,6 +11,16 @@ import { DocsTabItem, DocsTabs } from '@/components/rubric/docs/docs-tabs';
 import type { DocsTocEntry } from '@/components/rubric/docs/docs-toc';
 import { ResponsiveTable } from '@/components/rubric/docs/responsive-table';
 import { Steps } from '@/components/rubric/docs/steps';
+import { plainResult } from '@/lib/code-tokens/result';
+import {
+  RUBRIC_TOKEN_KINDS,
+  type RubricHighlightResult,
+  type RubricToken,
+  type RubricTokenKind,
+  type RubricTokenLine,
+} from '@/lib/code-tokens/types';
+import docsHighlights from '~/catalog/docs-highlighted.json';
+import { DOCS_CODE_SNIPPETS, type DocsCodeSnippetId } from '~/catalog/docs-snippets';
 import { DocsMobileSheetTop } from '~/components/site-shell';
 import { PageMdActions } from '~/components/page-md-actions';
 import { SITE_ORIGIN } from '~/config/routes';
@@ -55,6 +65,63 @@ const MIRROR_ENDPOINTS = [
   { path: '/blocks.md', purpose: 'Block catalog index plus /blocks/{slug}.md.' },
   { path: '/docs.md', purpose: 'Complete setup guide in plain UTF-8 Markdown.' },
 ] as const;
+
+const TOKEN_KIND_SET: ReadonlySet<string> = new Set(RUBRIC_TOKEN_KINDS);
+
+function isTokenKind(value: string): value is RubricTokenKind {
+  return TOKEN_KIND_SET.has(value);
+}
+
+function parseHighlightResult(value: unknown): RubricHighlightResult | undefined {
+  if (typeof value !== 'object' || value === null) {
+    return undefined;
+  }
+  if (!('lang' in value) || typeof value.lang !== 'string') {
+    return undefined;
+  }
+  if (!('lines' in value) || !Array.isArray(value.lines)) {
+    return undefined;
+  }
+  const lines: RubricTokenLine[] = [];
+  for (const rawLine of value.lines) {
+    if (!Array.isArray(rawLine)) {
+      return undefined;
+    }
+    const line: RubricToken[] = [];
+    for (const rawToken of rawLine) {
+      if (
+        !Array.isArray(rawToken) ||
+        rawToken.length !== 2 ||
+        typeof rawToken[0] !== 'string' ||
+        typeof rawToken[1] !== 'string' ||
+        !isTokenKind(rawToken[1])
+      ) {
+        return undefined;
+      }
+      line.push([rawToken[0], rawToken[1]]);
+    }
+    lines.push(line);
+  }
+  return { lang: value.lang, lines };
+}
+
+function parseDocsHighlights(raw: object): ReadonlyMap<string, RubricHighlightResult> {
+  const map = new Map<string, RubricHighlightResult>();
+  for (const [key, value] of Object.entries(raw)) {
+    const parsed = parseHighlightResult(value);
+    if (parsed !== undefined) {
+      map.set(key, parsed);
+    }
+  }
+  return map;
+}
+
+const DOCS_HIGHLIGHTS = parseDocsHighlights(docsHighlights);
+
+function getDocsTokens(id: DocsCodeSnippetId): RubricHighlightResult {
+  const snippet = DOCS_CODE_SNIPPETS[id];
+  return DOCS_HIGHLIGHTS.get(id) ?? plainResult(snippet.code, snippet.lang);
+}
 
 export const Route = createFileRoute('/_site/docs')({
   head: () => ({
@@ -134,19 +201,22 @@ export function DocsGuideView(): ReactElement {
               ]}
             >
               <DocsTabItem value="pnpm">
-                <CodeBlock data-title="Terminal" data-lang="bash">
-                  <code>{`pnpm dlx shadcn@latest add ${SITE_ORIGIN}/r/style.json`}</code>
-                </CodeBlock>
+                <CodeBlock
+                  data-title={DOCS_CODE_SNIPPETS['install-pnpm'].title}
+                  tokens={getDocsTokens('install-pnpm')}
+                />
               </DocsTabItem>
               <DocsTabItem value="npx">
-                <CodeBlock data-title="Terminal" data-lang="bash">
-                  <code>{`npx shadcn@latest add ${SITE_ORIGIN}/r/style.json`}</code>
-                </CodeBlock>
+                <CodeBlock
+                  data-title={DOCS_CODE_SNIPPETS['install-npx'].title}
+                  tokens={getDocsTokens('install-npx')}
+                />
               </DocsTabItem>
               <DocsTabItem value="bunx">
-                <CodeBlock data-title="Terminal" data-lang="bash">
-                  <code>{`bunx shadcn@latest add ${SITE_ORIGIN}/r/style.json`}</code>
-                </CodeBlock>
+                <CodeBlock
+                  data-title={DOCS_CODE_SNIPPETS['install-bunx'].title}
+                  tokens={getDocsTokens('install-bunx')}
+                />
               </DocsTabItem>
             </DocsTabs>
           </li>
@@ -157,15 +227,10 @@ export function DocsGuideView(): ReactElement {
               Pull individual Layer 1 primitives or the 16-file Layer 2 Documentation Kit directly
               into your repository.
             </p>
-            <CodeBlock data-title="Install primitives and blocks" data-lang="bash">
-              <code>
-                {[
-                  `npx shadcn@latest add ${SITE_ORIGIN}/r/theme-paper.json`,
-                  `npx shadcn@latest add ${SITE_ORIGIN}/r/button.json`,
-                  `npx shadcn@latest add ${SITE_ORIGIN}/r/docs.json`,
-                ].join('\n')}
-              </code>
-            </CodeBlock>
+            <CodeBlock
+              data-title={DOCS_CODE_SNIPPETS['install-primitives'].title}
+              tokens={getDocsTokens('install-primitives')}
+            />
           </li>
         </ol>
       </Steps>
@@ -178,22 +243,10 @@ export function DocsGuideView(): ReactElement {
         <code>[data-theme=&quot;dark&quot;]</code>.
       </p>
 
-      <CodeBlock data-title="App root providers" data-lang="tsx">
-        <code>
-          {[
-            "import { RubricMotionProvider } from '@/lib/motion';",
-            "import { ThemeProvider } from '@/lib/theme';",
-            '',
-            'export function AppProviders({ children }: { children: React.ReactNode }) {',
-            '  return (',
-            '    <ThemeProvider>',
-            '      <RubricMotionProvider>{children}</RubricMotionProvider>',
-            '    </ThemeProvider>',
-            '  );',
-            '}',
-          ].join('\n')}
-        </code>
-      </CodeBlock>
+      <CodeBlock
+        data-title={DOCS_CODE_SNIPPETS['app-providers'].title}
+        tokens={getDocsTokens('app-providers')}
+      />
 
       <ul>
         <li>
@@ -245,19 +298,22 @@ export function DocsGuideView(): ReactElement {
         ]}
       >
         <DocsTabItem value="runtime">
-          <CodeBlock data-title="Terminal" data-lang="bash">
-            <code>{`npx shadcn@latest add ${SITE_ORIGIN}/r/live-code-block.json`}</code>
-          </CodeBlock>
+          <CodeBlock
+            data-title={DOCS_CODE_SNIPPETS['highlight-install-runtime'].title}
+            tokens={getDocsTokens('highlight-install-runtime')}
+          />
         </DocsTabItem>
         <DocsTabItem value="mdx">
-          <CodeBlock data-title="Terminal" data-lang="bash">
-            <code>{`npx shadcn@latest add ${SITE_ORIGIN}/r/rehype-code.json ${SITE_ORIGIN}/r/code-block.json`}</code>
-          </CodeBlock>
+          <CodeBlock
+            data-title={DOCS_CODE_SNIPPETS['highlight-install-mdx'].title}
+            tokens={getDocsTokens('highlight-install-mdx')}
+          />
         </DocsTabItem>
         <DocsTabItem value="tokens">
-          <CodeBlock data-title="Terminal" data-lang="bash">
-            <code>{`npx shadcn@latest add ${SITE_ORIGIN}/r/code-tokens.json ${SITE_ORIGIN}/r/code-block.json`}</code>
-          </CodeBlock>
+          <CodeBlock
+            data-title={DOCS_CODE_SNIPPETS['highlight-install-tokens'].title}
+            tokens={getDocsTokens('highlight-install-tokens')}
+          />
         </DocsTabItem>
       </DocsTabs>
 
@@ -266,26 +322,10 @@ export function DocsGuideView(): ReactElement {
         Attach <code>rehypeRubricCode</code> to your unified pipeline and map <code>pre</code> to{' '}
         <code>CodeBlock</code> in MDX components.
       </p>
-      <CodeBlock data-title="mdx-pipeline.ts" data-lang="ts">
-        <code>
-          {[
-            "import rehypeStringify from 'rehype-stringify';",
-            "import remarkParse from 'remark-parse';",
-            "import remarkRehype from 'remark-rehype';",
-            "import { unified } from 'unified';",
-            "import { rehypeRubricCode } from '@/lib/rehype-code';",
-            '',
-            'const processor = unified()',
-            '  .use(remarkParse)',
-            '  .use(remarkRehype)',
-            "  .use(rehypeRubricCode, { langs: ['ts', 'tsx', 'bash'] })",
-            '  .use(rehypeStringify);',
-            '',
-            '// MDX component mapping:',
-            '// export const mdxComponents = { pre: CodeBlock };',
-          ].join('\n')}
-        </code>
-      </CodeBlock>
+      <CodeBlock
+        data-title={DOCS_CODE_SNIPPETS['mdx-pipeline'].title}
+        tokens={getDocsTokens('mdx-pipeline')}
+      />
 
       <h3>Server pre-tokenization</h3>
       <p>
@@ -293,25 +333,10 @@ export function DocsGuideView(): ReactElement {
         pass the serializable <code>RubricHighlightResult</code> as <code>tokens</code> to{' '}
         <a href="/blocks/code-block">CodeBlock</a>.
       </p>
-      <CodeBlock data-title="snippet.tsx" data-lang="tsx">
-        <code>
-          {[
-            "import { CodeBlock } from '@/components/rubric/docs/code-block';",
-            "import type { RubricHighlightResult } from '@/lib/code-tokens/types';",
-            "import { highlightCode } from '@/lib/highlight/highlighter';",
-            '',
-            'export async function loadCode(): Promise<RubricHighlightResult> {',
-            "  return highlightCode('export const ok = true;\\nconsole.log(ok);', 'ts');",
-            '}',
-            '',
-            'export function Snippet({ tokens }: { readonly tokens: RubricHighlightResult }) {',
-            '  return (',
-            '    <CodeBlock data-title="snippet.ts" tokens={tokens} showLineNumbers highlightLines={[2]} />',
-            '  );',
-            '}',
-          ].join('\n')}
-        </code>
-      </CodeBlock>
+      <CodeBlock
+        data-title={DOCS_CODE_SNIPPETS['server-pretokenize'].title}
+        tokens={getDocsTokens('server-pretokenize')}
+      />
 
       <p>
         For interactive editors or streaming output, render{' '}

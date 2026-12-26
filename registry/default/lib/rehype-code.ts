@@ -18,15 +18,17 @@ export interface RehypeRubricCodeOptions {
   readonly langs?: readonly string[];
 }
 
+type LineRange = readonly [start: number, end: number];
+
 interface ParsedCodeMeta {
   readonly title: string | undefined;
   readonly showLineNumbers: boolean;
-  readonly highlightLines: ReadonlySet<number>;
+  readonly highlightRanges: readonly LineRange[];
 }
 
 const TITLE_PATTERN = /(?:^|\s)title=(?:"([^"]*)"|'([^']*)')/;
 const QUOTED_ATTR_PATTERN = /\b[a-zA-Z0-9_-]+=(?:"[^"]*"|'[^']*')/g;
-const LINE_RANGE_BLOCK_PATTERN = /\{([0-9,\s-]+)\}/g;
+const LINE_RANGE_BLOCK_PATTERN = /(?:^|\s)\{([0-9,\s-]+)\}(?=\s|$)/g;
 const LINE_NUMBER_RANGE_PATTERN = /^(\d+)\s*-\s*(\d+)$/;
 const LINE_NUMBER_SINGLE_PATTERN = /^\d+$/;
 const SHOW_LINE_NUMBERS_PATTERN = /(?:^|\s)showLineNumbers(?:\s|$)/;
@@ -34,8 +36,8 @@ const COLOR_DECL_PATTERN = /(?:^|;)\s*color\s*:\s*([^;]+)/i;
 
 const parsedMetaCache = new WeakMap<object, ParsedCodeMeta>();
 
-function parseHighlightLines(unquotedMeta: string): Set<number> {
-  const lines = new Set<number>();
+function parseHighlightRanges(unquotedMeta: string): LineRange[] {
+  const ranges: LineRange[] = [];
   for (const match of unquotedMeta.matchAll(LINE_RANGE_BLOCK_PATTERN)) {
     const body = match[1];
     if (body === undefined) {
@@ -47,22 +49,25 @@ function parseHighlightLines(unquotedMeta: string): Set<number> {
       if (rangeMatch !== null) {
         const start = Number(rangeMatch[1]);
         const end = Number(rangeMatch[2]);
-        if (start >= 1 && end >= start) {
-          for (let line = start; line <= end; line += 1) {
-            lines.add(line);
-          }
+        if (
+          Number.isSafeInteger(start) &&
+          Number.isSafeInteger(end) &&
+          start >= 1 &&
+          end >= start
+        ) {
+          ranges.push([start, end]);
         }
         continue;
       }
       if (LINE_NUMBER_SINGLE_PATTERN.test(part)) {
         const line = Number(part);
-        if (line >= 1) {
-          lines.add(line);
+        if (Number.isSafeInteger(line) && line >= 1) {
+          ranges.push([line, line]);
         }
       }
     }
   }
-  return lines;
+  return ranges;
 }
 
 function parseCodeMeta(meta: object | undefined): ParsedCodeMeta {
@@ -75,12 +80,13 @@ function parseCodeMeta(meta: object | undefined): ParsedCodeMeta {
   const raw =
     meta !== undefined && '__raw' in meta && typeof meta.__raw === 'string' ? meta.__raw : '';
   const titleMatch = TITLE_PATTERN.exec(raw);
-  const title = titleMatch?.[1] ?? titleMatch?.[2];
+  const rawTitle = titleMatch?.[1] ?? titleMatch?.[2];
+  const title = rawTitle !== undefined && rawTitle.length > 0 ? rawTitle : undefined;
   const unquoted = raw.replaceAll(QUOTED_ATTR_PATTERN, ' ');
   const parsed: ParsedCodeMeta = {
     title,
     showLineNumbers: SHOW_LINE_NUMBERS_PATTERN.test(unquoted),
-    highlightLines: parseHighlightLines(unquoted),
+    highlightRanges: parseHighlightRanges(unquoted),
   };
   if (meta !== undefined) {
     parsedMetaCache.set(meta, parsed);
@@ -154,7 +160,7 @@ const rubricCodeTransformer: ShikiTransformer = {
     delete node.properties['className'];
     node.properties['data-line'] = '';
     const meta = parseCodeMeta(this.options.meta);
-    if (meta.highlightLines.has(line)) {
+    if (meta.highlightRanges.some(([start, end]) => line >= start && line <= end)) {
       node.properties['data-highlighted'] = '';
     }
   },

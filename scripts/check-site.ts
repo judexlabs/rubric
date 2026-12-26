@@ -18,6 +18,7 @@ export interface SiteCheckViolation {
 
 const REQUIRED_ITEM_HEADINGS = ['## Installation', '## Props', '## Accessibility'] as const;
 const SHIKI_ALLOWED_ROUTES = new Set(['/blocks/live-code-block', '/preview/live-code-block']);
+const SHIKI_ENGINE_MARKER = 'JavaScriptScanner';
 const SHIKI_GRAMMAR_PATTERN = /scopeName\\?"\s*:\s*\\?"(?:source|text)\./;
 const EXTERNAL_URL_PATTERN = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 
@@ -301,7 +302,7 @@ function extractHtmlModuleAssets(relHtmlFile: string, html: string): string[] {
   const refs = new Set<string>();
   for (const match of html.matchAll(/<script\b[^>]*>/gi)) {
     const tag = match[0];
-    const srcMatch = /\bsrc=(?:"([^"]*)"|'([^']*)')/i.exec(tag);
+    const srcMatch = /(?<![\w-])src=(?:"([^"]*)"|'([^']*)')/i.exec(tag);
     const rawSrc = srcMatch?.[1] ?? srcMatch?.[2];
     if (rawSrc !== undefined) {
       const resolved = resolveClientAssetPath(relHtmlFile, rawSrc);
@@ -312,10 +313,14 @@ function extractHtmlModuleAssets(relHtmlFile: string, html: string): string[] {
   }
   for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
     const tag = match[0];
-    if (!/\brel=(?:"[^"]*\bmodulepreload\b[^"]*"|'[^']*\bmodulepreload\b[^']*')/i.test(tag)) {
+    if (
+      !/(?<![\w-])rel=(?:"[^"]*(?<![\w-])modulepreload(?![\w-])[^"]*"|'[^']*(?<![\w-])modulepreload(?![\w-])[^']*')/i.test(
+        tag,
+      )
+    ) {
       continue;
     }
-    const hrefMatch = /\bhref=(?:"([^"]*)"|'([^']*)')/i.exec(tag);
+    const hrefMatch = /(?<![\w-])href=(?:"([^"]*)"|'([^']*)')/i.exec(tag);
     const rawHref = hrefMatch?.[1] ?? hrefMatch?.[2];
     if (rawHref !== undefined) {
       const resolved = resolveClientAssetPath(relHtmlFile, rawHref);
@@ -339,7 +344,11 @@ function validateShikiIsolation(resolvedClientDir: string, violations: SiteCheck
 
   for (const chunkRel of jsFiles) {
     const content = fs.readFileSync(path.join(resolvedClientDir, chunkRel), 'utf8');
-    if (content.includes('ShikiError') || SHIKI_GRAMMAR_PATTERN.test(content)) {
+    if (
+      content.includes('ShikiError') ||
+      content.includes(SHIKI_ENGINE_MARKER) ||
+      SHIKI_GRAMMAR_PATTERN.test(content)
+    ) {
       shikiChunks.add(chunkRel);
     }
     staticDeps.set(chunkRel, extractStaticJsImports(chunkRel, content, chunkSet, violations));

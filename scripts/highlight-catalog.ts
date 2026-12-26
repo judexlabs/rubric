@@ -2,11 +2,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { highlightCode } from '@/lib/highlight/highlighter';
+import { DOCS_CODE_SNIPPETS } from '../app/src/catalog/docs-snippets.ts';
 import type { CatalogHighlightBundle } from '../app/src/catalog/highlight-bundle-types.ts';
 import { CATALOG_ITEMS } from '../app/src/catalog/index.ts';
 import { getInstallCommands } from '../app/src/catalog/install-commands.ts';
 
 export const HIGHLIGHTED_DIR = path.resolve(import.meta.dirname, '../app/src/catalog/highlighted');
+export const DOCS_HIGHLIGHTED_PATH = path.resolve(
+  import.meta.dirname,
+  '../app/src/catalog/docs-highlighted.json',
+);
 
 function compareSlugs(a: string, b: string): number {
   if (a < b) {
@@ -43,6 +48,17 @@ export async function buildHighlightBundles(): Promise<ReadonlyMap<string, strin
   }
 
   return bundles;
+}
+
+export async function buildDocsHighlights(): Promise<string> {
+  const entries = Object.entries(DOCS_CODE_SNIPPETS).sort(([a], [b]) => compareSlugs(a, b));
+  const highlighted: Record<string, Awaited<ReturnType<typeof highlightCode>>> = {};
+
+  for (const [id, snippet] of entries) {
+    highlighted[id] = await highlightCode(snippet.code, snippet.lang);
+  }
+
+  return `${JSON.stringify(highlighted)}\n`;
 }
 
 function listExistingJsonSlugs(): string[] {
@@ -85,11 +101,23 @@ function computeDrift(bundles: ReadonlyMap<string, string>): DriftReport {
 
 async function runCli(): Promise<void> {
   const isCheck = process.argv.includes('--check');
-  const bundles = await buildHighlightBundles();
+  const [bundles, docsContent] = await Promise.all([
+    buildHighlightBundles(),
+    buildDocsHighlights(),
+  ]);
 
   if (isCheck) {
     const drift = computeDrift(bundles);
-    if (drift.missing.length > 0 || drift.stale.length > 0 || drift.extra.length > 0) {
+    const docsMissing = !fs.existsSync(DOCS_HIGHLIGHTED_PATH);
+    const docsStale =
+      !docsMissing && fs.readFileSync(DOCS_HIGHLIGHTED_PATH, 'utf8') !== docsContent;
+    if (
+      drift.missing.length > 0 ||
+      drift.stale.length > 0 ||
+      drift.extra.length > 0 ||
+      docsMissing ||
+      docsStale
+    ) {
       console.error('Highlighted catalog bundles are out of date:');
       if (drift.missing.length > 0) {
         console.error(`  - missing: ${drift.missing.map((slug) => `${slug}.json`).join(', ')}`);
@@ -100,10 +128,18 @@ async function runCli(): Promise<void> {
       if (drift.extra.length > 0) {
         console.error(`  - extra: ${drift.extra.map((slug) => `${slug}.json`).join(', ')}`);
       }
+      if (docsMissing) {
+        console.error('  - missing: docs-highlighted.json');
+      }
+      if (docsStale) {
+        console.error('  - stale: docs-highlighted.json');
+      }
       console.error('Run pnpm highlight:sync');
       process.exit(1);
     }
-    console.log(`Highlight check passed: ${bundles.size} catalog bundle(s) up to date.`);
+    console.log(
+      `Highlight check passed: ${bundles.size} catalog bundle(s) and docs-highlighted.json up to date.`,
+    );
     return;
   }
 
@@ -111,6 +147,7 @@ async function runCli(): Promise<void> {
   for (const [slug, content] of bundles) {
     fs.writeFileSync(path.join(HIGHLIGHTED_DIR, `${slug}.json`), content, 'utf8');
   }
+  fs.writeFileSync(DOCS_HIGHLIGHTED_PATH, docsContent, 'utf8');
 
   const extraSlugs = listExistingJsonSlugs().filter((slug) => !bundles.has(slug));
   for (const slug of extraSlugs) {
@@ -118,7 +155,7 @@ async function runCli(): Promise<void> {
   }
 
   console.log(
-    `Highlighted catalog synced: wrote ${bundles.size} bundle(s), removed ${extraSlugs.length} stale file(s).`,
+    `Highlighted catalog synced: wrote ${bundles.size} bundle(s) + docs-highlighted.json, removed ${extraSlugs.length} stale file(s).`,
   );
 }
 

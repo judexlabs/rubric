@@ -139,4 +139,57 @@ describe('rehypeRubricCode', () => {
     expect(first).not.toContain('style=');
     expect(second).not.toContain('style=');
   });
+
+  it('ignores empty titles, unquoted attribute braces, inverted ranges, and evaluates huge ranges safely', async () => {
+    const markdown = [
+      '```ts title="" foo={1}',
+      'const a = 1',
+      'const b = 2',
+      'const c = 3',
+      '```',
+      '',
+      '```ts {2,10-99999999}',
+      'const a = 1',
+      'const b = 2',
+      'const c = 3',
+      '```',
+      '',
+      '```ts {1} {3} {3-1}',
+      'const a = 1',
+      'const b = 2',
+      'const c = 3',
+      '```',
+    ].join('\n');
+
+    const html = await renderMarkdown(markdown, ['ts']);
+    const fragment = parseHtml(html);
+    const pres = fragment.querySelectorAll('pre');
+
+    expect(pres).toHaveLength(3);
+
+    const emptyMetaPre = pres[0];
+    expect(emptyMetaPre?.hasAttribute('data-title')).toBe(false);
+    const emptyMetaLines = emptyMetaPre?.querySelectorAll('code > [data-line]') ?? [];
+    expect(Array.from(emptyMetaLines, (line) => line.hasAttribute('data-highlighted'))).toEqual([
+      false,
+      false,
+      false,
+    ]);
+
+    const hugeRangePre = pres[1];
+    const hugeRangeLines = hugeRangePre?.querySelectorAll('code > [data-line]') ?? [];
+    expect(Array.from(hugeRangeLines, (line) => line.hasAttribute('data-highlighted'))).toEqual([
+      false,
+      true,
+      false,
+    ]);
+
+    const adjacentPre = pres[2];
+    const adjacentLines = adjacentPre?.querySelectorAll('code > [data-line]') ?? [];
+    expect(Array.from(adjacentLines, (line) => line.hasAttribute('data-highlighted'))).toEqual([
+      true,
+      false,
+      true,
+    ]);
+  });
 });
