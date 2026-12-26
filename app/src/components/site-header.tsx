@@ -1,6 +1,5 @@
 'use client';
 
-import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { LayersIcon, MenuIcon, PaletteIcon, SearchIcon, SlidersHorizontalIcon } from 'lucide-react';
 import { useCallback, type MouseEvent, type ReactElement } from 'react';
 import { ThemeSwitcher } from '@/components/rubric/docs/theme-switcher';
@@ -27,9 +26,13 @@ function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
-export function SiteHeader(): ReactElement {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const navigate = useNavigate();
+export function SiteHeader({
+  pathname,
+  onNavigate,
+}: {
+  readonly pathname: string;
+  readonly onNavigate: (href: string) => void;
+}): ReactElement {
   const { theme, setTheme } = useTheme();
   const { preset, togglePreset, density, toggleDensity, setSearchOpen, setMobileNavOpen } =
     useSiteState();
@@ -40,9 +43,9 @@ export function SiteHeader(): ReactElement {
         return;
       }
       event.preventDefault();
-      void navigate({ href });
+      onNavigate(href);
     },
-    [navigate],
+    [onNavigate],
   );
 
   return (

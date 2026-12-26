@@ -1,5 +1,5 @@
 import { Outlet, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router';
-import { useCallback, useEffect, type MouseEvent, type ReactElement } from 'react';
+import { useCallback, useEffect, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 import {
   DocsSearchDialog,
   type DocsSearchResult,
@@ -44,9 +44,15 @@ function SiteNotFound(): ReactElement {
   return <NotFoundView />;
 }
 
-function SiteLayoutInner(): ReactElement {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const navigate = useNavigate();
+function SiteShellInner({
+  pathname,
+  onNavigate,
+  children,
+}: {
+  readonly pathname: string;
+  readonly onNavigate: (href: string) => void;
+  readonly children: ReactNode;
+}): ReactElement {
   const {
     preset,
     togglePreset,
@@ -72,13 +78,6 @@ function SiteLayoutInner(): ReactElement {
     };
   }, [searchOpen, setSearchOpen]);
 
-  const handleSearchNavigate = useCallback(
-    (url: string): void => {
-      void navigate({ href: url });
-    },
-    [navigate],
-  );
-
   const handleMobileLinkClick = useCallback(
     (event: MouseEvent<HTMLAnchorElement>, href: string): void => {
       if (!isPlainLeftClick(event)) {
@@ -86,9 +85,9 @@ function SiteLayoutInner(): ReactElement {
       }
       event.preventDefault();
       setMobileNavOpen(false);
-      void navigate({ href });
+      onNavigate(href);
     },
-    [navigate, setMobileNavOpen],
+    [onNavigate, setMobileNavOpen],
   );
 
   return (
@@ -100,10 +99,10 @@ function SiteLayoutInner(): ReactElement {
         Skip to content
       </a>
 
-      <SiteHeader />
+      <SiteHeader pathname={pathname} onNavigate={onNavigate} />
 
       <main id="main" className="flex flex-1 flex-col">
-        <Outlet />
+        {children}
       </main>
 
       <SiteFooter />
@@ -112,7 +111,7 @@ function SiteLayoutInner(): ReactElement {
         open={searchOpen}
         onOpenChange={setSearchOpen}
         onSearch={emptySearch}
-        onNavigate={handleSearchNavigate}
+        onNavigate={onNavigate}
       />
 
       {!docsNavRegistered ? (
@@ -165,12 +164,40 @@ function SiteLayoutInner(): ReactElement {
   );
 }
 
-function SiteLayout(): ReactElement {
+export function SiteShell({
+  pathname,
+  onNavigate,
+  children,
+}: {
+  readonly pathname: string;
+  readonly onNavigate: (href: string) => void;
+  readonly children: ReactNode;
+}): ReactElement {
   return (
     <ThemeProvider>
       <SiteStateProvider>
-        <SiteLayoutInner />
+        <SiteShellInner pathname={pathname} onNavigate={onNavigate}>
+          {children}
+        </SiteShellInner>
       </SiteStateProvider>
     </ThemeProvider>
+  );
+}
+
+function SiteLayout(): ReactElement {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const navigate = useNavigate();
+
+  const handleNavigate = useCallback(
+    (href: string): void => {
+      void navigate({ href });
+    },
+    [navigate],
+  );
+
+  return (
+    <SiteShell pathname={pathname} onNavigate={handleNavigate}>
+      <Outlet />
+    </SiteShell>
   );
 }

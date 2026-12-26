@@ -1,5 +1,5 @@
-import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router';
-import type { ReactElement, ReactNode } from 'react';
+import { HeadContent, Outlet, Scripts, createRootRoute, useNavigate } from '@tanstack/react-router';
+import { useCallback, type ReactElement, type ReactNode } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { RubricMotionProvider } from '@/lib/motion';
 import { ThemeProvider } from '@/lib/theme';
@@ -49,10 +49,18 @@ function RootOutlet(): ReactElement {
 }
 
 function RootNotFound(): ReactElement {
+  const navigate = useNavigate();
+  const handleNavigate = useCallback(
+    (href: string): void => {
+      void navigate({ href });
+    },
+    [navigate],
+  );
+
   return (
     <ThemeProvider>
       <SiteStateProvider>
-        <SiteHeader />
+        <SiteHeader pathname="/404" onNavigate={handleNavigate} />
         <main id="main" className="flex flex-1 flex-col">
           <NotFoundView />
         </main>

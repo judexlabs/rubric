@@ -8,95 +8,154 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root';
-import { Route as SiteRouteImport } from './routes/_site';
-import { Route as Site404RouteImport } from './routes/_site/404';
-import { Route as PreviewSlugRouteImport } from './routes/preview.$slug';
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as SiteRouteImport } from './routes/_site'
+import { Route as SiteIndexRouteImport } from './routes/_site/index'
+import { Route as Site404RouteImport } from './routes/_site/404'
+import { Route as SiteDesignSystemRouteImport } from './routes/_site/design-system'
+import { Route as SiteDocsRouteImport } from './routes/_site/docs'
+import { Route as PreviewSlugRouteImport } from './routes/preview.$slug'
 
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SiteRoute,
+} as any)
 const Site404Route = Site404RouteImport.update({
   id: '/404',
   path: '/404',
   getParentRoute: () => SiteRoute,
-} as any);
+} as any)
+const SiteDesignSystemRoute = SiteDesignSystemRouteImport.update({
+  id: '/design-system',
+  path: '/design-system',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteDocsRoute = SiteDocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
+  getParentRoute: () => SiteRoute,
+} as any)
 const PreviewSlugRoute = PreviewSlugRouteImport.update({
   id: '/preview/$slug',
   path: '/preview/$slug',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof SiteRouteWithChildren;
-  '/404': typeof Site404Route;
-  '/preview/$slug': typeof PreviewSlugRoute;
+  '/': typeof SiteIndexRoute
+  '/404': typeof Site404Route
+  '/design-system': typeof SiteDesignSystemRoute
+  '/docs': typeof SiteDocsRoute
+  '/preview/$slug': typeof PreviewSlugRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof SiteRouteWithChildren;
-  '/404': typeof Site404Route;
-  '/preview/$slug': typeof PreviewSlugRoute;
+  '/404': typeof Site404Route
+  '/design-system': typeof SiteDesignSystemRoute
+  '/docs': typeof SiteDocsRoute
+  '/preview/$slug': typeof PreviewSlugRoute
+  '/': typeof SiteIndexRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  '/_site': typeof SiteRouteWithChildren;
-  '/_site/404': typeof Site404Route;
-  '/preview/$slug': typeof PreviewSlugRoute;
+  __root__: typeof rootRouteImport
+  '/_site': typeof SiteRouteWithChildren
+  '/_site/404': typeof Site404Route
+  '/_site/design-system': typeof SiteDesignSystemRoute
+  '/_site/docs': typeof SiteDocsRoute
+  '/preview/$slug': typeof PreviewSlugRoute
+  '/_site/': typeof SiteIndexRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/' | '/404' | '/preview/$slug';
-  fileRoutesByTo: FileRoutesByTo;
-  to: '/' | '/404' | '/preview/$slug';
-  id: '__root__' | '/_site' | '/_site/404' | '/preview/$slug';
-  fileRoutesById: FileRoutesById;
+  fileRoutesByFullPath: FileRoutesByFullPath
+  fullPaths: '/' | '/404' | '/design-system' | '/docs' | '/preview/$slug'
+  fileRoutesByTo: FileRoutesByTo
+  to: '/404' | '/design-system' | '/docs' | '/preview/$slug' | '/'
+  id:
+    | '__root__'
+    | '/_site'
+    | '/_site/404'
+    | '/_site/design-system'
+    | '/_site/docs'
+    | '/preview/$slug'
+    | '/_site/'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  SiteRoute: typeof SiteRouteWithChildren;
-  PreviewSlugRoute: typeof PreviewSlugRoute;
+  SiteRoute: typeof SiteRouteWithChildren
+  PreviewSlugRoute: typeof PreviewSlugRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
     '/_site': {
-      id: '/_site';
-      path: '';
-      fullPath: '/';
-      preLoaderRoute: typeof SiteRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/_site'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_site/': {
+      id: '/_site/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
     '/_site/404': {
-      id: '/_site/404';
-      path: '/404';
-      fullPath: '/404';
-      preLoaderRoute: typeof Site404RouteImport;
-      parentRoute: typeof SiteRoute;
-    };
+      id: '/_site/404'
+      path: '/404'
+      fullPath: '/404'
+      preLoaderRoute: typeof Site404RouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/design-system': {
+      id: '/_site/design-system'
+      path: '/design-system'
+      fullPath: '/design-system'
+      preLoaderRoute: typeof SiteDesignSystemRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/docs': {
+      id: '/_site/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof SiteDocsRouteImport
+      parentRoute: typeof SiteRoute
+    }
     '/preview/$slug': {
-      id: '/preview/$slug';
-      path: '/preview/$slug';
-      fullPath: '/preview/$slug';
-      preLoaderRoute: typeof PreviewSlugRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/preview/$slug'
+      path: '/preview/$slug'
+      fullPath: '/preview/$slug'
+      preLoaderRoute: typeof PreviewSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface SiteRouteChildren {
-  Site404Route: typeof Site404Route;
+  Site404Route: typeof Site404Route
+  SiteDesignSystemRoute: typeof SiteDesignSystemRoute
+  SiteDocsRoute: typeof SiteDocsRoute
+  SiteIndexRoute: typeof SiteIndexRoute
 }
 
 const SiteRouteChildren: SiteRouteChildren = {
   Site404Route: Site404Route,
-};
+  SiteDesignSystemRoute: SiteDesignSystemRoute,
+  SiteDocsRoute: SiteDocsRoute,
+  SiteIndexRoute: SiteIndexRoute,
+}
 
-const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren);
+const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   SiteRoute: SiteRouteWithChildren,
   PreviewSlugRoute: PreviewSlugRoute,
-};
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()
