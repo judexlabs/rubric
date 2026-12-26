@@ -11,28 +11,37 @@ import {
   RESPONSIVE_RULES,
 } from '../app/src/catalog/design-system-data.ts';
 import { BLOCK_SCENES, COMPONENT_GROUPS } from '../app/src/catalog/groups.ts';
-import { ALERT_META } from '../app/src/catalog/meta/components/alert.ts';
-import { BADGE_META } from '../app/src/catalog/meta/components/badge.ts';
-import { BUTTON_META } from '../app/src/catalog/meta/components/button.ts';
-import { CARD_META } from '../app/src/catalog/meta/components/card.ts';
-import { INPUT_META } from '../app/src/catalog/meta/components/input.ts';
-import { KBD_META } from '../app/src/catalog/meta/components/kbd.ts';
-import { RADIO_GROUP_META } from '../app/src/catalog/meta/components/radio-group.ts';
-import { SCROLL_AREA_META } from '../app/src/catalog/meta/components/scroll-area.ts';
-import { SEPARATOR_META } from '../app/src/catalog/meta/components/separator.ts';
-import { SKELETON_META } from '../app/src/catalog/meta/components/skeleton.ts';
-import { SWITCH_META } from '../app/src/catalog/meta/components/switch.ts';
-import { TABLE_META } from '../app/src/catalog/meta/components/table.ts';
-import { TEXTAREA_META } from '../app/src/catalog/meta/components/textarea.ts';
+import {
+  BLOCK_ITEMS,
+  CATALOG_ITEMS,
+  COMPONENT_ITEMS,
+  getBlockBySlug,
+  getCatalogItemBySlug,
+  getComponentBySlug,
+} from '../app/src/catalog/index.ts';
 import { validateCatalogItemMeta } from '../app/src/catalog/schema.ts';
+import {
+  ALL_MARKDOWN_ROUTES,
+  ALL_PRERENDER_ROUTES,
+  SITE_ORIGIN,
+  getMarkdownPathForRoute,
+} from '../app/src/config/routes.ts';
 
 interface RegistryStyleCssVars {
   readonly light: Readonly<Record<string, string>>;
   readonly dark: Readonly<Record<string, string>>;
 }
 
+interface RegistryFileEntry {
+  readonly path: string;
+}
+
 interface RegistryItem {
   readonly name: string;
+  readonly type: string;
+  readonly dependencies?: readonly string[];
+  readonly registryDependencies?: readonly string[];
+  readonly files?: readonly RegistryFileEntry[];
   readonly cssVars?: RegistryStyleCssVars;
 }
 
@@ -43,22 +52,7 @@ interface RegistryManifest {
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 const REGISTRY_PATH = path.join(REPO_ROOT, 'registry.json');
 const UI_DIR = path.join(REPO_ROOT, 'registry', 'default', 'ui');
-
-const FIRST_THIRTEEN_META: readonly CatalogItemMeta[] = [
-  BUTTON_META,
-  BADGE_META,
-  ALERT_META,
-  SKELETON_META,
-  KBD_META,
-  INPUT_META,
-  TEXTAREA_META,
-  SWITCH_META,
-  RADIO_GROUP_META,
-  CARD_META,
-  SEPARATOR_META,
-  TABLE_META,
-  SCROLL_AREA_META,
-];
+const OVERLAY_SLUGS = new Set(['dialog', 'sheet', 'dropdown-menu', 'popover', 'tooltip']);
 
 function readRuntimeExports(filePath: string): string[] {
   const source = fs.readFileSync(filePath, 'utf8');
@@ -76,7 +70,7 @@ function readRuntimeExports(filePath: string): string[] {
   return exports.toSorted();
 }
 
-describe('catalog schema and first 13 atomic component specs', () => {
+describe('catalog schema, 24 enriched registry specs, and canonical routes', () => {
   it('flags empty summary, examples, apis, ariaNotes, and keyboard bindings', () => {
     const invalid: CatalogItemMeta = {
       slug: 'invalid-item',
@@ -104,24 +98,111 @@ describe('catalog schema and first 13 atomic component specs', () => {
     expect(errors.some((message) => message.includes('keyboard'))).toBe(true);
   });
 
-  it('validates all 13 atomic component metadata modules and matches every UI export', () => {
-    const validGroupIds = new Set<string>(COMPONENT_GROUPS.map((group) => group.id));
+  it('maintains 1:1 parity with all 20 registry:ui and 4 registry:block items in registry.json', () => {
+    const manifest = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')) as RegistryManifest;
+    const uiItems = manifest.items.filter((item) => item.type === 'registry:ui');
+    const blockItems = manifest.items.filter((item) => item.type === 'registry:block');
+
     expect(COMPONENT_GROUPS).toHaveLength(5);
     expect(BLOCK_SCENES).toHaveLength(1);
+    expect(COMPONENT_ITEMS).toHaveLength(20);
+    expect(BLOCK_ITEMS).toHaveLength(4);
+    expect(CATALOG_ITEMS).toHaveLength(24);
+    expect(COMPONENT_ITEMS.map((item) => item.slug).toSorted()).toEqual(
+      uiItems.map((item) => item.name).toSorted(),
+    );
+    expect(BLOCK_ITEMS.map((item) => item.slug).toSorted()).toEqual(
+      blockItems.map((item) => item.name).toSorted(),
+    );
 
-    for (const meta of FIRST_THIRTEEN_META) {
-      expect(validateCatalogItemMeta(meta)).toEqual([]);
-      expect(meta.kind).toBe('component');
-      expect(validGroupIds.has(meta.group)).toBe(true);
-      expect(meta.examples.length).toBeGreaterThanOrEqual(2);
+    const validComponentGroupIds = new Set<string>(COMPONENT_GROUPS.map((group) => group.id));
+    const validBlockSceneIds = new Set<string>(BLOCK_SCENES.map((scene) => scene.id));
 
-      const uiFile = path.join(UI_DIR, `${meta.slug}.tsx`);
+    for (const uiEntry of uiItems) {
+      const item = getComponentBySlug(uiEntry.name);
+      expect(item).toBeDefined();
+      expect(getCatalogItemBySlug(uiEntry.name)).toBe(item);
+      expect(validateCatalogItemMeta(item!)).toEqual([]);
+      expect(item!.kind).toBe('component');
+      expect(validComponentGroupIds.has(item!.group)).toBe(true);
+      expect(item!.registryType).toBe('registry:ui');
+      expect(item!.installUrl).toBe(`${SITE_ORIGIN}/r/${uiEntry.name}.json`);
+      expect(item!.dependencies).toEqual(uiEntry.dependencies ?? []);
+      expect(item!.registryDependencies).toEqual(uiEntry.registryDependencies ?? []);
+      expect(item!.files).toEqual((uiEntry.files ?? []).map((file) => file.path));
+      expect(item!.examples.length).toBeGreaterThanOrEqual(2);
+      expect(item!.previewMode).toBe(OVERLAY_SLUGS.has(uiEntry.name) ? 'iframe' : 'container');
+
+      const uiFile = path.join(UI_DIR, `${uiEntry.name}.tsx`);
       expect(fs.existsSync(uiFile)).toBe(true);
 
       const expectedExports = readRuntimeExports(uiFile);
-      const documentedExports = meta.apis.map((api) => api.name).toSorted();
+      const documentedExports = item!.apis.map((api) => api.name).toSorted();
       expect(documentedExports).toEqual(expectedExports);
     }
+
+    for (const blockEntry of blockItems) {
+      const item = getBlockBySlug(blockEntry.name);
+      expect(item).toBeDefined();
+      expect(getCatalogItemBySlug(blockEntry.name)).toBe(item);
+      expect(validateCatalogItemMeta(item!)).toEqual([]);
+      expect(item!.kind).toBe('block');
+      expect(validBlockSceneIds.has(item!.group)).toBe(true);
+      expect(item!.registryType).toBe('registry:block');
+      expect(item!.installUrl).toBe(`${SITE_ORIGIN}/r/${blockEntry.name}.json`);
+      expect(item!.dependencies).toEqual(blockEntry.dependencies ?? []);
+      expect(item!.registryDependencies).toEqual(blockEntry.registryDependencies ?? []);
+      expect(item!.files).toEqual((blockEntry.files ?? []).map((file) => file.path));
+      expect(item!.examples.length).toBeGreaterThanOrEqual(2);
+      expect(item!.scope).toBe(blockEntry.name === 'docs' ? 'kit' : 'module');
+      expect(item!.previewMode).toBe(blockEntry.name === 'docs' ? 'iframe-always' : 'container');
+    }
+  });
+
+  it('documents upgraded DocsLayout props and all 16 bundled files in blocks/docs metadata', () => {
+    const docsBlock = getBlockBySlug('docs');
+    expect(docsBlock).toBeDefined();
+
+    const docsLayoutApi = docsBlock!.apis.find((api) => api.name === 'DocsLayout');
+    expect(docsLayoutApi).toBeDefined();
+
+    const documentedPropNames = new Set(docsLayoutApi!.props.map((prop) => prop.name));
+    for (const requiredProp of [
+      'headerActions',
+      'prose',
+      'contentWidth',
+      'mobileNavOpen',
+      'onMobileNavOpenChange',
+      'hideMobileBar',
+    ]) {
+      expect(documentedPropNames.has(requiredProp)).toBe(true);
+    }
+
+    expect(docsBlock!.bundledModules).toHaveLength(16);
+    expect(docsBlock!.bundledModules).toEqual(docsBlock!.files);
+  });
+
+  it('defines 54 canonical prerender routes and 29 markdown routes with deterministic mapping', () => {
+    expect(SITE_ORIGIN).toBe('https://rubric.judexlabs.com');
+    expect(ALL_PRERENDER_ROUTES).toHaveLength(54);
+    expect(new Set(ALL_PRERENDER_ROUTES).size).toBe(54);
+    for (const route of ALL_PRERENDER_ROUTES) {
+      expect(route.startsWith('/')).toBe(true);
+      expect(route === '/' || !route.endsWith('/')).toBe(true);
+    }
+
+    expect(ALL_MARKDOWN_ROUTES).toHaveLength(29);
+    expect(new Set(ALL_MARKDOWN_ROUTES).size).toBe(29);
+    expect(ALL_MARKDOWN_ROUTES.every((route) => !route.startsWith('/preview/'))).toBe(true);
+    expect(ALL_MARKDOWN_ROUTES.includes('/404')).toBe(false);
+
+    expect(getMarkdownPathForRoute('/')).toBe('/index.md');
+    expect(getMarkdownPathForRoute('/components/button')).toBe('/components/button.md');
+    expect(getMarkdownPathForRoute('/components/button/')).toBe('/components/button.md');
+    expect(getMarkdownPathForRoute('/blocks/docs')).toBe('/blocks/docs.md');
+    expect(getMarkdownPathForRoute('/preview/button')).toBeNull();
+    expect(getMarkdownPathForRoute('/404')).toBeNull();
+    expect(getMarkdownPathForRoute('/unknown')).toBeNull();
   });
 
   it('covers every semantic color token from registry.json with exact Neutral and Paper values', () => {
