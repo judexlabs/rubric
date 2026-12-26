@@ -299,17 +299,23 @@ export function ItemDetailView({ item, renderLink }: ItemDetailViewProps): React
           <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">Examples</h2>
           <div className="flex flex-col gap-6">
             {item.examples.map((example, index) => {
-              const ExampleDemo = demoEntry?.examples[index];
+              const ExampleDemo =
+                index === 0
+                  ? item.previewMode === 'iframe-always'
+                    ? undefined
+                    : demoEntry?.primary
+                  : demoEntry?.examples[index - 1];
               return (
                 <div
                   key={example.id}
+                  data-example-id={example.id}
                   className="space-y-3 rounded-xl border border-border bg-card p-4 sm:p-5"
                 >
                   <div>
                     <h3 className="text-base font-semibold text-foreground">{example.title}</h3>
                     <p className="mt-1 text-sm text-muted-foreground">{example.description}</p>
                   </div>
-                  {ExampleDemo !== undefined && item.previewMode !== 'iframe-always' ? (
+                  {ExampleDemo !== undefined ? (
                     <div className="flex min-h-24 items-center justify-center rounded-lg border border-border bg-background p-4">
                       <ExampleDemo />
                     </div>

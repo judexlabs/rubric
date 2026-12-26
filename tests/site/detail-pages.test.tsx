@@ -125,6 +125,61 @@ describe('ItemDetailView', () => {
 
     expect(container.querySelector('[data-slot="docs-pagination"]')).not.toBeNull();
   });
+
+  it('aligns Example 1 with primary demo and Example 2 with secondary demo for button and docs', () => {
+    const buttonItem = getComponentBySlug('button');
+    const docsItem = getBlockBySlug('docs');
+    if (buttonItem === undefined || docsItem === undefined) {
+      throw new Error('Expected button and docs catalog items to exist.');
+    }
+
+    const buttonRender = render(
+      <TestWrapper>
+        <ItemDetailView item={buttonItem} />
+      </TestWrapper>,
+    );
+
+    const buttonEx1 = buttonRender.container.querySelector<HTMLElement>(
+      '#examples [data-example-id="variants"]',
+    );
+    const buttonEx2 = buttonRender.container.querySelector<HTMLElement>(
+      '#examples [data-example-id="sizes-and-render"]',
+    );
+    expect(buttonEx1).not.toBeNull();
+    expect(buttonEx2).not.toBeNull();
+    if (buttonEx1 === null || buttonEx2 === null) {
+      throw new Error('Expected button example cards.');
+    }
+
+    expect(within(buttonEx1).getByRole('button', { name: 'Primary' })).toBeDefined();
+    expect(within(buttonEx1).getByRole('button', { name: 'Destructive' })).toBeDefined();
+    expect(within(buttonEx2).getByRole('button', { name: 'Extra small' })).toBeDefined();
+    expect(within(buttonEx2).getByRole('link', { name: /anchor button/i })).toBeDefined();
+
+    buttonRender.unmount();
+
+    const docsRender = render(
+      <TestWrapper>
+        <ItemDetailView item={docsItem} />
+      </TestWrapper>,
+    );
+
+    const docsEx1 = docsRender.container.querySelector<HTMLElement>(
+      '#examples [data-example-id="docs-shell-layout"]',
+    );
+    const docsEx2 = docsRender.container.querySelector<HTMLElement>(
+      '#examples [data-example-id="search-and-mdx-primitives"]',
+    );
+    expect(docsEx1).not.toBeNull();
+    expect(docsEx2).not.toBeNull();
+    if (docsEx1 === null || docsEx2 === null) {
+      throw new Error('Expected docs example cards.');
+    }
+
+    expect(within(docsEx1).queryByRole('button', { name: /open search/i })).toBeNull();
+    expect(within(docsEx2).getByText('Launch the safe search dialog')).toBeDefined();
+    expect(within(docsEx2).getByRole('button', { name: /open search/i })).toBeDefined();
+  });
 });
 
 describe('ComponentsIndexView', () => {
