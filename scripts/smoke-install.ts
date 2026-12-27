@@ -123,11 +123,16 @@ function buildSmokeAppSource(uiAlias: string): string {
     `import { Badge } from '${uiAlias}/badge';`,
     `import { Button } from '${uiAlias}/button';`,
     `import { ChartContainer } from '${uiAlias}/chart';`,
+    `import { Citation, CitationContent, CitationQuote, CitationTrigger } from '${uiAlias}/citation';`,
     `import { Command } from '${uiAlias}/command';`,
+    `import { Composer, ComposerFooter, ComposerInput, ComposerSubmit } from '${uiAlias}/composer';`,
     `import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '${uiAlias}/dialog';`,
+    `import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from '${uiAlias}/number-field';`,
     `import { Questionnaire, QuestionnaireItem, QuestionnaireTitle } from '${uiAlias}/questionnaire';`,
+    `import { SegmentedControl, SegmentedControlItem } from '${uiAlias}/segmented-control';`,
     `import { Select, SelectTrigger, SelectValue } from '${uiAlias}/select';`,
     `import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '${uiAlias}/sheet';`,
+    `import { StatusPill, StatusPillGlyph, StatusPillLabel } from '${uiAlias}/status-pill';`,
     `import { Tabs, TabsContent, TabsList, TabsTrigger } from '${uiAlias}/tabs';`,
     `import { Toaster } from '${uiAlias}/toast';`,
     'export function SmokeApp(): ReactElement {',
@@ -151,6 +156,11 @@ function buildSmokeAppSource(uiAlias: string): string {
     '        <ChartContainer config={{ v: { label: "V", color: "var(--chart-1)" } }}><BarChart data={[{ x: "A", v: 1 }]}><Bar dataKey="v" fill="var(--color-v)" /></BarChart></ChartContainer>',
     '        <Questionnaire><QuestionnaireItem name="q"><QuestionnaireTitle>Q</QuestionnaireTitle></QuestionnaireItem></Questionnaire>',
     '        <DataTable columns={[{ accessorKey: "name", header: "Name" }]} data={[{ name: "Row" }]} />',
+    '        <NumberField defaultValue={2}><NumberFieldGroup><NumberFieldDecrement /><NumberFieldInput /><NumberFieldIncrement /></NumberFieldGroup></NumberField>',
+    '        <SegmentedControl defaultValue="a"><SegmentedControlItem value="a">A</SegmentedControlItem><SegmentedControlItem value="b">B</SegmentedControlItem></SegmentedControl>',
+    '        <Composer onSubmit={() => {}}><ComposerInput placeholder="Message" /><ComposerFooter><ComposerSubmit /></ComposerFooter></Composer>',
+    '        <StatusPill state="thinking"><StatusPillGlyph /><StatusPillLabel>Thinking</StatusPillLabel></StatusPill>',
+    '        <Citation><CitationTrigger>1</CitationTrigger><CitationContent><CitationQuote>Excerpt</CitationQuote></CitationContent></Citation>',
     '        <DocsSearchDialog open={false} onOpenChange={() => {}} onSearch={async () => []} />',
     '      </div>',
     '    </DocsLayout>',
@@ -395,13 +405,14 @@ async function main(): Promise<void> {
     .filter((item) => item.type === 'registry:ui')
     .map((item) => `@rubric/${item.name}`)
     .toSorted();
-  if (uiItems.length !== 60) {
-    throw new Error(`Expected 60 registry:ui items, found ${uiItems.length}.`);
+  if (uiItems.length !== 72) {
+    throw new Error(`Expected 72 registry:ui items, found ${uiItems.length}.`);
   }
   const installItems = [
     '@rubric/style',
     '@rubric/use-mobile',
     '@rubric/code-tokens',
+    '@rubric/motion-primitives',
     ...uiItems,
     '@rubric/docs',
     '@rubric/sidebar',

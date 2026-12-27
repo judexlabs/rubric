@@ -30,6 +30,7 @@ const EXPECTED_CORE_ITEMS = [
   'theme-paper',
   'utils',
   'motion',
+  'motion-primitives',
   'icon-motion',
   'theme',
   'use-mobile',
@@ -54,6 +55,7 @@ const EXPECTED_UI_ITEMS = [
   'attachment',
   'avatar',
   'badge',
+  'banner',
   'breadcrumb',
   'bubble',
   'button',
@@ -63,9 +65,11 @@ const EXPECTED_UI_ITEMS = [
   'carousel',
   'chart',
   'checkbox',
+  'citation',
   'collapsible',
   'combobox',
   'command',
+  'composer',
   'context-menu',
   'date-picker',
   'dialog',
@@ -73,6 +77,7 @@ const EXPECTED_UI_ITEMS = [
   'dropdown-menu',
   'empty',
   'field',
+  'filter-menu',
   'hover-card',
   'input',
   'input-group',
@@ -83,8 +88,11 @@ const EXPECTED_UI_ITEMS = [
   'marker',
   'menubar',
   'message',
+  'message-actions',
   'message-scroller',
+  'model-picker',
   'navigation-menu',
+  'number-field',
   'pagination',
   'popover',
   'progress',
@@ -92,19 +100,24 @@ const EXPECTED_UI_ITEMS = [
   'radio-group',
   'resizable',
   'scroll-area',
+  'segmented-control',
   'select',
   'separator',
   'sheet',
   'skeleton',
   'slider',
   'spinner',
+  'status-pill',
+  'stepper',
   'switch',
   'table',
   'tabs',
   'textarea',
+  'thinking',
   'toast',
   'toggle',
   'toggle-group',
+  'tool-call',
   'tooltip',
   'trace',
 ] as const;
@@ -115,7 +128,7 @@ function readJson<T>(filePath: string): T {
 }
 
 describe('registry contracts', () => {
-  it('lists style, theme-paper, libs, all 60 ui items, and blocks in app/public/r/registry.json', () => {
+  it('lists style, theme-paper, libs, all 72 ui items, and blocks in app/public/r/registry.json', () => {
     expect(fs.existsSync(REGISTRY_MANIFEST_PATH)).toBe(true);
 
     const manifest = readJson<RegistryManifest>(REGISTRY_MANIFEST_PATH);
@@ -142,7 +155,7 @@ describe('registry contracts', () => {
     );
 
     const fileBackedItems = manifest.items.filter((item) => (item.files?.length ?? 0) > 0);
-    expect(fileBackedItems).toHaveLength(107);
+    expect(fileBackedItems).toHaveLength(120);
 
     const iconItems = manifest.items.filter(
       (item) => item.name.startsWith('icon-') && item.name !== 'icon-motion',

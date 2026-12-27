@@ -24,8 +24,11 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
     expectedPaths: [
       'src/components/ui/button.tsx',
       'src/components/ui/chart.tsx',
+      'src/components/ui/composer.tsx',
+      'src/components/ui/number-field.tsx',
       'src/components/ui/questionnaire.tsx',
       'src/lib/utils.ts',
+      'src/lib/motion-primitives/hover-glide.tsx',
       'src/lib/icon-motion.ts',
       'src/lib/use-mobile.ts',
       'src/lib/code-tokens/types.ts',
@@ -73,10 +76,13 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
     expectedPaths: [
       'src/ui/button.tsx',
       'src/ui/chart.tsx',
+      'src/ui/composer.tsx',
+      'src/ui/number-field.tsx',
       'src/ui/questionnaire.tsx',
       // WHY: Verified shadcn@4.24.1 placement: registry:lib utils.ts lands at <aliases.lib>/utils.ts even when aliases.utils is @/shared/cn.
       'src/shared/utils.ts',
       'src/shared/motion.ts',
+      'src/shared/motion-primitives/hover-glide.tsx',
       'src/shared/icon-motion.ts',
       'src/shared/theme.ts',
       'src/shared/use-mobile.ts',
@@ -98,6 +104,10 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
     precreateUtilsPath: 'src/shared/cn.ts',
     expectedImportSnippets: [
       { file: 'src/ui/button.tsx', snippet: "from '@/shared/cn'" },
+      {
+        file: 'src/ui/dropdown-menu.tsx',
+        snippet: "from '@/shared/motion-primitives/hover-glide'",
+      },
       { file: 'src/shared/code-tokens/result.ts', snippet: "from '@/shared/code-tokens/language'" },
       { file: 'src/shared/rehype-code.ts', snippet: "from '@/shared/highlight/highlighter'" },
       { file: 'src/components/rubric/docs/docs-layout.tsx', snippet: "from '@/ui/button'" },

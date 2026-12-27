@@ -106,7 +106,7 @@ describe('site markdown renderer contracts', () => {
     expect(content).toContain('/llms.txt');
   });
 
-  it('lists all 6 component groups and all 60 component .md links on /components', () => {
+  it('lists all 6 component groups and all 72 component .md links on /components', () => {
     const content = renderRouteMarkdown('/components') ?? '';
     for (const group of COMPONENT_GROUPS) {
       expect(content).toContain(group.label);

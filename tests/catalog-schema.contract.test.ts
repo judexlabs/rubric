@@ -87,7 +87,7 @@ function readRuntimeExports(filePath: string): string[] {
   return exports.toSorted();
 }
 
-describe('catalog schema, 67 enriched registry specs, and canonical routes', () => {
+describe('catalog schema, 79 enriched registry specs, and canonical routes', () => {
   it('flags empty summary, examples, apis, ariaNotes, and keyboard bindings', () => {
     const invalid: CatalogItemMeta = {
       slug: 'invalid-item',
@@ -115,16 +115,16 @@ describe('catalog schema, 67 enriched registry specs, and canonical routes', () 
     expect(errors.some((message) => message.includes('keyboard'))).toBe(true);
   });
 
-  it('maintains 1:1 parity with all 60 registry:ui and 7 registry:block items in registry.json', () => {
+  it('maintains 1:1 parity with all 72 registry:ui and 7 registry:block items in registry.json', () => {
     const manifest = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')) as RegistryManifest;
     const uiItems = manifest.items.filter((item) => item.type === 'registry:ui');
     const blockItems = manifest.items.filter((item) => item.type === 'registry:block');
 
     expect(COMPONENT_GROUPS).toHaveLength(6);
     expect(BLOCK_SCENES).toHaveLength(2);
-    expect(COMPONENT_ITEMS).toHaveLength(60);
+    expect(COMPONENT_ITEMS).toHaveLength(72);
     expect(BLOCK_ITEMS).toHaveLength(7);
-    expect(CATALOG_ITEMS).toHaveLength(67);
+    expect(CATALOG_ITEMS).toHaveLength(79);
     expect(COMPONENT_ITEMS.map((item) => item.slug).toSorted()).toEqual(
       uiItems.map((item) => item.name).toSorted(),
     );
@@ -201,17 +201,17 @@ describe('catalog schema, 67 enriched registry specs, and canonical routes', () 
     expect(docsBlock!.bundledModules).toEqual(docsBlock!.files);
   });
 
-  it('defines 141 canonical prerender routes and 73 markdown routes with deterministic mapping', () => {
+  it('defines 165 canonical prerender routes and 85 markdown routes with deterministic mapping', () => {
     expect(SITE_ORIGIN).toBe('https://rubric.judexlabs.com');
-    expect(ALL_PRERENDER_ROUTES).toHaveLength(141);
-    expect(new Set(ALL_PRERENDER_ROUTES).size).toBe(141);
+    expect(ALL_PRERENDER_ROUTES).toHaveLength(165);
+    expect(new Set(ALL_PRERENDER_ROUTES).size).toBe(165);
     for (const route of ALL_PRERENDER_ROUTES) {
       expect(route.startsWith('/')).toBe(true);
       expect(route === '/' || !route.endsWith('/')).toBe(true);
     }
 
-    expect(ALL_MARKDOWN_ROUTES).toHaveLength(73);
-    expect(new Set(ALL_MARKDOWN_ROUTES).size).toBe(73);
+    expect(ALL_MARKDOWN_ROUTES).toHaveLength(85);
+    expect(new Set(ALL_MARKDOWN_ROUTES).size).toBe(85);
     expect(ALL_MARKDOWN_ROUTES.every((route) => !route.startsWith('/preview/'))).toBe(true);
     expect(ALL_MARKDOWN_ROUTES.includes('/404')).toBe(false);
 
@@ -254,7 +254,14 @@ describe('catalog schema, 67 enriched registry specs, and canonical routes', () 
 
   it('exports complete density, motion, responsive, and forbidden pattern specs', () => {
     expect(DENSITY_TOKENS.length).toBeGreaterThanOrEqual(8);
-    expect(MOTION_SPECS.map((spec) => spec.name)).toEqual(['snappy', 'tactile', 'sheet', 'fade']);
+    expect(MOTION_SPECS.map((spec) => spec.name)).toEqual([
+      'snappy',
+      'tactile',
+      'sheet',
+      'fade',
+      'exit',
+      'glide',
+    ]);
     expect(RESPONSIVE_RULES.length).toBeGreaterThanOrEqual(5);
     expect(FORBIDDEN_PATTERNS.length).toBeGreaterThanOrEqual(10);
   });

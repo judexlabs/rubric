@@ -552,12 +552,15 @@ function buildUpdatedRegistry(
   };
 
   const motionIdx = baseItems.findIndex((item) => item.name === 'motion');
+  const motionPrimitivesIdx = baseItems.findIndex((item) => item.name === 'motion-primitives');
+  const insertAfterIdx =
+    motionIdx >= 0 && motionPrimitivesIdx === motionIdx + 1 ? motionPrimitivesIdx : motionIdx;
   const nextItems =
-    motionIdx >= 0
+    insertAfterIdx >= 0
       ? [
-          ...baseItems.slice(0, motionIdx + 1),
+          ...baseItems.slice(0, insertAfterIdx + 1),
           iconMotionItem,
-          ...baseItems.slice(motionIdx + 1),
+          ...baseItems.slice(insertAfterIdx + 1),
           ...iconItems,
           bundleItem,
         ]
