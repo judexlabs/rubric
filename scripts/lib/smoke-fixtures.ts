@@ -26,6 +26,7 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
       'src/components/ui/chart.tsx',
       'src/components/ui/questionnaire.tsx',
       'src/lib/utils.ts',
+      'src/lib/icon-motion.ts',
       'src/lib/use-mobile.ts',
       'src/lib/code-tokens/types.ts',
       'src/lib/code-tokens/language.ts',
@@ -37,6 +38,9 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
       'src/components/rubric/docs/live-code-block.tsx',
       'src/components/rubric/sidebar/sidebar-shell.tsx',
       'src/components/rubric/data-table/data-table.tsx',
+      'src/components/rubric/icons/bell.tsx',
+      'src/components/rubric/icons/trash.tsx',
+      'src/components/rubric/icons/loader-circle.tsx',
     ],
     expectedImportSnippets: [
       { file: 'src/components/ui/button.tsx', snippet: "from '@/lib/utils'" },
@@ -73,6 +77,7 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
       // WHY: Verified shadcn@4.24.1 placement: registry:lib utils.ts lands at <aliases.lib>/utils.ts even when aliases.utils is @/shared/cn.
       'src/shared/utils.ts',
       'src/shared/motion.ts',
+      'src/shared/icon-motion.ts',
       'src/shared/theme.ts',
       'src/shared/use-mobile.ts',
       'src/shared/code-tokens/types.ts',
@@ -85,6 +90,9 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
       'src/components/rubric/docs/live-code-block.tsx',
       'src/components/rubric/sidebar/sidebar-shell.tsx',
       'src/components/rubric/data-table/data-table.tsx',
+      'src/components/rubric/icons/bell.tsx',
+      'src/components/rubric/icons/trash.tsx',
+      'src/components/rubric/icons/loader-circle.tsx',
     ],
     // WHY: shadcn@4.24.1 places registry:lib utils.ts under aliases.lib while rewriting imports to aliases.utils.
     precreateUtilsPath: 'src/shared/cn.ts',
@@ -112,6 +120,18 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
       {
         file: 'src/components/rubric/data-table/data-table.tsx',
         snippet: "from '@/ui/table'",
+      },
+      {
+        file: 'src/components/rubric/icons/bell.tsx',
+        snippet: "from '@/shared/icon-motion'",
+      },
+      {
+        file: 'src/components/rubric/icons/bell.tsx',
+        snippet: "from '@/shared/cn'",
+      },
+      {
+        file: 'src/shared/icon-motion.ts',
+        snippet: "from '@/shared/motion'",
       },
     ],
     forbiddenImportPrefixes: ['@/lib/', '@/components/ui/'],

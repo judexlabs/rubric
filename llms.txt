@@ -10,6 +10,7 @@ Registry endpoint: `https://rubric.judexlabs.com/r/{name}.json`
 - [Design System](https://rubric.judexlabs.com/design-system.md) (`/design-system.md`) — OKLCH tokens, chart series, density/radii, motion specs, responsive rules, and invariants.
 - [Components](https://rubric.judexlabs.com/components.md) (`/components.md`) — All 60 Layer 1 UI primitives (individual pages at `/components/{slug}.md`).
 - [Blocks](https://rubric.judexlabs.com/blocks.md) (`/blocks.md`) — All 7 Layer 2 composable blocks (individual pages at `/blocks/{slug}.md`).
+- [Animated Icons](https://rubric.judexlabs.com/icons.md) (`/icons.md`) — All 32 Motion-animated Lucide icons (`@rubric/icon-{name}`).
 - [Documentation](https://rubric.judexlabs.com/docs.md) (`/docs.md`) — CLI setup, ThemeProvider & density, Motion, and Agent `.md` usage.
 
 ## Registry Packages
@@ -18,6 +19,7 @@ Registry endpoint: `https://rubric.judexlabs.com/r/{name}.json`
 - `@rubric/theme-paper` (`registry:theme`): Optional warm Paper light & Obsidian dark theme override with neutral ink `--primary` and vermilion `--destructive`.
 - `@rubric/utils` (`registry:lib`): `cn(...inputs)` class-merging utility (`clsx` + `tailwind-merge`).
 - `@rubric/motion` (`registry:lib`): `RUBRIC_MOTION`, `useRubricTransition`, `useControllableOpen`, `OverlayOpenProvider`, `useOverlayOpen`, `RubricMotionProvider`.
+- `@rubric/icon-motion` (`registry:lib`): `useIconMotion`, `AnimatedIconHandle`, `AnimatedIconProps`, `IconMotionTrigger`, `UseIconMotionOptions`.
 - `@rubric/theme` (`registry:lib`): `ThemeProvider`, `useTheme`, `readThemePreference`, `writeThemePreference`, `resolveIsDark`, `ThemePreference`.
 - `@rubric/use-mobile` (`registry:lib`): SSR-safe `useIsMobile` hook built on `useSyncExternalStore` and `matchMedia`.
 - `@rubric/code-tokens` (`registry:lib`): Zero-dependency token types, language aliases, incremental line helpers, and DOM-contract renderer.
@@ -44,6 +46,18 @@ All 60 `registry:ui` items live at `https://rubric.judexlabs.com/r/{name}.json`;
 - `@rubric/live-code-block` ([/blocks/live-code-block.md](https://rubric.judexlabs.com/blocks/live-code-block.md)) — Live Code Block
 - `@rubric/sidebar` ([/blocks/sidebar.md](https://rubric.judexlabs.com/blocks/sidebar.md)) — Application Sidebar
 - `@rubric/data-table` ([/blocks/data-table.md](https://rubric.judexlabs.com/blocks/data-table.md)) — Data Table
+
+## Animated Icons (32)
+
+Install individually (`https://rubric.judexlabs.com/r/icon-{name}.json`) or together via `@rubric/icons-lucide`:
+
+- **Swing (5):** `bell`, `folder-open`, `lock`, `lock-open`, `trash`
+- **Draw (5):** `check`, `check-check`, `pen-line`, `plus`, `x`
+- **Nudge (7):** `arrow-right`, `arrow-up-right`, `chevron-down`, `download`, `external-link`, `send`, `upload`
+- **Rotate (4):** `compass`, `refresh-cw`, `settings`, `sun`
+- **Pop (5):** `copy`, `heart`, `sparkles`, `star`, `thumbs-up`
+- **Semantic (5):** `eye`, `mail`, `search`, `sliders-horizontal`, `volume-2`
+- **Ambient (1):** `loader-circle`
 
 ## Core CSS Tokens
 

@@ -74,6 +74,9 @@ export function PortalView(): ReactElement {
           >
             <span>Explore Design System</span>
           </a>
+          <a href="/icons" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}>
+            <span>Animated Icons</span>
+          </a>
           <a href="/docs" className={cn(buttonVariants({ variant: 'ghost', size: 'lg' }))}>
             <span>Read Docs</span>
           </a>
@@ -225,6 +228,12 @@ export function PortalView(): ReactElement {
             className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'font-mono text-xs')}
           >
             /design-system.md
+          </a>
+          <a
+            href="/icons.md"
+            className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'font-mono text-xs')}
+          >
+            /icons.md
           </a>
         </div>
       </section>

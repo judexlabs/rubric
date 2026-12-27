@@ -10,11 +10,12 @@ visible. Trademarks and brand marks are reserved (see `NOTICE`).
 ## Repository Layout
 
 - `registry.json` — Canonical registry manifest compiled to `app/public/r/` by `shadcn build`.
-- `registry/default/lib/` — Shared utilities (`utils.ts`, motion presets, theme helpers, `use-mobile.ts`, syntax highlighting).
-- `registry/default/ui/` — Layer 1 standalone base components (60 items across 6 groups) built on `@base-ui/react`, `motion`, and pure OKLCH tokens.
+- `registry/default/lib/` — Shared utilities (`utils.ts`, motion presets, `icon-motion.ts`, theme helpers, `use-mobile.ts`, syntax highlighting).
+- `registry/default/ui/` — Layer 1 standalone base components (60 items across 6 groups) built on `@base-ui/react`, `motion`, and pure neutral OKLCH tokens.
+- `registry/default/icons/` — 32 curated Motion-animated Lucide icon components (`@rubric/icon-<name>`, plus `@rubric/icons-lucide` meta-bundle) synced deterministically from `@judexlabs/miter-lucide` devDependency with zero runtime Miter coupling.
 - `registry/default/blocks/` — Layer 2 composable scene modules (`docs/`, `sidebar/`, `data-table/`).
-- `app/` — TanStack Start + React 19 prerendered site (140 HTML routes, 72 `.md` agent mirrors, `/llms.txt`, and static host for `app/public/r/`).
-- `scripts/` — Zero-transpiler Node 24+ scripts (`check-registry.ts`, `sync-llms.ts`, `build-static-endpoints.ts`, `check-site.ts`, `smoke-install.ts`).
+- `app/` — TanStack Start + React 19 prerendered site (141 HTML routes including `/icons`, 73 `.md` agent mirrors, `/llms.txt`, and static host for `app/public/r/`).
+- `scripts/` — Zero-transpiler Node 24+ scripts (`sync-icons.ts`, `check-registry.ts`, `sync-llms.ts`, `build-static-endpoints.ts`, `check-site.ts`, `smoke-install.ts`).
 - `tests/` — Vitest projects (`ui`, `blocks`, `contracts`, `site`).
 
 ## Public Hygiene & Architecture Rules
@@ -32,6 +33,8 @@ Prerequisites: Node.js `>=24.0.0` and `pnpm@12.30.1`.
 
 ```bash
 pnpm install
+pnpm icons:sync      # node scripts/sync-icons.ts (compile 32 icons from @judexlabs/miter-lucide)
+pnpm icons:check     # node scripts/sync-icons.ts --check (zero-drift guard; also gates pnpm build)
 pnpm registry:build  # shadcn build -o app/public/r
 pnpm llms:sync       # node scripts/sync-llms.ts (sync tracked root llms.txt)
 pnpm check           # vp check --deny-warnings (format, remand-lint, TS 7 type check)

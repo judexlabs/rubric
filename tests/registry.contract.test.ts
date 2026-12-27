@@ -30,6 +30,7 @@ const EXPECTED_CORE_ITEMS = [
   'theme-paper',
   'utils',
   'motion',
+  'icon-motion',
   'theme',
   'use-mobile',
   'code-tokens',
@@ -42,6 +43,7 @@ const EXPECTED_CORE_ITEMS = [
   'docs',
   'sidebar',
   'data-table',
+  'icons-lucide',
 ] as const;
 
 const EXPECTED_UI_ITEMS = [
@@ -140,7 +142,22 @@ describe('registry contracts', () => {
     );
 
     const fileBackedItems = manifest.items.filter((item) => (item.files?.length ?? 0) > 0);
-    expect(fileBackedItems).toHaveLength(74);
+    expect(fileBackedItems).toHaveLength(107);
+
+    const iconItems = manifest.items.filter(
+      (item) => item.name.startsWith('icon-') && item.name !== 'icon-motion',
+    );
+    expect(iconItems).toHaveLength(32);
+    for (const iconItem of iconItems) {
+      expect(iconItem.type).toBe('registry:component');
+    }
+
+    const bundle = manifest.items.find((item) => item.name === 'icons-lucide') as
+      | (RegistryItem & { readonly registryDependencies?: readonly string[] })
+      | undefined;
+    expect(bundle).toBeDefined();
+    expect(bundle?.type).toBe('registry:component');
+    expect(bundle?.registryDependencies).toHaveLength(32);
 
     for (const item of manifest.items) {
       const itemPath = path.join(REGISTRY_OUT_DIR, `${item.name}.json`);

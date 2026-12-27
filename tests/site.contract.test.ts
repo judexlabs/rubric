@@ -49,6 +49,7 @@ describe('site markdown renderer contracts', () => {
     expect(resolveMarkdownRoute('/components/dialog.md')).toBe('/components/dialog');
     expect(resolveMarkdownRoute('/blocks.md')).toBe('/blocks');
     expect(resolveMarkdownRoute('/blocks/docs.md')).toBe('/blocks/docs');
+    expect(resolveMarkdownRoute('/icons.md')).toBe('/icons');
     expect(resolveMarkdownRoute('/docs.md')).toBe('/docs');
 
     expect(resolveMarkdownRoute('/components/nope.md')).toBeNull();
@@ -100,6 +101,7 @@ describe('site markdown renderer contracts', () => {
     expect(content).toContain('/design-system.md');
     expect(content).toContain('/components.md');
     expect(content).toContain('/blocks.md');
+    expect(content).toContain('/icons.md');
     expect(content).toContain('/docs.md');
     expect(content).toContain('/llms.txt');
   });
@@ -124,6 +126,17 @@ describe('site markdown renderer contracts', () => {
     for (const item of BLOCK_ITEMS) {
       expect(content).toContain(`/blocks/${item.slug}.md`);
     }
+  });
+
+  it('lists all 32 animated Lucide icon items and bundle on /icons', () => {
+    const content = renderRouteMarkdown('/icons') ?? '';
+    expect(content).toContain('# Rubric Animated Icons');
+    expect(content).toContain('@rubric/icons-lucide');
+    expect(content).toContain('@rubric/icon-bell');
+    expect(content).toContain('@rubric/icon-trash');
+    expect(content).toContain('trash-2');
+    expect(content).toContain('@rubric/icon-volume-2');
+    expect(content).toContain('@rubric/icon-loader-circle');
   });
 
   it('documents CLI setup, theming/density, motion, code highlighting, and agent .md usage on /docs', () => {
@@ -156,7 +169,10 @@ describe('site markdown renderer contracts', () => {
     expect(generated).toContain('/design-system.md');
     expect(generated).toContain('/components.md');
     expect(generated).toContain('/blocks.md');
+    expect(generated).toContain('/icons.md');
     expect(generated).toContain('/docs.md');
+    expect(generated).toContain('@rubric/icon-motion');
+    expect(generated).toContain('@rubric/icons-lucide');
     expect(generated).toContain('/components/{slug}.md');
     expect(generated).toContain('/blocks/{slug}.md');
 

@@ -3,5 +3,7 @@ allowBuilds:
   workerd: true
 minimumReleaseAgeExclude:
   - '@judexlabs/remand-lint@0.1.2'
+  - '@judexlabs/miter-lucide@0.1.1'
+  - '@judexlabs/miter-motion@0.1.1'
 overrides:
   'vite@>=8.4.6': '8.4.5'

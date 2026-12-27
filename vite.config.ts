@@ -22,6 +22,7 @@ const sharedIgnorePatterns = [
 
 const registryAliases = {
   '@/components/ui': path.resolve(import.meta.dirname, 'registry/default/ui'),
+  '@/components/rubric/icons': path.resolve(import.meta.dirname, 'registry/default/icons'),
   '@/components/rubric': path.resolve(import.meta.dirname, 'registry/default/blocks'),
   '@/lib': path.resolve(import.meta.dirname, 'registry/default/lib'),
 };

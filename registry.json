@@ -760,6 +760,20 @@
       ]
     },
     {
+      "name": "icon-motion",
+      "type": "registry:lib",
+      "title": "Animated Icon Motion Hook",
+      "description": "Shared Motion v15 hook for hover/active/mount/ambient icon triggers, imperative start/stop handles, and live prefers-reduced-motion gating.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/lib/icon-motion.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "theme",
       "type": "registry:lib",
       "title": "Theme Runtime",
@@ -1963,6 +1977,527 @@
           "target": "components/rubric/data-table/data-table-pagination.tsx"
         }
       ]
+    },
+    {
+      "name": "icon-arrow-right",
+      "type": "registry:component",
+      "title": "ArrowRight Icon",
+      "description": "Elastic shaft-and-head directional nudge to the right.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/arrow-right.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/arrow-right.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-arrow-up-right",
+      "type": "registry:component",
+      "title": "ArrowUpRight Icon",
+      "description": "Diagonal up-right nudge with staggered head follow-through.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/arrow-up-right.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/arrow-up-right.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-bell",
+      "type": "registry:component",
+      "title": "Bell Icon",
+      "description": "Anchored bell dome swing with delayed clapper follow-through.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/bell.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/bell.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-check",
+      "type": "registry:component",
+      "title": "Check Icon",
+      "description": "Normalized pathLength=\"1\" checkmark stroke draw reveal.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/check.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/check.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-check-check",
+      "type": "registry:component",
+      "title": "CheckCheck Icon",
+      "description": "Staggered double-checkmark stroke draw reveal.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/check-check.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/check-check.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-chevron-down",
+      "type": "registry:component",
+      "title": "ChevronDown Icon",
+      "description": "Crisp downward nudge with soft rebound.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/chevron-down.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/chevron-down.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-compass",
+      "type": "registry:component",
+      "title": "Compass Icon",
+      "description": "Compass needle seeks north with damped oscillation inside the bezel.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/compass.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/compass.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-copy",
+      "type": "registry:component",
+      "title": "Copy Icon",
+      "description": "Front and back sheets gently fan apart to signal duplication.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/copy.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/copy.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-download",
+      "type": "registry:component",
+      "title": "Download Icon",
+      "description": "Arrow dips downward toward the tray with a subtle catch settle.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/download.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/download.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-external-link",
+      "type": "registry:component",
+      "title": "ExternalLink Icon",
+      "description": "Arrow nudges out of the frame while the container subtly anchors.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/external-link.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/external-link.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-eye",
+      "type": "registry:component",
+      "title": "Eye Icon",
+      "description": "Smooth single eye blink compressing both lid and pupil.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/eye.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/eye.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-folder-open",
+      "type": "registry:component",
+      "title": "FolderOpen Icon",
+      "description": "Subtle hinge lean and lift around the folder base.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/folder-open.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/folder-open.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-heart",
+      "type": "registry:component",
+      "title": "Heart Icon",
+      "description": "Subtle tactile double-beat heart pulse.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/heart.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/heart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-loader-circle",
+      "type": "registry:component",
+      "title": "LoaderCircle Icon",
+      "description": "Ambient continuous spinner arc rotated on canvas center.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/loader-circle.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/loader-circle.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-lock",
+      "type": "registry:component",
+      "title": "Lock Icon",
+      "description": "Shackle tugs up and clicks firmly into the lock body.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/lock.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/lock.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-lock-open",
+      "type": "registry:component",
+      "title": "LockOpen Icon",
+      "description": "Unlocked shackle springs upward with a slight pivot tilt.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/lock-open.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/lock-open.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-mail",
+      "type": "registry:component",
+      "title": "Mail Icon",
+      "description": "Envelope flap compresses upward as the body gently settles.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/mail.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/mail.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-pen-line",
+      "type": "registry:component",
+      "title": "PenLine Icon",
+      "description": "Pen nib gestures while the baseline stroke draws in.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/pen-line.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/pen-line.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-plus",
+      "type": "registry:component",
+      "title": "Plus Icon",
+      "description": "Staggered horizontal-then-vertical plus draw reveal.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/plus.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/plus.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-refresh-cw",
+      "type": "registry:component",
+      "title": "RefreshCw Icon",
+      "description": "Precision 180-degree clockwise refresh spin around canvas center.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/refresh-cw.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/refresh-cw.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-search",
+      "type": "registry:component",
+      "title": "Search Icon",
+      "description": "Subtle scanning sweep of the magnifying glass.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/search.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/search.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-send",
+      "type": "registry:component",
+      "title": "Send Icon",
+      "description": "Subtle up-right launch glide on the paper plane.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/send.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/send.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-settings",
+      "type": "registry:component",
+      "title": "Settings Icon",
+      "description": "Canvas-centered quarter-turn gear rotation.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/settings.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/settings.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-sliders-horizontal",
+      "type": "registry:component",
+      "title": "SlidersHorizontal Icon",
+      "description": "Slider knobs glide subtly along their tracks in staggered rhythm.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/sliders-horizontal.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/sliders-horizontal.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-sparkles",
+      "type": "registry:component",
+      "title": "Sparkles Icon",
+      "description": "Main sparkle pops while satellite glints twinkle in stagger.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/sparkles.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/sparkles.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-star",
+      "type": "registry:component",
+      "title": "Star Icon",
+      "description": "Tactile pop paired with a tiny playful tilt.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/star.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/star.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-sun",
+      "type": "registry:component",
+      "title": "Sun Icon",
+      "description": "Sun rays rotate 45 degrees around center while the core gently breathes.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/sun.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/sun.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-thumbs-up",
+      "type": "registry:component",
+      "title": "ThumbsUp Icon",
+      "description": "Energetic upward wrist tilt and settle.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/thumbs-up.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/thumbs-up.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-trash",
+      "type": "registry:component",
+      "title": "Trash Icon",
+      "description": "Lid lifts and hinges open while the bin body stays grounded.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/trash.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/trash.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-upload",
+      "type": "registry:component",
+      "title": "Upload Icon",
+      "description": "Arrow lifts cleanly away from the grounded tray.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/upload.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/upload.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-volume-2",
+      "type": "registry:component",
+      "title": "Volume2 Icon",
+      "description": "Speaker cone pulses while sound waves ripple outward in stagger.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/volume-2.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/volume-2.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-x",
+      "type": "registry:component",
+      "title": "X Icon",
+      "description": "Staggered cross-stroke draw reveal.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/icon-motion", "@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/icons/x.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/icons/x.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icons-lucide",
+      "type": "registry:component",
+      "title": "Lucide Animated Icons Bundle",
+      "description": "Curated bundle installing all 32 Motion-animated Lucide icon components.",
+      "registryDependencies": [
+        "@rubric/icon-arrow-right",
+        "@rubric/icon-arrow-up-right",
+        "@rubric/icon-bell",
+        "@rubric/icon-check",
+        "@rubric/icon-check-check",
+        "@rubric/icon-chevron-down",
+        "@rubric/icon-compass",
+        "@rubric/icon-copy",
+        "@rubric/icon-download",
+        "@rubric/icon-external-link",
+        "@rubric/icon-eye",
+        "@rubric/icon-folder-open",
+        "@rubric/icon-heart",
+        "@rubric/icon-loader-circle",
+        "@rubric/icon-lock",
+        "@rubric/icon-lock-open",
+        "@rubric/icon-mail",
+        "@rubric/icon-pen-line",
+        "@rubric/icon-plus",
+        "@rubric/icon-refresh-cw",
+        "@rubric/icon-search",
+        "@rubric/icon-send",
+        "@rubric/icon-settings",
+        "@rubric/icon-sliders-horizontal",
+        "@rubric/icon-sparkles",
+        "@rubric/icon-star",
+        "@rubric/icon-sun",
+        "@rubric/icon-thumbs-up",
+        "@rubric/icon-trash",
+        "@rubric/icon-upload",
+        "@rubric/icon-volume-2",
+        "@rubric/icon-x"
+      ],
+      "files": []
     }
   ]
 }

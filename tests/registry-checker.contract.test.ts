@@ -471,4 +471,55 @@ describe('validateRegistryFiles', () => {
 
     expect(violations).toEqual([]);
   });
+
+  it('requires @rubric/icon-<name> for @/components/rubric/icons/<name> imports', () => {
+    const input = createValidInput();
+    const bellSource = `export function BellIcon() { return null; }\n`;
+    const consumerSource = `import { BellIcon } from '@/components/rubric/icons/bell';\nexport function BellConsumer() { return BellIcon; }\n`;
+
+    const violations = validateRegistryFiles({
+      manifest: {
+        ...input.manifest,
+        items: [
+          ...input.manifest.items,
+          {
+            name: 'icon-bell',
+            type: 'registry:component',
+            files: [
+              {
+                path: 'registry/default/icons/bell.tsx',
+                type: 'registry:component',
+                target: 'components/rubric/icons/bell.tsx',
+              },
+            ],
+          },
+          {
+            name: 'bell-consumer',
+            type: 'registry:component',
+            files: [{ path: 'registry/default/ui/bell-consumer.tsx', type: 'registry:ui' }],
+          },
+        ],
+      },
+      sourceFiles: {
+        ...input.sourceFiles,
+        'registry/default/icons/bell.tsx': bellSource,
+        'registry/default/ui/bell-consumer.tsx': consumerSource,
+      },
+      compiledItems: {
+        ...input.compiledItems,
+        'icon-bell': {
+          name: 'icon-bell',
+          files: [{ path: 'registry/default/icons/bell.tsx', content: bellSource }],
+        },
+        'bell-consumer': {
+          name: 'bell-consumer',
+          files: [{ path: 'registry/default/ui/bell-consumer.tsx', content: consumerSource }],
+        },
+      },
+    });
+
+    const missingDepViolations = violations.filter((v) => v.rule === 'missing-registry-dependency');
+    expect(missingDepViolations).toHaveLength(1);
+    expect(missingDepViolations[0]?.message).toContain('"@rubric/icon-bell"');
+  });
 });

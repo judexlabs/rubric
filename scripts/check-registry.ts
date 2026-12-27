@@ -198,6 +198,21 @@ function validateSpecifier(
     return;
   }
 
+  if (specifier.startsWith('@/components/rubric/icons/')) {
+    const iconName = stripTsExtension(specifier.slice('@/components/rubric/icons/'.length));
+    const expectedLocal = `registry/default/icons/${iconName}`;
+    const requiredDep = `${REGISTRY_PREFIX}icon-${iconName}`;
+    if (!hasSameItemFile(itemFilePaths, expectedLocal) && !itemRegistryDeps.has(requiredDep)) {
+      violations.push({
+        rule: 'missing-registry-dependency',
+        item: item.name,
+        file: filePath,
+        message: `Import "${specifier}" is not bundled in item "${item.name}" and requires "${requiredDep}" in registryDependencies.`,
+      });
+    }
+    return;
+  }
+
   if (specifier.startsWith('@/components/rubric/')) {
     const subPath = stripTsExtension(specifier.slice('@/components/rubric/'.length));
     const expectedLocal = `registry/default/blocks/${subPath}`;

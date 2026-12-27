@@ -9,6 +9,7 @@ import {
   TYPOGRAPHY_SPECS,
 } from '~/catalog/design-system-data';
 import { BLOCK_SCENES, COMPONENT_GROUPS } from '~/catalog/groups';
+import { ICON_CATALOG_META } from '~/catalog/icons-meta';
 import { CATALOG_ITEMS } from '~/catalog/index';
 
 interface SearchDocument {
@@ -54,6 +55,16 @@ const STATIC_SEARCH_DOCUMENTS: readonly SearchDocument[] = [
     ].join(' '),
   },
   {
+    id: 'icons',
+    url: '/icons',
+    title: 'Animated Icons',
+    badge: 'Icons',
+    summary:
+      'Browse 32 curated Motion-animated Lucide icon components distributed via @rubric/icon-<name> and @rubric/icons-lucide.',
+    keywords:
+      'icons animated motion lucide svg hover ambient replay trash-2 bell loader-circle volume-2 icon-motion icons-lucide',
+  },
+  {
     id: 'docs',
     url: '/docs',
     title: 'Documentation',
@@ -92,9 +103,27 @@ const CATALOG_SEARCH_DOCUMENTS: readonly SearchDocument[] = CATALOG_ITEMS.map((i
   };
 });
 
+const ICON_SEARCH_DOCUMENTS: readonly SearchDocument[] = ICON_CATALOG_META.map((meta) => ({
+  id: `icon-${meta.name}`,
+  url: '/icons',
+  title: `${meta.name} (${meta.componentName})`,
+  badge: 'Icon',
+  summary: meta.description,
+  keywords: [
+    meta.name,
+    meta.registryName,
+    meta.componentName,
+    meta.archetype,
+    meta.defaultTrigger,
+    ...meta.aliases,
+    ...meta.parts,
+  ].join(' '),
+}));
+
 const ALL_SEARCH_DOCUMENTS: readonly SearchDocument[] = [
   ...STATIC_SEARCH_DOCUMENTS,
   ...CATALOG_SEARCH_DOCUMENTS,
+  ...ICON_SEARCH_DOCUMENTS,
 ];
 
 function escapeHtmlText(value: string): string {

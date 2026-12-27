@@ -17,6 +17,7 @@ export const TOP_LEVEL_NAV_LINKS = [
   { label: 'Design System', href: '/design-system' },
   { label: 'Components', href: '/components' },
   { label: 'Blocks', href: '/blocks' },
+  { label: 'Icons', href: '/icons' },
   { label: 'Docs', href: '/docs' },
 ] as const;
 

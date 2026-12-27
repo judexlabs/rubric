@@ -201,17 +201,17 @@ describe('catalog schema, 67 enriched registry specs, and canonical routes', () 
     expect(docsBlock!.bundledModules).toEqual(docsBlock!.files);
   });
 
-  it('defines 140 canonical prerender routes and 72 markdown routes with deterministic mapping', () => {
+  it('defines 141 canonical prerender routes and 73 markdown routes with deterministic mapping', () => {
     expect(SITE_ORIGIN).toBe('https://rubric.judexlabs.com');
-    expect(ALL_PRERENDER_ROUTES).toHaveLength(140);
-    expect(new Set(ALL_PRERENDER_ROUTES).size).toBe(140);
+    expect(ALL_PRERENDER_ROUTES).toHaveLength(141);
+    expect(new Set(ALL_PRERENDER_ROUTES).size).toBe(141);
     for (const route of ALL_PRERENDER_ROUTES) {
       expect(route.startsWith('/')).toBe(true);
       expect(route === '/' || !route.endsWith('/')).toBe(true);
     }
 
-    expect(ALL_MARKDOWN_ROUTES).toHaveLength(72);
-    expect(new Set(ALL_MARKDOWN_ROUTES).size).toBe(72);
+    expect(ALL_MARKDOWN_ROUTES).toHaveLength(73);
+    expect(new Set(ALL_MARKDOWN_ROUTES).size).toBe(73);
     expect(ALL_MARKDOWN_ROUTES.every((route) => !route.startsWith('/preview/'))).toBe(true);
     expect(ALL_MARKDOWN_ROUTES.includes('/404')).toBe(false);
 
@@ -219,6 +219,7 @@ describe('catalog schema, 67 enriched registry specs, and canonical routes', () 
     expect(getMarkdownPathForRoute('/components/button')).toBe('/components/button.md');
     expect(getMarkdownPathForRoute('/components/button/')).toBe('/components/button.md');
     expect(getMarkdownPathForRoute('/blocks/docs')).toBe('/blocks/docs.md');
+    expect(getMarkdownPathForRoute('/icons')).toBe('/icons.md');
     expect(getMarkdownPathForRoute('/preview/button')).toBeNull();
     expect(getMarkdownPathForRoute('/404')).toBeNull();
     expect(getMarkdownPathForRoute('/unknown')).toBeNull();

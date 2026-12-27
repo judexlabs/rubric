@@ -1,4 +1,5 @@
 import { BLOCK_SCENES, COMPONENT_GROUPS } from './groups.ts';
+import { ICON_ARCHETYPES, ICON_CATALOG_META, LUCIDE_ICONS_VERSION } from './icons-meta.ts';
 import { BLOCK_ITEMS, COMPONENT_ITEMS, getBlockBySlug, getComponentBySlug } from './index.ts';
 import {
   renderCatalogItemMarkdown,
@@ -45,6 +46,7 @@ function renderHomeMarkdown(): string {
     `- [Design System](${SITE_ORIGIN}/design-system.md) (\`/design-system.md\`) — Pure neutral OKLCH & Paper/Obsidian color tokens, density heights, Motion presets, responsive contracts, and architectural invariants.`,
     `- [Components (${COMPONENT_ITEMS.length})](${SITE_ORIGIN}/components.md) (\`/components.md\`) — All ${COMPONENT_ITEMS.length} Layer 1 UI primitives grouped across ${COMPONENT_GROUPS.length} categories.`,
     `- [Blocks (${BLOCK_ITEMS.length})](${SITE_ORIGIN}/blocks.md) (\`/blocks.md\`) — Composable Layer 2 scene modules including the 16-file Documentation Kit.`,
+    `- [Animated Icons (${ICON_CATALOG_META.length})](${SITE_ORIGIN}/icons.md) (\`/icons.md\`) — Curated Motion-animated Lucide icon components (\`@rubric/icon-<name>\` and \`@rubric/icons-lucide\`).`,
     `- [Documentation](${SITE_ORIGIN}/docs.md) (\`/docs.md\`) — CLI setup, ThemeProvider & compact density, Motion configuration, and Agent \`.md\` mirror usage.`,
     `- [llms.txt](${SITE_ORIGIN}/llms.txt) (\`/llms.txt\`) — Compact machine-readable registry index (< 150 lines).`,
     '',
@@ -99,6 +101,47 @@ function renderBlocksIndexMarkdown(): string {
   ].join('\n');
 }
 
+function renderIconsIndexMarkdown(): string {
+  const sections = ICON_ARCHETYPES.map((archetype) => {
+    const items = ICON_CATALOG_META.filter((icon) => icon.archetype === archetype.id);
+    const list = items.map((icon) => {
+      const aliasSuffix = icon.aliases.length > 0 ? ` (aliases: ${icon.aliases.join(', ')})` : '';
+      return `- \`@rubric/${icon.registryName}\` (\`${icon.componentName}\`)${aliasSuffix} — ${icon.description}`;
+    });
+    return [`## ${archetype.label} (${archetype.count})`, '', ...list].join('\n');
+  }).join('\n\n');
+
+  return [
+    '# Rubric Animated Icons',
+    '',
+    `> ${ICON_CATALOG_META.length} curated Motion-animated Lucide icon components (compiled from \`lucide-static@${LUCIDE_ICONS_VERSION}\`) with zero runtime dependency on Miter.`,
+    '',
+    `- **Canonical URL:** ${SITE_ORIGIN}/icons`,
+    `- **Markdown Mirror:** ${SITE_ORIGIN}/icons.md`,
+    `- **Registry Endpoint:** \`${SITE_ORIGIN}/r/icon-{name}.json\``,
+    `- **Full Bundle:** \`@rubric/icons-lucide\` (\`${SITE_ORIGIN}/r/icons-lucide.json\`)`,
+    '',
+    '## Installation',
+    '',
+    '```bash',
+    `npx shadcn@latest add ${SITE_ORIGIN}/r/icon-bell.json`,
+    `npx shadcn@latest add ${SITE_ORIGIN}/r/icons-lucide.json`,
+    '```',
+    '',
+    '## AnimatedIconProps',
+    '',
+    '- `size?: number | string` (default `24`)',
+    '- `strokeWidth?: number | string` (default `2`)',
+    "- `trigger?: 'hover' | 'active' | 'mount' | 'ambient'`",
+    '- `active?: boolean` (controlled trigger; stops and resets to resting state when `false`)',
+    '- `label?: string` (switches from decorative `aria-hidden="true"` to `role="img"` + `aria-label`)',
+    '- `ref?: Ref<AnimatedIconHandle>` (`startAnimation()` / `stopAnimation()`)',
+    '',
+    sections,
+    '',
+  ].join('\n');
+}
+
 export function resolveMarkdownRoute(mdPathname: string): string | null {
   return MARKDOWN_PATH_TO_ROUTE.get(mdPathname) ?? null;
 }
@@ -117,6 +160,9 @@ export function renderRouteMarkdown(routePath: string): string | null {
   }
   if (normalized === '/blocks') {
     return renderBlocksIndexMarkdown();
+  }
+  if (normalized === '/icons') {
+    return renderIconsIndexMarkdown();
   }
   if (normalized === '/docs') {
     return renderDocsMarkdown();
@@ -148,6 +194,13 @@ export function renderLlmsTxt(): string {
     return [`- **${group.label} (${items.length}):** ${slugs}`];
   });
 
+  const groupedIconLines = ICON_ARCHETYPES.map((archetype) => {
+    const names = ICON_CATALOG_META.filter((icon) => icon.archetype === archetype.id)
+      .map((icon) => `\`${icon.name}\``)
+      .join(', ');
+    return `- **${archetype.label} (${archetype.count}):** ${names}`;
+  });
+
   const blockLines = BLOCK_ITEMS.map(
     (item) =>
       `- \`@rubric/${item.slug}\` ([/blocks/${item.slug}.md](${SITE_ORIGIN}/blocks/${item.slug}.md)) — ${item.title}`,
@@ -166,6 +219,7 @@ export function renderLlmsTxt(): string {
     `- [Design System](${SITE_ORIGIN}/design-system.md) (\`/design-system.md\`) — OKLCH tokens, chart series, density/radii, motion specs, responsive rules, and invariants.`,
     `- [Components](${SITE_ORIGIN}/components.md) (\`/components.md\`) — All ${COMPONENT_ITEMS.length} Layer 1 UI primitives (individual pages at \`/components/{slug}.md\`).`,
     `- [Blocks](${SITE_ORIGIN}/blocks.md) (\`/blocks.md\`) — All ${BLOCK_ITEMS.length} Layer 2 composable blocks (individual pages at \`/blocks/{slug}.md\`).`,
+    `- [Animated Icons](${SITE_ORIGIN}/icons.md) (\`/icons.md\`) — All ${ICON_CATALOG_META.length} Motion-animated Lucide icons (\`@rubric/icon-{name}\`).`,
     `- [Documentation](${SITE_ORIGIN}/docs.md) (\`/docs.md\`) — CLI setup, ThemeProvider & density, Motion, and Agent \`.md\` usage.`,
     '',
     '## Registry Packages',
@@ -174,6 +228,7 @@ export function renderLlmsTxt(): string {
     '- `@rubric/theme-paper` (`registry:theme`): Optional warm Paper light & Obsidian dark theme override with neutral ink `--primary` and vermilion `--destructive`.',
     '- `@rubric/utils` (`registry:lib`): `cn(...inputs)` class-merging utility (`clsx` + `tailwind-merge`).',
     '- `@rubric/motion` (`registry:lib`): `RUBRIC_MOTION`, `useRubricTransition`, `useControllableOpen`, `OverlayOpenProvider`, `useOverlayOpen`, `RubricMotionProvider`.',
+    '- `@rubric/icon-motion` (`registry:lib`): `useIconMotion`, `AnimatedIconHandle`, `AnimatedIconProps`, `IconMotionTrigger`, `UseIconMotionOptions`.',
     '- `@rubric/theme` (`registry:lib`): `ThemeProvider`, `useTheme`, `readThemePreference`, `writeThemePreference`, `resolveIsDark`, `ThemePreference`.',
     '- `@rubric/use-mobile` (`registry:lib`): SSR-safe `useIsMobile` hook built on `useSyncExternalStore` and `matchMedia`.',
     '- `@rubric/code-tokens` (`registry:lib`): Zero-dependency token types, language aliases, incremental line helpers, and DOM-contract renderer.',
@@ -189,6 +244,12 @@ export function renderLlmsTxt(): string {
     `## Layer 2 Composable Blocks (${BLOCK_ITEMS.length})`,
     '',
     ...blockLines,
+    '',
+    `## Animated Icons (${ICON_CATALOG_META.length})`,
+    '',
+    `Install individually (\`${SITE_ORIGIN}/r/icon-{name}.json\`) or together via \`@rubric/icons-lucide\`:`,
+    '',
+    ...groupedIconLines,
     '',
     '## Core CSS Tokens',
     '',

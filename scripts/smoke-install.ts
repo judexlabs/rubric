@@ -117,6 +117,9 @@ function buildSmokeAppSource(uiAlias: string): string {
     "import { SidebarProvider } from '@/components/rubric/sidebar/sidebar-context';",
     "import { SidebarContent } from '@/components/rubric/sidebar/sidebar-layout';",
     "import { Sidebar, SidebarInset } from '@/components/rubric/sidebar/sidebar-shell';",
+    "import { BellIcon } from '@/components/rubric/icons/bell';",
+    "import { LoaderCircleIcon } from '@/components/rubric/icons/loader-circle';",
+    "import { Trash2Icon } from '@/components/rubric/icons/trash';",
     `import { Badge } from '${uiAlias}/badge';`,
     `import { Button } from '${uiAlias}/button';`,
     `import { ChartContainer } from '${uiAlias}/chart';`,
@@ -133,6 +136,7 @@ function buildSmokeAppSource(uiAlias: string): string {
     '    <DocsLayout title="Smoke" description="Fixture" toc={[{ id: "install", text: "Install", depth: 2 }]} sidebar={<div>Nav</div>}>',
     '      <div className="rubric-prose flex flex-col gap-4">',
     '        <Badge>Ready</Badge>',
+    '        <div className="flex items-center gap-2"><BellIcon /><Trash2Icon /><LoaderCircleIcon /></div>',
     '        <Button className="h-[var(--control-h-md)] bg-destructive text-destructive-foreground">Action</Button>',
     '        <ThemeSwitcher value="system" onValueChange={() => {}} />',
     '        <Callout type="tip" title="Installed">Tokens resolved.</Callout>',
@@ -404,6 +408,9 @@ async function main(): Promise<void> {
     '@rubric/data-table',
     '@rubric/live-code-block',
     '@rubric/rehype-code',
+    '@rubric/icon-bell',
+    '@rubric/icon-trash',
+    '@rubric/icon-loader-circle',
   ];
   const rootPkg = JSON.parse(
     fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'),

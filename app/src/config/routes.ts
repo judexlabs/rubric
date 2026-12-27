@@ -17,6 +17,7 @@ export const ALL_MARKDOWN_ROUTES: readonly string[] = [
   ...COMPONENT_ROUTES,
   '/blocks',
   ...BLOCK_ROUTES,
+  '/icons',
   '/docs',
 ];
 

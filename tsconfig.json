@@ -18,6 +18,7 @@
     "forceConsistentCasingInFileNames": true,
     "paths": {
       "@/components/ui/*": ["./registry/default/ui/*"],
+      "@/components/rubric/icons/*": ["./registry/default/icons/*"],
       "@/components/rubric/*": ["./registry/default/blocks/*"],
       "@/lib/*": ["./registry/default/lib/*"],
       "~/*": ["./app/src/*"]
