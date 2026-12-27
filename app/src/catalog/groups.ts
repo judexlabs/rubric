@@ -5,12 +5,13 @@ export const COMPONENT_GROUPS: readonly (CatalogGroupSpec & { readonly id: Compo
     id: 'actions-feedback',
     label: 'Actions & Feedback',
     description:
-      'Action triggers, status labels, alert banners, loading placeholders, and keycaps.',
+      'Action triggers, status labels, inline and dismissible banners, loading placeholders, and keycaps.',
   },
   {
     id: 'form-controls',
     label: 'Form Controls',
-    description: 'Density-bound text inputs, multi-line fields, switches, and radio groups.',
+    description:
+      'Density-bound text and numeric inputs, drill-down filter menus, multi-line fields, switches, and radio groups.',
   },
   {
     id: 'layout-data',
@@ -20,7 +21,8 @@ export const COMPONENT_GROUPS: readonly (CatalogGroupSpec & { readonly id: Compo
   {
     id: 'navigation-disclosure',
     label: 'Navigation & Disclosure',
-    description: 'Animated disclosure panels and tab switchers with spring active indicators.',
+    description:
+      'Animated disclosure panels, tab switchers, segmented controls, and multi-step progression steppers.',
   },
   {
     id: 'overlays',
@@ -32,7 +34,7 @@ export const COMPONENT_GROUPS: readonly (CatalogGroupSpec & { readonly id: Compo
     id: 'ai-conversation',
     label: 'AI & Conversation',
     description:
-      'Conversational messages, bubbles, attachments, status markers, reasoning traces, streaming scrollers, and questionnaires.',
+      'Prompt composers, status pills, thinking disclosures, tool calls, citations, message actions, model pickers, traces, and questionnaires.',
   },
 ];
 

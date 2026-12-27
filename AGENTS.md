@@ -11,7 +11,7 @@ visible. Trademarks and brand marks are reserved (see `NOTICE`).
 
 - `registry.json` — Canonical registry manifest compiled to `app/public/r/` by `shadcn build`.
 - `registry/default/lib/` — Shared utilities (`utils.ts`, motion presets, `icon-motion.ts`, theme helpers, `use-mobile.ts`, syntax highlighting).
-- `registry/default/ui/` — Layer 1 standalone base components (60 items across 6 groups) built on `@base-ui/react`, `motion`, and pure neutral OKLCH tokens.
+- `registry/default/ui/` — Layer 1 standalone base components (72 items across 6 groups) built on `@base-ui/react`, `motion`, and pure neutral OKLCH tokens.
 - `registry/default/icons/` — 32 curated Motion-animated Lucide icon components (`@rubric/icon-<name>`, plus `@rubric/icons-lucide` meta-bundle) synced deterministically from `@judexlabs/miter-lucide` devDependency with zero runtime Miter coupling.
 - `registry/default/blocks/` — Layer 2 composable scene modules (`docs/`, `sidebar/`, `data-table/`).
 - `app/` — TanStack Start + React 19 prerendered site (141 HTML routes including `/icons`, 73 `.md` agent mirrors, `/llms.txt`, and static host for `app/public/r/`).

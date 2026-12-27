@@ -27,7 +27,7 @@ interface DensityTokenSpec {
 }
 
 interface MotionPresetSpec {
-  readonly name: 'snappy' | 'tactile' | 'sheet' | 'fade';
+  readonly name: 'snappy' | 'tactile' | 'sheet' | 'fade' | 'exit' | 'glide';
   readonly kind: 'spring' | 'tween';
   readonly parameters: string;
   readonly usage: string;
@@ -412,6 +412,18 @@ export const MOTION_SPECS: readonly MotionPresetSpec[] = [
     kind: 'tween',
     parameters: 'duration: 0.14, ease: [0.16, 1, 0.3, 1]',
     usage: 'Backdrop opacity fades and subtle disclosure reveals.',
+  },
+  {
+    name: 'exit',
+    kind: 'tween',
+    parameters: 'duration: 0.1, ease: [0.4, 0, 1, 1]',
+    usage: 'Snappy exit fades for dismissed banners, filter chips, and swapping content.',
+  },
+  {
+    name: 'glide',
+    kind: 'spring',
+    parameters: "type: 'spring', visualDuration: 0.2, bounce: 0",
+    usage: 'Zero-bounce HoverGlide surfaces across command palettes, menus, and pickers.',
   },
 ];
 

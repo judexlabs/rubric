@@ -25,3 +25,12 @@ Version 1.1 (`OFL-1.1`, https://openfontlicense.org/):
   (https://github.com/rsms/inter) — SIL Open Font License 1.1.
 - **JetBrains Mono** — Copyright 2020 The JetBrains Mono Project Authors
   (https://github.com/JetBrains/JetBrainsMono) — SIL Open Font License 1.1.
+
+## Interaction & Motion Inspiration
+
+Interaction patterns and calm zero-blur motion concepts across Rubric's Phase 1
+motion primitives and UI components were inspired by
+[`bydesignme/designme-dev`](https://github.com/bydesignme/designme-dev) (MIT
+License). Rubric re-implements these patterns from scratch on `@base-ui/react`,
+`motion`, and pure neutral OKLCH tokens with zero copied CSS, assets, or
+third-party logos.

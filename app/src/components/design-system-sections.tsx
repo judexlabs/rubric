@@ -375,9 +375,23 @@ function MotionPresetCard({
           <motion.div
             key={replayCount}
             initial={
-              spec.name === 'fade' ? { opacity: 0.25 } : { x: toggled ? 0 : 48, scale: 0.92 }
+              spec.name === 'fade'
+                ? { opacity: 0.25 }
+                : spec.name === 'exit'
+                  ? { opacity: 1, y: 0 }
+                  : spec.name === 'glide'
+                    ? { x: toggled ? 0 : 56 }
+                    : { x: toggled ? 0 : 48, scale: 0.92 }
             }
-            animate={spec.name === 'fade' ? { opacity: 1 } : { x: toggled ? 48 : 0, scale: 1 }}
+            animate={
+              spec.name === 'fade'
+                ? { opacity: 1 }
+                : spec.name === 'exit'
+                  ? { opacity: 0.15, y: 4 }
+                  : spec.name === 'glide'
+                    ? { x: toggled ? 56 : 0 }
+                    : { x: toggled ? 48 : 0, scale: 1 }
+            }
             transition={transition}
             className="h-6 w-14 rounded-sm bg-primary"
           />
@@ -407,7 +421,7 @@ export function MotionPlaygroundSection(): ReactElement {
       <div>
         <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">Motion System</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Four named transitions from <code className="font-mono text-xs">@/lib/motion</code> govern
+          Six named transitions from <code className="font-mono text-xs">@/lib/motion</code> govern
           every interactive primitive and overlay. Reduced-motion users receive automatic 10ms
           fallbacks.
         </p>

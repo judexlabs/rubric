@@ -14,6 +14,7 @@ import { ASPECT_RATIO_META } from './meta/components/aspect-ratio.ts';
 import { ATTACHMENT_META } from './meta/components/attachment.ts';
 import { AVATAR_META } from './meta/components/avatar.ts';
 import { BADGE_META } from './meta/components/badge.ts';
+import { BANNER_META } from './meta/components/banner.ts';
 import { BREADCRUMB_META } from './meta/components/breadcrumb.ts';
 import { BUBBLE_META } from './meta/components/bubble.ts';
 import { BUTTON_META } from './meta/components/button.ts';
@@ -23,9 +24,11 @@ import { CARD_META } from './meta/components/card.ts';
 import { CAROUSEL_META } from './meta/components/carousel.ts';
 import { CHART_META } from './meta/components/chart.ts';
 import { CHECKBOX_META } from './meta/components/checkbox.ts';
+import { CITATION_META } from './meta/components/citation.ts';
 import { COLLAPSIBLE_META } from './meta/components/collapsible.ts';
 import { COMBOBOX_META } from './meta/components/combobox.ts';
 import { COMMAND_META } from './meta/components/command.ts';
+import { COMPOSER_META } from './meta/components/composer.ts';
 import { CONTEXT_MENU_META } from './meta/components/context-menu.ts';
 import { DATE_PICKER_META } from './meta/components/date-picker.ts';
 import { DIALOG_META } from './meta/components/dialog.ts';
@@ -33,6 +36,7 @@ import { DRAWER_META } from './meta/components/drawer.ts';
 import { DROPDOWN_MENU_META } from './meta/components/dropdown-menu.ts';
 import { EMPTY_META } from './meta/components/empty.ts';
 import { FIELD_META } from './meta/components/field.ts';
+import { FILTER_MENU_META } from './meta/components/filter-menu.ts';
 import { HOVER_CARD_META } from './meta/components/hover-card.ts';
 import { INPUT_META } from './meta/components/input.ts';
 import { INPUT_GROUP_META } from './meta/components/input-group.ts';
@@ -43,8 +47,11 @@ import { LABEL_META } from './meta/components/label.ts';
 import { MARKER_META } from './meta/components/marker.ts';
 import { MENUBAR_META } from './meta/components/menubar.ts';
 import { MESSAGE_META } from './meta/components/message.ts';
+import { MESSAGE_ACTIONS_META } from './meta/components/message-actions.ts';
 import { MESSAGE_SCROLLER_META } from './meta/components/message-scroller.ts';
+import { MODEL_PICKER_META } from './meta/components/model-picker.ts';
 import { NAVIGATION_MENU_META } from './meta/components/navigation-menu.ts';
+import { NUMBER_FIELD_META } from './meta/components/number-field.ts';
 import { PAGINATION_META } from './meta/components/pagination.ts';
 import { POPOVER_META } from './meta/components/popover.ts';
 import { PROGRESS_META } from './meta/components/progress.ts';
@@ -52,19 +59,24 @@ import { QUESTIONNAIRE_META } from './meta/components/questionnaire.ts';
 import { RADIO_GROUP_META } from './meta/components/radio-group.ts';
 import { RESIZABLE_META } from './meta/components/resizable.ts';
 import { SCROLL_AREA_META } from './meta/components/scroll-area.ts';
+import { SEGMENTED_CONTROL_META } from './meta/components/segmented-control.ts';
 import { SELECT_META } from './meta/components/select.ts';
 import { SEPARATOR_META } from './meta/components/separator.ts';
 import { SHEET_META } from './meta/components/sheet.ts';
 import { SKELETON_META } from './meta/components/skeleton.ts';
 import { SLIDER_META } from './meta/components/slider.ts';
 import { SPINNER_META } from './meta/components/spinner.ts';
+import { STATUS_PILL_META } from './meta/components/status-pill.ts';
+import { STEPPER_META } from './meta/components/stepper.ts';
 import { SWITCH_META } from './meta/components/switch.ts';
 import { TABLE_META } from './meta/components/table.ts';
 import { TABS_META } from './meta/components/tabs.ts';
 import { TEXTAREA_META } from './meta/components/textarea.ts';
+import { THINKING_META } from './meta/components/thinking.ts';
 import { TOAST_META } from './meta/components/toast.ts';
 import { TOGGLE_META } from './meta/components/toggle.ts';
 import { TOGGLE_GROUP_META } from './meta/components/toggle-group.ts';
+import { TOOL_CALL_META } from './meta/components/tool-call.ts';
 import { TOOLTIP_META } from './meta/components/tooltip.ts';
 import { TRACE_META } from './meta/components/trace.ts';
 
@@ -98,6 +110,7 @@ const RAW_COMPONENT_METAS: readonly CatalogItemMeta[] = [
   BUTTON_GROUP_META,
   BADGE_META,
   ALERT_META,
+  BANNER_META,
   EMPTY_META,
   SKELETON_META,
   SPINNER_META,
@@ -112,6 +125,8 @@ const RAW_COMPONENT_METAS: readonly CatalogItemMeta[] = [
   INPUT_GROUP_META,
   INPUT_OTP_META,
   TEXTAREA_META,
+  NUMBER_FIELD_META,
+  FILTER_MENU_META,
   SELECT_META,
   COMBOBOX_META,
   CHECKBOX_META,
@@ -131,6 +146,8 @@ const RAW_COMPONENT_METAS: readonly CatalogItemMeta[] = [
   TABLE_META,
   SCROLL_AREA_META,
   TABS_META,
+  SEGMENTED_CONTROL_META,
+  STEPPER_META,
   ACCORDION_META,
   BREADCRUMB_META,
   MENUBAR_META,
@@ -149,10 +166,17 @@ const RAW_COMPONENT_METAS: readonly CatalogItemMeta[] = [
   TOOLTIP_META,
   ATTACHMENT_META,
   BUBBLE_META,
+  CITATION_META,
+  COMPOSER_META,
   MARKER_META,
   MESSAGE_META,
+  MESSAGE_ACTIONS_META,
   MESSAGE_SCROLLER_META,
+  MODEL_PICKER_META,
   QUESTIONNAIRE_META,
+  STATUS_PILL_META,
+  THINKING_META,
+  TOOL_CALL_META,
   TRACE_META,
 ];
 

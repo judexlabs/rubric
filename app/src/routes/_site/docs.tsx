@@ -458,7 +458,7 @@ export function DocsGuideView({ activeHash, renderLink }: DocsGuideViewProps): R
         />
         <DocsCard
           title="Components"
-          description="Browse 60 Layer 1 UI primitives with live previews and accessibility tables."
+          description="Browse 72 Layer 1 UI primitives with live previews and accessibility tables."
           href="/components"
           icon={<ComponentIcon aria-hidden="true" />}
         />

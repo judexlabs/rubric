@@ -228,6 +228,7 @@ export function renderLlmsTxt(): string {
     '- `@rubric/theme-paper` (`registry:theme`): Optional warm Paper light & Obsidian dark theme override with neutral ink `--primary` and vermilion `--destructive`.',
     '- `@rubric/utils` (`registry:lib`): `cn(...inputs)` class-merging utility (`clsx` + `tailwind-merge`).',
     '- `@rubric/motion` (`registry:lib`): `RUBRIC_MOTION`, `useRubricTransition`, `useControllableOpen`, `OverlayOpenProvider`, `useOverlayOpen`, `RubricMotionProvider`.',
+    '- `@rubric/motion-primitives` (`registry:lib`): `HoverGlide`, `HoverGlideSurface`, `useHoverGlide`, `SwapIcon`, `TextSwap`, `RollingNumber`, `AutoHeight`, `getStaggerDelay`.',
     '- `@rubric/icon-motion` (`registry:lib`): `useIconMotion`, `AnimatedIconHandle`, `AnimatedIconProps`, `IconMotionTrigger`, `UseIconMotionOptions`.',
     '- `@rubric/theme` (`registry:lib`): `ThemeProvider`, `useTheme`, `readThemePreference`, `writeThemePreference`, `resolveIsDark`, `ThemePreference`.',
     '- `@rubric/use-mobile` (`registry:lib`): SSR-safe `useIsMobile` hook built on `useSyncExternalStore` and `matchMedia`.',

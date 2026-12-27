@@ -1594,7 +1594,7 @@
       "name": "command",
       "type": "registry:ui",
       "title": "Command",
-      "description": "Zero-dependency command palette built on Base UI Autocomplete and Rubric Dialog.",
+      "description": "Command palette built on Base UI Autocomplete, Rubric Dialog, and HoverGlide.",
       "dependencies": ["@base-ui/react", "lucide-react"],
       "registryDependencies": ["@rubric/utils", "@rubric/dialog", "@rubric/motion-primitives"],
       "files": [
@@ -1806,6 +1806,202 @@
       ]
     },
     {
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "Number Field",
+      "description": "Scrubbable numeric input with increment/decrement steppers, prefix/suffix slots, and tabular numerals built on Base UI NumberField.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/number-field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented Control",
+      "description": "Single-choice segmented switcher with a shared-layout spring indicator built on Base UI RadioGroup and Motion.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/segmented-control.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "banner",
+      "type": "registry:ui",
+      "title": "Banner",
+      "description": "Dismissible inline status and alert banner with AutoHeight collapse and optional undo strip.",
+      "dependencies": ["class-variance-authority", "lucide-react", "motion"],
+      "registryDependencies": [
+        "@rubric/utils",
+        "@rubric/motion",
+        "@rubric/motion-primitives",
+        "@rubric/button"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/banner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Horizontal or vertical multi-step progression indicator with linear gating, animated progress rails, and SwapIcon checkmarks.",
+      "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/motion-primitives"],
+      "files": [
+        {
+          "path": "registry/default/ui/stepper.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "filter-menu",
+      "type": "registry:ui",
+      "title": "Filter Menu",
+      "description": "Two-step drill-down filter menu with HoverGlide option highlighting, negation chips, and rolling active counts.",
+      "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "@rubric/utils",
+        "@rubric/motion",
+        "@rubric/motion-primitives",
+        "@rubric/button",
+        "@rubric/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/filter-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "composer",
+      "type": "registry:ui",
+      "title": "Composer",
+      "description": "Auto-growing conversational prompt composer with attachment slot, keyboard submission, and idle/busy SwapIcon action.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion-primitives", "@rubric/button"],
+      "files": [
+        {
+          "path": "registry/default/ui/composer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "status-pill",
+      "type": "registry:ui",
+      "title": "Status Pill",
+      "description": "Live AI task status pill and progress bar with shimmer labels, pure-CSS ambient glyphs, and reduced-motion fallbacks.",
+      "dependencies": ["class-variance-authority", "lucide-react", "motion"],
+      "registryDependencies": [
+        "@rubric/utils",
+        "@rubric/motion",
+        "@rubric/motion-primitives",
+        "@rubric/button"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/status-pill.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "thinking",
+      "type": "registry:ui",
+      "title": "Thinking",
+      "description": "Collapsible AI reasoning disclosure with shimmer streaming state, rolling elapsed timer, and auto-collapse when done.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@rubric/utils", "@rubric/collapsible", "@rubric/motion-primitives"],
+      "files": [
+        {
+          "path": "registry/default/ui/thinking.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:ui",
+      "title": "Tool Call",
+      "description": "Expandable tool invocation card with animated status glyphs, monospace call metadata, and scrollable I/O sections.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@rubric/utils", "@rubric/collapsible", "@rubric/motion-primitives"],
+      "files": [
+        {
+          "path": "registry/default/ui/tool-call.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "citation",
+      "type": "registry:ui",
+      "title": "Citation",
+      "description": "Inline citation markers and grouped source stacks with hover/tap popovers and HoverGlide item selection.",
+      "dependencies": [],
+      "registryDependencies": ["@rubric/utils", "@rubric/popover", "@rubric/motion-primitives"],
+      "files": [
+        {
+          "path": "registry/default/ui/citation.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-actions",
+      "type": "registry:ui",
+      "title": "Message Actions",
+      "description": "Roving-focus AI message toolbar with clipboard copy status, rolling version switcher, and feedback reason popover.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": [
+        "@rubric/utils",
+        "@rubric/button",
+        "@rubric/popover",
+        "@rubric/motion-primitives"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/message-actions.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "model-picker",
+      "type": "registry:ui",
+      "title": "Model Picker",
+      "description": "Model selector popover with HoverGlide listbox navigation, discrete capability meters, status indicators, and effort switcher.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "@rubric/utils",
+        "@rubric/motion",
+        "@rubric/button",
+        "@rubric/popover",
+        "@rubric/segmented-control",
+        "@rubric/motion-primitives"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/model-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "callout",
       "type": "registry:block",
       "title": "Callout",
@@ -1825,13 +2021,8 @@
       "type": "registry:block",
       "title": "Copy Button",
       "description": "Accessible clipboard button with animated Copy/Check icon morph and re-announced polite live status.",
-      "dependencies": ["lucide-react", "motion"],
-      "registryDependencies": [
-        "@rubric/utils",
-        "@rubric/motion",
-        "@rubric/motion-primitives",
-        "@rubric/button"
-      ],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion-primitives", "@rubric/button"],
       "files": [
         {
           "path": "registry/default/blocks/docs/copy-button.tsx",

@@ -77,7 +77,7 @@ export const Route = createFileRoute('/_site/components/')({
       {
         name: 'description',
         content:
-          'Browse 60 standalone Layer 1 UI primitives built on @base-ui/react, Motion, and pure neutral OKLCH tokens across six functional groups.',
+          'Browse 72 standalone Layer 1 UI primitives built on @base-ui/react, Motion, and pure neutral OKLCH tokens across six functional groups.',
       },
     ],
     links: [
