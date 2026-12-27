@@ -219,6 +219,32 @@ describe('SegmentedControl', () => {
     const verticalGroup = screen.getByRole('radiogroup', { name: 'Direction' });
     expect(verticalGroup.dataset['orientation']).toBe('vertical');
   });
+
+  it('scopes flex-1 to horizontal fullWidth items only', () => {
+    render(
+      <div>
+        <SegmentedControl aria-label="Horizontal full" fullWidth defaultValue="a">
+          <SegmentedControlItem value="a">Alpha</SegmentedControlItem>
+          <SegmentedControlItem value="b">Beta</SegmentedControlItem>
+        </SegmentedControl>
+        <SegmentedControl
+          aria-label="Vertical full"
+          orientation="vertical"
+          fullWidth
+          defaultValue="x"
+        >
+          <SegmentedControlItem value="x">X-ray</SegmentedControlItem>
+          <SegmentedControlItem value="y">Yankee</SegmentedControlItem>
+        </SegmentedControl>
+      </div>,
+    );
+
+    const alpha = screen.getByRole('radio', { name: 'Alpha' });
+    const xray = screen.getByRole('radio', { name: 'X-ray' });
+    expect(alpha.className.split(/\s+/)).toContain('flex-1');
+    expect(xray.className.split(/\s+/)).not.toContain('flex-1');
+    expect(xray.className.split(/\s+/)).toContain('w-full');
+  });
 });
 
 describe('Banner', () => {
@@ -342,5 +368,69 @@ describe('Banner', () => {
     await waitFor(() => {
       expect(screen.queryByText('Notice dismissed.')).toBeNull();
     });
+  });
+
+  it('does not render undo strip on initial closed mount or controlled close without dismiss', async () => {
+    const user = userEvent.setup();
+
+    function ControlledBanner(): ReactElement {
+      const [open, setOpen] = useState(true);
+      return (
+        <div>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(true);
+            }}
+          >
+            Reopen
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+            }}
+          >
+            Hide externally
+          </button>
+          <Banner open={open} onOpenChange={setOpen} undoLabel="Undo">
+            <BannerContent>
+              <BannerTitle>Controlled banner</BannerTitle>
+            </BannerContent>
+            <BannerDismiss />
+          </Banner>
+        </div>
+      );
+    }
+
+    render(
+      <RubricMotionProvider>
+        <div>
+          <Banner defaultOpen={false} undoLabel="Undo" />
+          <Banner open={false} undoLabel="Undo" />
+          <ControlledBanner />
+        </div>
+      </RubricMotionProvider>,
+    );
+
+    expect(screen.queryByText('Banner dismissed.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Dismiss banner' }));
+    await waitFor(() => {
+      expect(screen.getByText('Banner dismissed.')).toBeTruthy();
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Reopen' }));
+    await waitFor(() => {
+      expect(screen.getByText('Controlled banner')).toBeTruthy();
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Hide externally' }));
+    await waitFor(() => {
+      expect(screen.queryByText('Controlled banner')).toBeNull();
+    });
+    expect(screen.queryByText('Banner dismissed.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   });
 });

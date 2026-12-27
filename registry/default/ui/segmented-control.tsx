@@ -64,7 +64,7 @@ const segmentedControlItemVariants = cva(
           "h-[calc(var(--control-h-md)-4px)] px-2.5 text-sm [&_svg:not([class*='size-'])]:size-4",
       },
       fullWidth: {
-        true: 'flex-1',
+        true: '',
         false: '',
       },
       orientation: {
@@ -72,6 +72,13 @@ const segmentedControlItemVariants = cva(
         vertical: 'w-full',
       },
     },
+    compoundVariants: [
+      {
+        orientation: 'horizontal',
+        fullWidth: true,
+        class: 'flex-1',
+      },
+    ],
     defaultVariants: {
       size: 'default',
       fullWidth: false,

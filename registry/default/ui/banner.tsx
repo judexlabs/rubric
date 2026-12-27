@@ -69,7 +69,14 @@ export function Banner({
   ...props
 }: BannerProps): ReactElement {
   const [isOpen, setOpen] = useControllableOpen({ open, defaultOpen, onOpenChange });
-  const [undoDismissed, setUndoDismissed] = useState(false);
+  const [wasDismissed, setWasDismissed] = useState(false);
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  if (prevIsOpen !== isOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setWasDismissed(false);
+    }
+  }
   const enterTransition = useRubricTransition(RUBRIC_MOTION.fade);
   const exitTransition = useRubricTransition(RUBRIC_MOTION.exit);
   const resolvedVariant = variant ?? 'default';
@@ -78,22 +85,22 @@ export function Banner({
     (resolvedVariant === 'destructive' || resolvedVariant === 'warning' ? 'alert' : 'status');
 
   const dismiss = useCallback((): void => {
-    setUndoDismissed(false);
+    setWasDismissed(true);
     setOpen(false);
   }, [setOpen]);
 
   const restore = useCallback((): void => {
-    setUndoDismissed(false);
+    setWasDismissed(false);
     setOpen(true);
     onUndo?.();
   }, [onUndo, setOpen]);
 
   const closeUndo = useCallback((): void => {
-    setUndoDismissed(true);
+    setWasDismissed(false);
   }, []);
 
   const contextValue = useMemo<BannerContextValue>(() => ({ dismiss }), [dismiss]);
-  const showUndoStrip = !isOpen && undoLabel !== undefined && !undoDismissed;
+  const showUndoStrip = !isOpen && undoLabel !== undefined && wasDismissed;
 
   return (
     <AutoHeight>
