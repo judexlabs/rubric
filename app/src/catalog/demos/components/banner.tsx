@@ -1,5 +1,5 @@
 import { AlertTriangleIcon, CheckCircle2Icon, InfoIcon, XCircleIcon } from 'lucide-react';
-import { useState, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import {
   Banner,
   BannerActions,
@@ -9,20 +9,11 @@ import {
   BannerIcon,
   BannerTitle,
 } from '@/components/ui/banner';
-import { Button } from '@/components/ui/button';
 
 function BannerDefaultDemo(): ReactElement {
-  const [open, setOpen] = useState(true);
-
   return (
     <div className="w-full max-w-xl overflow-hidden rounded-lg border border-border">
-      <Banner
-        open={open}
-        onOpenChange={setOpen}
-        undoLabel="Undo"
-        dismissedLabel="Maintenance notice hidden."
-        className="border-b-0"
-      >
+      <Banner undoLabel="Undo" dismissedLabel="Maintenance notice hidden." className="border-b-0">
         <BannerIcon>
           <InfoIcon />
         </BannerIcon>
@@ -31,9 +22,9 @@ function BannerDefaultDemo(): ReactElement {
           <BannerDescription>Registry snapshots rebuild tonight at 02:00 UTC.</BannerDescription>
         </BannerContent>
         <BannerActions>
-          <Button type="button" variant="outline" size="xs" onClick={() => setOpen(false)}>
+          <BannerDismiss variant="outline" size="xs" aria-label="Acknowledge notice">
             Acknowledge
-          </Button>
+          </BannerDismiss>
           <BannerDismiss />
         </BannerActions>
       </Banner>

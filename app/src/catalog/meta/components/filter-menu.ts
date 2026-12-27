@@ -63,9 +63,8 @@ export function FilterMenuExample() {
     },
     {
       id: 'standalone-chip',
-      title: 'Custom Operator Labels',
-      description:
-        'Customize positive and negative operator labels per field or render standalone chips.',
+      title: 'Standalone Negation Chips',
+      description: 'Render standalone filter chips outside FilterMenu using default operators.',
       code: `import { FilterMenuChip } from '@/components/ui/filter-menu';
 
 export function FilterChipExample() {
