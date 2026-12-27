@@ -13,6 +13,8 @@ import {
   type CSSProperties,
   type HTMLAttributes,
   type ReactElement,
+  type Ref,
+  type RefCallback,
   type RefObject,
 } from 'react';
 import {
@@ -22,6 +24,7 @@ import {
   useOverlayOpen,
   useRubricTransition,
 } from '@/lib/motion';
+import { HoverGlideSurface, useHoverGlide } from '@/lib/motion-primitives/hover-glide';
 import { cn } from '@/lib/utils';
 
 const ContextMenuActionsContext =
@@ -31,13 +34,25 @@ const MENU_CONTENT_CLASS =
   'min-w-40 max-w-[var(--available-width)] max-h-[var(--available-height)] overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none origin-[var(--transform-origin)] data-[closed]:pointer-events-none';
 
 const MENU_ITEM_CLASS = [
-  'relative flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none',
+  'relative z-10 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none',
   'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground',
+  'group-data-[hover-glide=true]/glide:data-[highlighted]:bg-transparent',
   'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
   'data-[inset]:pl-8',
   'data-[variant=destructive]:text-destructive data-[variant=destructive]:data-[highlighted]:bg-destructive/10',
+  'group-data-[hover-glide=true]/glide:data-[variant=destructive]:data-[highlighted]:bg-destructive/10',
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 ].join(' ');
+
+function assignRef<T>(target: Ref<T> | undefined, value: T | null): (() => void) | void {
+  if (typeof target === 'function') {
+    return target(value);
+  }
+  if (target !== undefined && target !== null) {
+    target.current = value;
+  }
+  return undefined;
+}
 
 function isPositionedStyle(style: CSSProperties | undefined): style is CSSProperties {
   if (style === undefined) {
@@ -126,6 +141,33 @@ export function ContextMenuContent({
   const { open } = useOverlayOpen();
   const actionsRef = useContext(ContextMenuActionsContext);
   const snappyTransition = useRubricTransition(RUBRIC_MOTION.snappy);
+  const exitTransition = useRubricTransition(RUBRIC_MOTION.exit);
+  const {
+    ref: glideRef,
+    containerProps: glideContainerProps,
+    surfaceProps: glideSurfaceProps,
+  } = useHoverGlide();
+  const externalPopupRef = useRef<Ref<HTMLDivElement> | undefined>(undefined);
+  const mergedPopupRef = useCallback<RefCallback<HTMLDivElement>>(
+    (node) => {
+      const cleanupGlide = assignRef(glideRef, node);
+      const targetRef = externalPopupRef.current;
+      const cleanupExternal = assignRef(targetRef, node);
+      return () => {
+        if (typeof cleanupExternal === 'function') {
+          cleanupExternal();
+        } else {
+          assignRef(targetRef, null);
+        }
+        if (typeof cleanupGlide === 'function') {
+          cleanupGlide();
+        } else {
+          assignRef(glideRef, null);
+        }
+      };
+    },
+    [glideRef],
+  );
   const lastPositionStyleRef = useRef<CSSProperties | null>(null);
   const openRef = useRef(open);
   openRef.current = open;
@@ -138,8 +180,8 @@ export function ContextMenuContent({
 
   const resolvedClassName: ContextMenuPrimitive.Popup.Props['className'] =
     typeof className === 'function'
-      ? (state) => cn(MENU_CONTENT_CLASS, className(state))
-      : cn(MENU_CONTENT_CLASS, className);
+      ? (state) => cn(MENU_CONTENT_CLASS, 'group/glide relative isolate', className(state))
+      : cn(MENU_CONTENT_CLASS, 'group/glide relative isolate', className);
 
   return (
     <AnimatePresence onExitComplete={handleExitComplete}>
@@ -165,15 +207,27 @@ export function ContextMenuContent({
             <ContextMenuPrimitive.Popup
               data-slot="context-menu-content"
               className={resolvedClassName}
-              render={(popupProps) => (
-                <motion.div
-                  {...omitMotionConflicts(popupProps)}
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={snappyTransition}
-                />
-              )}
+              render={(popupProps) => {
+                const {
+                  ref: popupRef,
+                  children: popupChildren,
+                  ...restPopupProps
+                } = popupProps as HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> };
+                externalPopupRef.current = popupRef;
+                return (
+                  <motion.div
+                    ref={mergedPopupRef}
+                    {...omitMotionConflicts(restPopupProps)}
+                    {...glideContainerProps}
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1, transition: snappyTransition }}
+                    exit={{ opacity: 0, scale: 0.96, transition: exitTransition }}
+                  >
+                    <HoverGlideSurface {...glideSurfaceProps} />
+                    {popupChildren}
+                  </motion.div>
+                );
+              }}
               {...props}
             />
           </ContextMenuPrimitive.Positioner>

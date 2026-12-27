@@ -86,6 +86,8 @@ describe('CopyButton', () => {
 
     const button = screen.getByRole('button', { name: 'Copy code' });
     const status = screen.getByRole('status');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(button.querySelector('[data-slot="swap-icon"]')).not.toBeNull();
 
     await user.click(button);
     await waitFor(() => {
@@ -122,6 +124,8 @@ describe('CopyButton', () => {
 
     const button = screen.getByRole('button', { name: 'Copy code' });
     const status = screen.getByRole('status');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(button.querySelector('[data-slot="swap-icon"]')).not.toBeNull();
 
     await user.click(button);
     await waitFor(() => {

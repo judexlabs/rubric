@@ -9,19 +9,29 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
+export interface DatePickerPreset {
+  readonly label: string;
+  readonly value: Date;
+}
+
 export interface DatePickerProps {
   readonly value?: Date;
   readonly defaultValue?: Date;
   readonly onValueChange?: (date: Date | undefined) => void;
+  readonly presets?: readonly DatePickerPreset[];
   readonly placeholder?: string;
   readonly disabled?: boolean;
   readonly className?: string;
 }
 
+const PRESET_LIST_CLASS =
+  'flex flex-row flex-wrap gap-1 border-b border-border p-2 sm:flex-col sm:border-r sm:border-b-0';
+
 export function DatePicker({
   value,
   defaultValue,
   onValueChange,
+  presets,
   placeholder = 'Pick a date',
   disabled = false,
   className,
@@ -29,6 +39,7 @@ export function DatePicker({
   const [internalDate, setInternalDate] = useState<Date | undefined>(defaultValue);
   const [open, setOpen] = useState(false);
   const selected = value !== undefined ? value : internalDate;
+  const hasPresets = presets !== undefined && presets.length > 0;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -51,27 +62,57 @@ export function DatePicker({
         {selected !== undefined ? format(selected, 'PPP') : <span>{placeholder}</span>}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto max-w-none p-0">
-        <Calendar
-          mode="single"
-          defaultMonth={selected}
-          selected={selected}
-          onSelect={(next) => {
-            if (value === undefined) {
-              setInternalDate(next);
-            }
-            onValueChange?.(next);
-            setOpen(false);
-          }}
-        />
+        <div className={cn('flex flex-col', hasPresets && 'sm:flex-row')}>
+          {hasPresets ? (
+            <div data-slot="date-picker-presets" className={PRESET_LIST_CLASS}>
+              {presets.map((preset) => (
+                <Button
+                  key={preset.label}
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="justify-start font-normal"
+                  onClick={() => {
+                    if (value === undefined) {
+                      setInternalDate(preset.value);
+                    }
+                    onValueChange?.(preset.value);
+                    setOpen(false);
+                  }}
+                >
+                  {preset.label}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+          <Calendar
+            mode="single"
+            defaultMonth={selected}
+            selected={selected}
+            onSelect={(next) => {
+              if (value === undefined) {
+                setInternalDate(next);
+              }
+              onValueChange?.(next);
+              setOpen(false);
+            }}
+          />
+        </div>
       </PopoverContent>
     </Popover>
   );
+}
+
+export interface DateRangePreset {
+  readonly label: string;
+  readonly value: DateRange;
 }
 
 export interface DateRangePickerProps {
   readonly value?: DateRange;
   readonly defaultValue?: DateRange;
   readonly onValueChange?: (range: DateRange | undefined) => void;
+  readonly presets?: readonly DateRangePreset[];
   readonly placeholder?: string;
   readonly disabled?: boolean;
   readonly className?: string;
@@ -81,12 +122,14 @@ export function DateRangePicker({
   value,
   defaultValue,
   onValueChange,
+  presets,
   placeholder = 'Pick a date range',
   disabled = false,
   className,
 }: DateRangePickerProps): ReactElement {
   const [internalRange, setInternalRange] = useState<DateRange | undefined>(defaultValue);
   const selected = value !== undefined ? value : internalRange;
+  const hasPresets = presets !== undefined && presets.length > 0;
 
   const label =
     selected?.from !== undefined
@@ -116,18 +159,41 @@ export function DateRangePicker({
         <span className="truncate">{label}</span>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto max-w-[var(--available-width)] p-0">
-        <Calendar
-          mode="range"
-          defaultMonth={selected?.from}
-          selected={selected}
-          onSelect={(next) => {
-            if (value === undefined) {
-              setInternalRange(next);
-            }
-            onValueChange?.(next);
-          }}
-          numberOfMonths={2}
-        />
+        <div className={cn('flex flex-col', hasPresets && 'sm:flex-row')}>
+          {hasPresets ? (
+            <div data-slot="date-range-picker-presets" className={PRESET_LIST_CLASS}>
+              {presets.map((preset) => (
+                <Button
+                  key={preset.label}
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="justify-start font-normal"
+                  onClick={() => {
+                    if (value === undefined) {
+                      setInternalRange(preset.value);
+                    }
+                    onValueChange?.(preset.value);
+                  }}
+                >
+                  {preset.label}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+          <Calendar
+            mode="range"
+            defaultMonth={selected?.from}
+            selected={selected}
+            onSelect={(next) => {
+              if (value === undefined) {
+                setInternalRange(next);
+              }
+              onValueChange?.(next);
+            }}
+            numberOfMonths={2}
+          />
+        </div>
       </PopoverContent>
     </Popover>
   );

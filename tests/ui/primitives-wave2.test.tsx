@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import {
@@ -15,6 +15,12 @@ import {
   AvatarGroupCount,
 } from '@/components/ui/avatar';
 import { Checkbox, CheckboxGroup } from '@/components/ui/checkbox';
+import {
+  DatePicker,
+  DateRangePicker,
+  type DatePickerPreset,
+  type DateRangePreset,
+} from '@/components/ui/date-picker';
 import {
   Field,
   FieldDescription,
@@ -221,5 +227,59 @@ describe('Wave 2 Base UI form, feedback, and disclosure primitives', () => {
 
     await user.click(second);
     expect(second.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('selects DatePicker and DateRangePicker presets and updates displayed labels', async () => {
+    const user = userEvent.setup();
+    const pickedDates: Array<Date | undefined> = [];
+    const pickedRanges: Array<{ from?: Date; to?: Date } | undefined> = [];
+    const targetDate = new Date(2026, 4, 14);
+    const targetRange = { from: new Date(2026, 4, 10), to: new Date(2026, 4, 16) };
+    const datePresets: readonly DatePickerPreset[] = [{ label: 'Launch day', value: targetDate }];
+    const rangePresets: readonly DateRangePreset[] = [{ label: 'Sprint 1', value: targetRange }];
+
+    render(
+      <RubricMotionProvider>
+        <div>
+          <DatePicker
+            presets={datePresets}
+            onValueChange={(next) => {
+              pickedDates.push(next);
+            }}
+          />
+          <DateRangePicker
+            presets={rangePresets}
+            onValueChange={(next) => {
+              pickedRanges.push(next);
+            }}
+          />
+        </div>
+      </RubricMotionProvider>,
+    );
+
+    const dateTrigger = document.querySelector<HTMLElement>('[data-slot="date-picker-trigger"]');
+    if (dateTrigger === null) {
+      throw new Error('Expected DatePicker trigger.');
+    }
+    await user.click(dateTrigger);
+    await user.click(await screen.findByRole('button', { name: 'Launch day' }));
+
+    expect(pickedDates).toEqual([targetDate]);
+    expect(dateTrigger.textContent).toContain('May 14th, 2026');
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Launch day' })).toBeNull();
+    });
+
+    const rangeTrigger = document.querySelector<HTMLElement>(
+      '[data-slot="date-range-picker-trigger"]',
+    );
+    if (rangeTrigger === null) {
+      throw new Error('Expected DateRangePicker trigger.');
+    }
+    await user.click(rangeTrigger);
+    await user.click(await screen.findByRole('button', { name: 'Sprint 1' }));
+
+    expect(pickedRanges).toEqual([targetRange]);
+    expect(rangeTrigger.textContent).toContain('May 10, 2026 – May 16, 2026');
   });
 });

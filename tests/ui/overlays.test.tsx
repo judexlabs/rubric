@@ -370,6 +370,40 @@ describe('DropdownMenu', () => {
     await user.click(checkboxItem);
     expect(checkedChanges).toEqual([true]);
   });
+
+  it('wires HoverGlide surface and preserves destructive item highlight tint', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DropdownMenu>
+        <DropdownMenuTrigger>More actions</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Duplicate</DropdownMenuItem>
+          <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    const menu = await screen.findByRole('menu');
+    expect(menu.dataset['hoverGlide']).toBe('true');
+    expect(menu.querySelector('[data-slot="hover-glide-surface"]')).not.toBeNull();
+
+    const duplicateItem = screen.getByRole('menuitem', { name: 'Duplicate' });
+    expect(duplicateItem.className).toContain('z-10');
+    expect(duplicateItem.className).toContain(
+      'group-data-[hover-glide=true]/glide:data-[highlighted]:bg-transparent',
+    );
+
+    const deleteItem = screen.getByRole('menuitem', { name: 'Delete' });
+    expect(deleteItem.dataset['variant']).toBe('destructive');
+    expect(deleteItem.className).toContain(
+      'data-[variant=destructive]:data-[highlighted]:bg-destructive/10',
+    );
+    expect(deleteItem.className).toContain(
+      'group-data-[hover-glide=true]/glide:data-[variant=destructive]:data-[highlighted]:bg-destructive/10',
+    );
+  });
 });
 
 describe('Popover and Tooltip', () => {

@@ -4,12 +4,17 @@ import { Autocomplete as AutocompletePrimitive } from '@base-ui/react/autocomple
 import { SearchIcon } from 'lucide-react';
 import {
   createContext,
+  useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   type ComponentProps,
+  type HTMLAttributes,
   type ReactElement,
   type ReactNode,
+  type Ref,
+  type RefCallback,
 } from 'react';
 import {
   Dialog,
@@ -18,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { HoverGlideSurface, useHoverGlide } from '@/lib/motion-primitives/hover-glide';
 import { cn } from '@/lib/utils';
 
 interface CommandFilterContextValue {
@@ -164,17 +170,78 @@ export function CommandInput({
   );
 }
 
+function assignRef<T>(target: Ref<T> | undefined, value: T | null): (() => void) | void {
+  if (typeof target === 'function') {
+    return target(value);
+  }
+  if (target !== undefined && target !== null) {
+    target.current = value;
+  }
+  return undefined;
+}
+
 export function CommandList({
   className,
   ...props
 }: AutocompletePrimitive.List.Props): ReactElement {
+  const {
+    ref: glideRef,
+    containerProps: glideContainerProps,
+    surfaceProps: glideSurfaceProps,
+  } = useHoverGlide();
+  const externalListRef = useRef<Ref<HTMLDivElement> | undefined>(undefined);
+  const mergedListRef = useCallback<RefCallback<HTMLDivElement>>(
+    (node) => {
+      const cleanupGlide = assignRef(glideRef, node);
+      const targetRef = externalListRef.current;
+      const cleanupExternal = assignRef(targetRef, node);
+      return () => {
+        if (typeof cleanupExternal === 'function') {
+          cleanupExternal();
+        } else {
+          assignRef(targetRef, null);
+        }
+        if (typeof cleanupGlide === 'function') {
+          cleanupGlide();
+        } else {
+          assignRef(glideRef, null);
+        }
+      };
+    },
+    [glideRef],
+  );
   const resolvedClassName: AutocompletePrimitive.List.Props['className'] =
     typeof className === 'function'
-      ? (state) => cn('max-h-72 overflow-x-hidden overflow-y-auto p-1', className(state))
-      : cn('max-h-72 overflow-x-hidden overflow-y-auto p-1', className);
+      ? (state) =>
+          cn(
+            'group/glide relative isolate max-h-72 overflow-x-hidden overflow-y-auto p-1',
+            className(state),
+          )
+      : cn(
+          'group/glide relative isolate max-h-72 overflow-x-hidden overflow-y-auto p-1',
+          className,
+        );
 
   return (
-    <AutocompletePrimitive.List data-slot="command-list" className={resolvedClassName} {...props} />
+    <AutocompletePrimitive.List
+      data-slot="command-list"
+      className={resolvedClassName}
+      render={(listProps) => {
+        const {
+          ref: listRef,
+          children: listChildren,
+          ...rest
+        } = listProps as HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> };
+        externalListRef.current = listRef;
+        return (
+          <div ref={mergedListRef} {...rest} {...glideContainerProps}>
+            <HoverGlideSurface {...glideSurfaceProps} />
+            {listChildren}
+          </div>
+        );
+      }}
+      {...props}
+    />
   );
 }
 
@@ -236,8 +303,9 @@ export function CommandItem({
   }
 
   const baseClass = [
-    'relative flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none',
+    'relative z-10 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none',
     'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground',
+    'group-data-[hover-glide=true]/glide:data-[highlighted]:bg-transparent',
     'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   ].join(' ');

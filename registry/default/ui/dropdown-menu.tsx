@@ -13,6 +13,8 @@ import {
   type CSSProperties,
   type HTMLAttributes,
   type ReactElement,
+  type Ref,
+  type RefCallback,
   type RefObject,
 } from 'react';
 import {
@@ -22,6 +24,7 @@ import {
   useOverlayOpen,
   useRubricTransition,
 } from '@/lib/motion';
+import { HoverGlideSurface, useHoverGlide } from '@/lib/motion-primitives/hover-glide';
 import { cn } from '@/lib/utils';
 
 type FloatingSide = 'top' | 'bottom' | 'left' | 'right' | 'inline-start' | 'inline-end';
@@ -29,27 +32,40 @@ type FloatingSide = 'top' | 'bottom' | 'left' | 'right' | 'inline-start' | 'inli
 const MenuActionsContext = createContext<RefObject<MenuPrimitive.Root.Actions | null> | null>(null);
 
 const MENU_CONTENT_CLASS = [
-  'min-w-36 max-w-[var(--available-width)] overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none',
+  'group/glide relative isolate min-w-36 max-w-[var(--available-width)] overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none',
   'max-h-[var(--available-height)] origin-[var(--transform-origin)]',
   'data-[closed]:pointer-events-none',
 ].join(' ');
 
 const MENU_ITEM_CLASS = [
-  'relative flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none',
+  'relative z-10 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none',
   'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground',
+  'group-data-[hover-glide=true]/glide:data-[highlighted]:bg-transparent',
   'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
   'data-[inset]:pl-8',
   'data-[variant=destructive]:text-destructive data-[variant=destructive]:data-[highlighted]:bg-destructive/10 data-[variant=destructive]:data-[highlighted]:text-destructive',
+  'group-data-[hover-glide=true]/glide:data-[variant=destructive]:data-[highlighted]:bg-destructive/10',
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 ].join(' ');
 
 const MENU_INDICATOR_ITEM_CLASS = [
-  'relative flex cursor-pointer items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm outline-none select-none',
+  'relative z-10 flex cursor-pointer items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm outline-none select-none',
   'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground',
+  'group-data-[hover-glide=true]/glide:data-[highlighted]:bg-transparent',
   'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
   'data-[inset]:pl-8',
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 ].join(' ');
+
+function assignRef<T>(target: Ref<T> | undefined, value: T | null): (() => void) | void {
+  if (typeof target === 'function') {
+    return target(value);
+  }
+  if (target !== undefined && target !== null) {
+    target.current = value;
+  }
+  return undefined;
+}
 
 function isPositionedStyle(style: CSSProperties | undefined): style is CSSProperties {
   if (style === undefined) {
@@ -159,6 +175,33 @@ export function DropdownMenuContent({
   const { open } = useOverlayOpen();
   const actionsRef = useContext(MenuActionsContext);
   const snappyTransition = useRubricTransition(RUBRIC_MOTION.snappy);
+  const exitTransition = useRubricTransition(RUBRIC_MOTION.exit);
+  const {
+    ref: glideRef,
+    containerProps: glideContainerProps,
+    surfaceProps: glideSurfaceProps,
+  } = useHoverGlide();
+  const externalPopupRef = useRef<Ref<HTMLDivElement> | undefined>(undefined);
+  const mergedPopupRef = useCallback<RefCallback<HTMLDivElement>>(
+    (node) => {
+      const cleanupGlide = assignRef(glideRef, node);
+      const targetRef = externalPopupRef.current;
+      const cleanupExternal = assignRef(targetRef, node);
+      return () => {
+        if (typeof cleanupExternal === 'function') {
+          cleanupExternal();
+        } else {
+          assignRef(targetRef, null);
+        }
+        if (typeof cleanupGlide === 'function') {
+          cleanupGlide();
+        } else {
+          assignRef(glideRef, null);
+        }
+      };
+    },
+    [glideRef],
+  );
   const lastPositionStyleRef = useRef<CSSProperties | null>(null);
   const openRef = useRef(open);
   openRef.current = open;
@@ -205,14 +248,24 @@ export function DropdownMenuContent({
               className={resolvedClassName}
               render={(popupProps, state) => {
                 const offset = getSideOffset(state.side);
+                const {
+                  ref: popupRef,
+                  children: popupChildren,
+                  ...restPopupProps
+                } = popupProps as HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> };
+                externalPopupRef.current = popupRef;
                 return (
                   <motion.div
-                    {...omitMotionConflicts(popupProps)}
+                    ref={mergedPopupRef}
+                    {...omitMotionConflicts(restPopupProps)}
+                    {...glideContainerProps}
                     initial={{ opacity: 0, scale: 0.96, ...offset }}
-                    animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96, ...offset }}
-                    transition={snappyTransition}
-                  />
+                    animate={{ opacity: 1, scale: 1, x: 0, y: 0, transition: snappyTransition }}
+                    exit={{ opacity: 0, scale: 0.96, ...offset, transition: exitTransition }}
+                  >
+                    <HoverGlideSurface {...glideSurfaceProps} />
+                    {popupChildren}
+                  </motion.div>
                 );
               }}
               {...props}

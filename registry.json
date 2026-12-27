@@ -1166,7 +1166,7 @@
       "title": "Dropdown Menu",
       "description": "Motion-bridged dropdown menu built on Base UI Menu with side-aware micro-offset transitions.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
-      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/motion-primitives"],
       "files": [
         {
           "path": "registry/default/ui/dropdown-menu.tsx",
@@ -1507,7 +1507,7 @@
       "title": "Select",
       "description": "Motion-bridged accessible select menu built on Base UI Select.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
-      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/motion-primitives"],
       "files": [
         {
           "path": "registry/default/ui/select.tsx",
@@ -1521,7 +1521,12 @@
       "title": "Combobox",
       "description": "Filterable single and multi-select chips combobox built on Base UI Combobox.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
-      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/input-group"],
+      "registryDependencies": [
+        "@rubric/utils",
+        "@rubric/motion",
+        "@rubric/motion-primitives",
+        "@rubric/input-group"
+      ],
       "files": [
         {
           "path": "registry/default/ui/combobox.tsx",
@@ -1563,7 +1568,7 @@
       "title": "Context Menu",
       "description": "Right-click menu with submenus, checkboxes, and radio groups built on Base UI ContextMenu.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
-      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/motion-primitives"],
       "files": [
         {
           "path": "registry/default/ui/context-menu.tsx",
@@ -1591,7 +1596,7 @@
       "title": "Command",
       "description": "Zero-dependency command palette built on Base UI Autocomplete and Rubric Dialog.",
       "dependencies": ["@base-ui/react", "lucide-react"],
-      "registryDependencies": ["@rubric/utils", "@rubric/dialog"],
+      "registryDependencies": ["@rubric/utils", "@rubric/dialog", "@rubric/motion-primitives"],
       "files": [
         {
           "path": "registry/default/ui/command.tsx",
@@ -1605,7 +1610,7 @@
       "title": "Menubar",
       "description": "Desktop-style application menu bar built on Base UI Menubar and Menu with Motion popups.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
-      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/motion-primitives"],
       "files": [
         {
           "path": "registry/default/ui/menubar.tsx",
@@ -1821,7 +1826,12 @@
       "title": "Copy Button",
       "description": "Accessible clipboard button with animated Copy/Check icon morph and re-announced polite live status.",
       "dependencies": ["lucide-react", "motion"],
-      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/button"],
+      "registryDependencies": [
+        "@rubric/utils",
+        "@rubric/motion",
+        "@rubric/motion-primitives",
+        "@rubric/button"
+      ],
       "files": [
         {
           "path": "registry/default/blocks/docs/copy-button.tsx",
@@ -1874,6 +1884,7 @@
       "registryDependencies": [
         "@rubric/utils",
         "@rubric/motion",
+        "@rubric/motion-primitives",
         "@rubric/theme",
         "@rubric/code-tokens",
         "@rubric/alert",

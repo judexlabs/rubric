@@ -15,11 +15,16 @@ import {
 import { Button } from '@/components/ui/button';
 import {
   Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
 } from '@/components/ui/combobox';
 import {
   Command,
@@ -104,7 +109,11 @@ describe('Wave 3 overlays and selectors', () => {
     );
 
     await user.click(screen.getByRole('combobox', { name: 'Preset' }));
-    await user.click(await screen.findByRole('option', { name: 'Paper' }));
+    const paperOption = await screen.findByRole('option', { name: 'Paper' });
+    const selectList = document.querySelector<HTMLElement>('[data-slot="select-list"]');
+    expect(selectList?.dataset['hoverGlide']).toBe('true');
+    expect(selectList?.querySelector('[data-slot="hover-glide-surface"]')).not.toBeNull();
+    await user.click(paperOption);
     expect(screen.getByRole('combobox', { name: 'Preset' }).textContent).toContain('Paper');
   });
 
@@ -132,6 +141,69 @@ describe('Wave 3 overlays and selectors', () => {
     await user.click(input);
     await user.type(input, 'Be');
     expect(await screen.findByRole('option', { name: 'Beta' })).toBeDefined();
+    const list = document.querySelector<HTMLElement>('[data-slot="combobox-list"]');
+    expect(list?.dataset['hoverGlide']).toBe('true');
+    expect(list?.querySelector('[data-slot="hover-glide-surface"]')).not.toBeNull();
+  });
+
+  it('removes Combobox multi-select chips synchronously on remove click and Backspace', async () => {
+    const user = userEvent.setup();
+
+    function MultiComboboxHarness() {
+      const anchor = useComboboxAnchor();
+      return (
+        <RubricMotionProvider>
+          <Combobox multiple items={['Alpha', 'Beta', 'Gamma']} defaultValue={['Alpha', 'Beta']}>
+            <ComboboxChips ref={anchor}>
+              <ComboboxValue>
+                {(values: string[]) => (
+                  <>
+                    {values.map((value) => (
+                      <ComboboxChip key={value}>{value}</ComboboxChip>
+                    ))}
+                    <ComboboxChipsInput aria-label="Tags" placeholder="Add tag…" />
+                  </>
+                )}
+              </ComboboxValue>
+            </ComboboxChips>
+            <ComboboxContent anchor={anchor}>
+              <ComboboxEmpty>No matches</ComboboxEmpty>
+              <ComboboxList>
+                {(item: string) => (
+                  <ComboboxItem key={item} value={item}>
+                    {item}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </RubricMotionProvider>
+      );
+    }
+
+    render(<MultiComboboxHarness />);
+
+    const getChips = () =>
+      Array.from(document.querySelectorAll<HTMLElement>('[data-slot="combobox-chip"]')).map(
+        (el) => el.textContent,
+      );
+
+    expect(getChips()).toEqual(['Alpha', 'Beta']);
+
+    const removeButtons = screen.getAllByRole('button', { name: 'Remove item' });
+    const firstRemove = removeButtons[0];
+    if (firstRemove === undefined) {
+      throw new Error('Expected remove button for first chip.');
+    }
+    await user.click(firstRemove);
+    expect(getChips()).toEqual(['Beta']);
+    expect(document.activeElement).not.toBe(document.body);
+
+    const chipsInput = screen.getByLabelText('Tags');
+    await user.click(chipsInput);
+    await user.keyboard('{Backspace}');
+    expect(getChips()).toEqual([]);
+    expect(document.activeElement).toBe(chipsInput);
   });
 
   it('adds and displays a Toast via Base UI toastManager', async () => {
@@ -165,7 +237,11 @@ describe('Wave 3 overlays and selectors', () => {
         </ContextMenu>
       </RubricMotionProvider>,
     );
-    expect(await screen.findByRole('menuitem', { name: 'Inspect' })).toBeDefined();
+    const menuItem = await screen.findByRole('menuitem', { name: 'Inspect' });
+    expect(menuItem).toBeDefined();
+    const contextMenu = document.querySelector<HTMLElement>('[data-slot="context-menu-content"]');
+    expect(contextMenu?.dataset['hoverGlide']).toBe('true');
+    expect(contextMenu?.querySelector('[data-slot="hover-glide-surface"]')).not.toBeNull();
   });
 
   it('opens and closes native Base UI Drawer', async () => {
@@ -214,6 +290,9 @@ describe('Wave 3 overlays and selectors', () => {
     );
 
     const input = screen.getByLabelText('Command search');
+    const commandList = document.querySelector<HTMLElement>('[data-slot="command-list"]');
+    expect(commandList?.dataset['hoverGlide']).toBe('true');
+    expect(commandList?.querySelector('[data-slot="hover-glide-surface"]')).not.toBeNull();
     await user.type(input, 'Theme');
     expect(screen.getByText('Switch Theme')).toBeDefined();
     expect(screen.queryByText('Search Docs')).toBeNull();

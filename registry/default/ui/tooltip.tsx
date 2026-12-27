@@ -149,6 +149,7 @@ export function TooltipContent({
   const { open } = useOverlayOpen();
   const actionsRef = useContext(TooltipActionsContext);
   const snappyTransition = useRubricTransition(RUBRIC_MOTION.snappy);
+  const exitTransition = useRubricTransition(RUBRIC_MOTION.exit);
   const lastPositionStyleRef = useRef<CSSProperties | null>(null);
   const openRef = useRef(open);
   openRef.current = open;
@@ -200,9 +201,8 @@ export function TooltipContent({
                   <motion.div
                     {...omitMotionConflicts(popupProps)}
                     initial={{ opacity: 0, scale: 0.96, ...offset }}
-                    animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96, ...offset }}
-                    transition={snappyTransition}
+                    animate={{ opacity: 1, scale: 1, x: 0, y: 0, transition: snappyTransition }}
+                    exit={{ opacity: 0, scale: 0.96, ...offset, transition: exitTransition }}
                   />
                 );
               }}

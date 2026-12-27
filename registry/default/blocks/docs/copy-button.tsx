@@ -1,10 +1,9 @@
 'use client';
 
 import { AlertCircle, Check, Copy } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { Button, type ButtonProps } from '@/components/ui/button';
-import { RUBRIC_MOTION, useRubricTransition } from '@/lib/motion';
+import { SwapIcon } from '@/lib/motion-primitives/swap';
 import { cn } from '@/lib/utils';
 
 type CopyStatus = 'idle' | 'copied' | 'error';
@@ -51,7 +50,6 @@ export function CopyButton({
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const announceToggleRef = useRef(false);
   const mountedRef = useRef(true);
-  const iconTransition = useRubricTransition(RUBRIC_MOTION.tactile);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -118,24 +116,15 @@ export function CopyButton({
           void handleCopy();
         }}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={status}
-            initial={{ opacity: 0, scale: 0.72 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.72 }}
-            transition={iconTransition}
-            className="inline-flex items-center justify-center"
-          >
-            {status === 'copied' ? (
-              <Check aria-hidden="true" />
-            ) : status === 'error' ? (
-              <AlertCircle aria-hidden="true" />
-            ) : (
-              <Copy aria-hidden="true" />
-            )}
-          </motion.span>
-        </AnimatePresence>
+        <SwapIcon swapKey={status}>
+          {status === 'copied' ? (
+            <Check aria-hidden="true" />
+          ) : status === 'error' ? (
+            <AlertCircle aria-hidden="true" />
+          ) : (
+            <Copy aria-hidden="true" />
+          )}
+        </SwapIcon>
       </Button>
       <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {announcement}

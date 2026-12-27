@@ -37,6 +37,23 @@ export function DateRangePickerExample() {
   return <DateRangePicker value={range} onValueChange={setRange} />;
 }`,
     },
+    {
+      id: 'presets',
+      title: 'With Quick Presets',
+      description: 'Optional preset shortcuts rendered beside the calendar on wider viewports.',
+      code: `import { useState } from 'react';
+import { DatePicker, type DatePickerPreset } from '@/components/ui/date-picker';
+
+const PRESETS: readonly DatePickerPreset[] = [
+  { label: 'Launch day', value: new Date(2026, 4, 14) },
+  { label: 'Follow-up', value: new Date(2026, 4, 21) },
+];
+
+export function DatePickerPresetsExample() {
+  const [date, setDate] = useState<Date | undefined>(new Date(2026, 4, 14));
+  return <DatePicker value={date} onValueChange={setDate} presets={PRESETS} />;
+}`,
+    },
   ],
   apis: [
     {
@@ -53,6 +70,11 @@ export function DateRangePickerExample() {
           name: 'onValueChange',
           type: '(date: Date | undefined) => void',
           description: 'Callback invoked when the selected date changes.',
+        },
+        {
+          name: 'presets',
+          type: 'readonly DatePickerPreset[]',
+          description: 'Optional quick-select date buttons rendered beside or above the calendar.',
         },
         {
           name: 'placeholder',
@@ -76,6 +98,11 @@ export function DateRangePickerExample() {
           name: 'onValueChange',
           type: '(range: DateRange | undefined) => void',
           description: 'Callback invoked when the selected range changes.',
+        },
+        {
+          name: 'presets',
+          type: 'readonly DateRangePreset[]',
+          description: 'Optional quick-select range buttons rendered beside or above the calendar.',
         },
         {
           name: 'placeholder',

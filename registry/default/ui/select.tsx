@@ -21,6 +21,7 @@ import {
   useOverlayOpen,
   useRubricTransition,
 } from '@/lib/motion';
+import { HoverGlideSurface, useHoverGlide } from '@/lib/motion-primitives/hover-glide';
 import { cn } from '@/lib/utils';
 
 type FloatingSide = 'top' | 'bottom' | 'left' | 'right' | 'inline-start' | 'inline-end' | 'none';
@@ -198,6 +199,12 @@ export function SelectContent({
   const { open } = useOverlayOpen();
   const actionsRef = useContext(SelectActionsContext);
   const snappyTransition = useRubricTransition(RUBRIC_MOTION.snappy);
+  const exitTransition = useRubricTransition(RUBRIC_MOTION.exit);
+  const {
+    ref: glideRef,
+    containerProps: glideContainerProps,
+    surfaceProps: glideSurfaceProps,
+  } = useHoverGlide();
   const lastPositionStyleRef = useRef<CSSProperties | null>(null);
   const openRef = useRef(open);
   openRef.current = open;
@@ -248,16 +255,23 @@ export function SelectContent({
                   <motion.div
                     {...omitMotionConflicts(popupProps)}
                     initial={{ opacity: 0, scale: 0.96, ...offset }}
-                    animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96, ...offset }}
-                    transition={snappyTransition}
+                    animate={{ opacity: 1, scale: 1, x: 0, y: 0, transition: snappyTransition }}
+                    exit={{ opacity: 0, scale: 0.96, ...offset, transition: exitTransition }}
                   />
                 );
               }}
               {...props}
             >
               <SelectScrollUpButton />
-              <SelectPrimitive.List data-slot="select-list">{children}</SelectPrimitive.List>
+              <SelectPrimitive.List
+                ref={glideRef}
+                {...glideContainerProps}
+                data-slot="select-list"
+                className="group/glide relative isolate"
+              >
+                <HoverGlideSurface {...glideSurfaceProps} />
+                {children}
+              </SelectPrimitive.List>
               <SelectScrollDownButton />
             </SelectPrimitive.Popup>
           </SelectPrimitive.Positioner>
@@ -287,8 +301,9 @@ export function SelectItem({
   ...props
 }: SelectPrimitive.Item.Props): ReactElement {
   const baseClass = [
-    'relative flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm outline-none select-none',
+    'relative z-10 flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm outline-none select-none',
     'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground',
+    'group-data-[hover-glide=true]/glide:data-[highlighted]:bg-transparent',
     'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
   ].join(' ');
   const resolvedClassName: SelectPrimitive.Item.Props['className'] =

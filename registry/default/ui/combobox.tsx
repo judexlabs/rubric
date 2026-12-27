@@ -12,6 +12,8 @@ import {
   type CSSProperties,
   type HTMLAttributes,
   type ReactElement,
+  type Ref,
+  type RefCallback,
   type RefObject,
 } from 'react';
 import { InputGroup, InputGroupAddon, InputGroupButton } from '@/components/ui/input-group';
@@ -22,6 +24,7 @@ import {
   useOverlayOpen,
   useRubricTransition,
 } from '@/lib/motion';
+import { HoverGlideSurface, useHoverGlide } from '@/lib/motion-primitives/hover-glide';
 import { cn } from '@/lib/utils';
 
 type FloatingSide = 'top' | 'bottom' | 'left' | 'right' | 'inline-start' | 'inline-end' | 'none';
@@ -34,28 +37,45 @@ const POPUP_CLASS = [
   'origin-[var(--transform-origin)] data-[closed]:pointer-events-none',
 ].join(' ');
 
+const SIDE_OFFSETS: Record<FloatingSide, { readonly x?: number; readonly y?: number }> = {
+  top: { y: 4 },
+  bottom: { y: -4 },
+  left: { x: 4 },
+  'inline-start': { x: 4 },
+  right: { x: -4 },
+  'inline-end': { x: -4 },
+  none: {},
+};
+
 function isPositionedStyle(style: CSSProperties | undefined): style is CSSProperties {
-  if (style === undefined) {
-    return false;
-  }
-  return !(style.top === '0px' && style.left === '0px' && style.transform === undefined);
+  return (
+    style !== undefined &&
+    !(style.top === '0px' && style.left === '0px' && style.transform === undefined)
+  );
 }
 
 function getSideOffset(side: FloatingSide): { readonly x?: number; readonly y?: number } {
-  switch (side) {
-    case 'top':
-      return { y: 4 };
-    case 'bottom':
-      return { y: -4 };
-    case 'left':
-    case 'inline-start':
-      return { x: 4 };
-    case 'right':
-    case 'inline-end':
-      return { x: -4 };
-    case 'none':
-      return {};
-  }
+  return SIDE_OFFSETS[side];
+}
+
+function assignRef<T>(target: Ref<T> | undefined, value: T | null): (() => void) | void {
+  if (typeof target === 'function') return target(value);
+  if (target !== undefined && target !== null) target.current = value;
+  return undefined;
+}
+
+function detachRef<T>(target: Ref<T> | undefined, cleanup: (() => void) | void): void {
+  if (typeof cleanup === 'function') cleanup();
+  else assignRef(target, null);
+}
+
+function mergeClassName<S>(
+  base: string,
+  className: string | ((state: S) => string | undefined) | undefined,
+): string | ((state: S) => string | undefined) {
+  return typeof className === 'function'
+    ? (state) => cn(base, className(state))
+    : cn(base, className);
 }
 
 function omitMotionConflicts(
@@ -219,6 +239,7 @@ export function ComboboxContent({
   const { open } = useOverlayOpen();
   const actionsRef = useContext(ComboboxActionsContext);
   const snappyTransition = useRubricTransition(RUBRIC_MOTION.snappy);
+  const exitTransition = useRubricTransition(RUBRIC_MOTION.exit);
   const lastPositionStyleRef = useRef<CSSProperties | null>(null);
   const openRef = useRef(open);
   openRef.current = open;
@@ -269,9 +290,8 @@ export function ComboboxContent({
                   <motion.div
                     {...omitMotionConflicts(popupProps)}
                     initial={{ opacity: 0, scale: 0.96, ...offset }}
-                    animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96, ...offset }}
-                    transition={snappyTransition}
+                    animate={{ opacity: 1, scale: 1, x: 0, y: 0, transition: snappyTransition }}
+                    exit={{ opacity: 0, scale: 0.96, ...offset, transition: exitTransition }}
                   />
                 );
               }}
@@ -285,13 +305,45 @@ export function ComboboxContent({
 }
 
 export function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props): ReactElement {
+  const { ref: glideRef, containerProps, surfaceProps } = useHoverGlide();
+  const externalListRef = useRef<Ref<HTMLDivElement> | undefined>(undefined);
+  const mergedListRef = useCallback<RefCallback<HTMLDivElement>>(
+    (node) => {
+      const cleanupGlide = assignRef(glideRef, node);
+      const targetRef = externalListRef.current;
+      const cleanupExternal = assignRef(targetRef, node);
+      return () => {
+        detachRef(targetRef, cleanupExternal);
+        detachRef(glideRef, cleanupGlide);
+      };
+    },
+    [glideRef],
+  );
   const resolvedClassName: ComboboxPrimitive.List.Props['className'] =
     typeof className === 'function'
-      ? (state) => cn('flex flex-col gap-0.5', className(state))
-      : cn('flex flex-col gap-0.5', className);
+      ? (state) => cn('group/glide relative isolate flex flex-col gap-0.5', className(state))
+      : cn('group/glide relative isolate flex flex-col gap-0.5', className);
 
   return (
-    <ComboboxPrimitive.List data-slot="combobox-list" className={resolvedClassName} {...props} />
+    <ComboboxPrimitive.List
+      data-slot="combobox-list"
+      className={resolvedClassName}
+      render={(listProps) => {
+        const {
+          ref: listRef,
+          children: listChildren,
+          ...rest
+        } = listProps as HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> };
+        externalListRef.current = listRef;
+        return (
+          <div ref={mergedListRef} {...rest} {...containerProps}>
+            <HoverGlideSurface {...surfaceProps} />
+            {listChildren}
+          </div>
+        );
+      }}
+      {...props}
+    />
   );
 }
 
@@ -301,7 +353,7 @@ export function ComboboxItem({
   ...props
 }: ComboboxPrimitive.Item.Props): ReactElement {
   const baseClass =
-    'relative flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm outline-none select-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50';
+    'relative z-10 flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm outline-none select-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground group-data-[hover-glide=true]/glide:data-[highlighted]:bg-transparent data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50';
   const resolvedClassName: ComboboxPrimitive.Item.Props['className'] =
     typeof className === 'function'
       ? (state) => cn(baseClass, className(state))
@@ -327,15 +379,10 @@ export function ComboboxLabel({
   className,
   ...props
 }: ComboboxPrimitive.GroupLabel.Props): ReactElement {
-  const resolvedClassName: ComboboxPrimitive.GroupLabel.Props['className'] =
-    typeof className === 'function'
-      ? (state) => cn('px-2 py-1.5 text-xs font-medium text-muted-foreground', className(state))
-      : cn('px-2 py-1.5 text-xs font-medium text-muted-foreground', className);
-
   return (
     <ComboboxPrimitive.GroupLabel
       data-slot="combobox-label"
-      className={resolvedClassName}
+      className={mergeClassName('px-2 py-1.5 text-xs font-medium text-muted-foreground', className)}
       {...props}
     />
   );
@@ -349,14 +396,15 @@ export function ComboboxEmpty({
   className,
   ...props
 }: ComboboxPrimitive.Empty.Props): ReactElement {
-  const resolvedClassName: ComboboxPrimitive.Empty.Props['className'] =
-    typeof className === 'function'
-      ? (state) =>
-          cn('py-4 text-center text-sm text-muted-foreground empty:hidden', className(state))
-      : cn('py-4 text-center text-sm text-muted-foreground empty:hidden', className);
-
   return (
-    <ComboboxPrimitive.Empty data-slot="combobox-empty" className={resolvedClassName} {...props} />
+    <ComboboxPrimitive.Empty
+      data-slot="combobox-empty"
+      className={mergeClassName(
+        'py-4 text-center text-sm text-muted-foreground empty:hidden',
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -364,15 +412,10 @@ export function ComboboxSeparator({
   className,
   ...props
 }: ComboboxPrimitive.Separator.Props): ReactElement {
-  const resolvedClassName: ComboboxPrimitive.Separator.Props['className'] =
-    typeof className === 'function'
-      ? (state) => cn('-mx-1 my-1 h-px bg-border', className(state))
-      : cn('-mx-1 my-1 h-px bg-border', className);
-
   return (
     <ComboboxPrimitive.Separator
       data-slot="combobox-separator"
-      className={resolvedClassName}
+      className={mergeClassName('-mx-1 my-1 h-px bg-border', className)}
       {...props}
     />
   );
@@ -384,13 +427,12 @@ export function ComboboxChips({
 }: ComboboxPrimitive.Chips.Props): ReactElement {
   const baseClass =
     'flex min-h-[var(--control-h-md)] w-full flex-wrap items-center gap-1 rounded-md border border-input bg-transparent px-2 py-1 text-sm focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/45';
-  const resolvedClassName: ComboboxPrimitive.Chips.Props['className'] =
-    typeof className === 'function'
-      ? (state) => cn(baseClass, className(state))
-      : cn(baseClass, className);
-
   return (
-    <ComboboxPrimitive.Chips data-slot="combobox-chips" className={resolvedClassName} {...props} />
+    <ComboboxPrimitive.Chips
+      data-slot="combobox-chips"
+      className={mergeClassName(baseClass, className)}
+      {...props}
+    />
   );
 }
 
@@ -399,15 +441,24 @@ export function ComboboxChip({
   children,
   ...props
 }: ComboboxPrimitive.Chip.Props): ReactElement {
+  const snappyTransition = useRubricTransition(RUBRIC_MOTION.snappy);
   const baseClass =
     'inline-flex h-5 items-center gap-1 rounded-sm border border-border bg-secondary px-1.5 text-xs font-medium text-secondary-foreground';
-  const resolvedClassName: ComboboxPrimitive.Chip.Props['className'] =
-    typeof className === 'function'
-      ? (state) => cn(baseClass, className(state))
-      : cn(baseClass, className);
 
   return (
-    <ComboboxPrimitive.Chip data-slot="combobox-chip" className={resolvedClassName} {...props}>
+    <ComboboxPrimitive.Chip
+      data-slot="combobox-chip"
+      className={mergeClassName(baseClass, className)}
+      render={(chipProps) => (
+        <motion.div
+          {...omitMotionConflicts(chipProps)}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={snappyTransition}
+        />
+      )}
+      {...props}
+    >
       {children}
       <ComboboxPrimitive.ChipRemove
         aria-label="Remove item"
@@ -423,22 +474,13 @@ export function ComboboxChipsInput({
   className,
   ...props
 }: ComboboxPrimitive.Input.Props): ReactElement {
-  const resolvedClassName: ComboboxPrimitive.Input.Props['className'] =
-    typeof className === 'function'
-      ? (state) =>
-          cn(
-            'min-w-16 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground',
-            className(state),
-          )
-      : cn(
-          'min-w-16 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground',
-          className,
-        );
-
   return (
     <ComboboxPrimitive.Input
       data-slot="combobox-chip-input"
-      className={resolvedClassName}
+      className={mergeClassName(
+        'min-w-16 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground',
+        className,
+      )}
       {...props}
     />
   );
