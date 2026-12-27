@@ -33,7 +33,7 @@ describe('highlight catalog contract', () => {
       .readdirSync(HIGHLIGHTED_DIR)
       .filter((name) => name.endsWith('.json'))
       .sort();
-    const expectedFiles = expectedSlugs.map((slug) => `${slug}.json`);
+    const expectedFiles = expectedSlugs.map((slug) => `${slug}.json`).sort();
     expect(diskJsonFiles).toEqual(expectedFiles);
 
     for (const item of CATALOG_ITEMS) {

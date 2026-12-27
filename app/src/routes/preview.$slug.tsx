@@ -2,16 +2,18 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, type ReactElement } from 'react';
 import { ThemeProvider, useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
-import { getDemoEntry } from '~/catalog/demos';
+import { getLazyDemoEntry } from '~/catalog/demos/loaders';
+import type { DemoEntry } from '~/catalog/demos/types';
 import { getCatalogItemBySlug } from '~/catalog/index';
 import { parsePreviewSearch, type PreviewSearchState } from '~/lib/theme-init';
 
 interface PreviewCanvasProps {
   readonly slug: string;
   readonly search: PreviewSearchState;
+  readonly demoEntry?: DemoEntry;
 }
 
-function PreviewCanvasInner({ slug, search }: PreviewCanvasProps): ReactElement {
+function PreviewCanvasInner({ slug, search, demoEntry }: PreviewCanvasProps): ReactElement {
   const { setTheme } = useTheme();
 
   useEffect(() => {
@@ -43,7 +45,6 @@ function PreviewCanvasInner({ slug, search }: PreviewCanvasProps): ReactElement 
   }, [search.density]);
 
   const item = getCatalogItemBySlug(slug);
-  const demoEntry = getDemoEntry(slug);
 
   if (item === undefined || demoEntry === undefined) {
     return (
@@ -72,10 +73,10 @@ function PreviewCanvasInner({ slug, search }: PreviewCanvasProps): ReactElement 
   );
 }
 
-export function PreviewCanvas({ slug, search }: PreviewCanvasProps): ReactElement {
+export function PreviewCanvas({ slug, search, demoEntry }: PreviewCanvasProps): ReactElement {
   return (
     <ThemeProvider storage={null} initialTheme={search.theme}>
-      <PreviewCanvasInner slug={slug} search={search} />
+      <PreviewCanvasInner slug={slug} search={search} demoEntry={demoEntry} />
     </ThemeProvider>
   );
 }
@@ -83,8 +84,11 @@ export function PreviewCanvas({ slug, search }: PreviewCanvasProps): ReactElemen
 function PreviewRouteComponent(): ReactElement {
   const { slug } = Route.useParams();
   const search = Route.useSearch();
+  const item = getCatalogItemBySlug(slug);
+  const demoEntry =
+    item !== undefined ? getLazyDemoEntry(item.slug, item.examples.length) : undefined;
 
-  return <PreviewCanvas slug={slug} search={search} />;
+  return <PreviewCanvas slug={slug} search={search} demoEntry={demoEntry} />;
 }
 
 export const Route = createFileRoute('/preview/$slug')({

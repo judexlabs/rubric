@@ -28,6 +28,12 @@ export const COMPONENT_GROUPS: readonly (CatalogGroupSpec & { readonly id: Compo
     description:
       'Motion-bridged dialogs, swipeable sheets, menus, anchored popovers, and tooltips.',
   },
+  {
+    id: 'ai-conversation',
+    label: 'AI & Conversation',
+    description:
+      'Conversational messages, bubbles, attachments, status markers, reasoning traces, streaming scrollers, and questionnaires.',
+  },
 ];
 
 export const BLOCK_SCENES: readonly (CatalogGroupSpec & { readonly id: BlockSceneId })[] = [
@@ -36,5 +42,11 @@ export const BLOCK_SCENES: readonly (CatalogGroupSpec & { readonly id: BlockScen
     label: 'Documentation',
     description:
       'Composable documentation layout, callouts, copy buttons, pre-tokenized code blocks, and live highlighting.',
+  },
+  {
+    id: 'application',
+    label: 'Application',
+    description:
+      'App-shell sidebars and full-featured data tables built on Rubric primitives and TanStack Table.',
   },
 ];

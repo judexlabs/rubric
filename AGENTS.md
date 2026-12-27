@@ -10,10 +10,10 @@ visible. Trademarks and brand marks are reserved (see `NOTICE`).
 ## Repository Layout
 
 - `registry.json` — Canonical registry manifest compiled to `app/public/r/` by `shadcn build`.
-- `registry/default/lib/` — Shared utilities (`utils.ts`, motion presets, theme helpers).
-- `registry/default/ui/` — Layer 1 standalone base components built on `@base-ui/react` and `motion`.
-- `registry/default/blocks/` — Layer 2 composable scene modules (such as `docs/`).
-- `app/` — TanStack Start + React 19 prerendered site (54 HTML routes, 29 `.md` agent mirrors, `/llms.txt`, and static host for `app/public/r/`).
+- `registry/default/lib/` — Shared utilities (`utils.ts`, motion presets, theme helpers, `use-mobile.ts`, syntax highlighting).
+- `registry/default/ui/` — Layer 1 standalone base components (60 items across 6 groups) built on `@base-ui/react`, `motion`, and pure OKLCH tokens.
+- `registry/default/blocks/` — Layer 2 composable scene modules (`docs/`, `sidebar/`, `data-table/`).
+- `app/` — TanStack Start + React 19 prerendered site (140 HTML routes, 72 `.md` agent mirrors, `/llms.txt`, and static host for `app/public/r/`).
 - `scripts/` — Zero-transpiler Node 24+ scripts (`check-registry.ts`, `sync-llms.ts`, `build-static-endpoints.ts`, `check-site.ts`, `smoke-install.ts`).
 - `tests/` — Vitest projects (`ui`, `blocks`, `contracts`, `site`).
 

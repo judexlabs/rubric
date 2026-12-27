@@ -1,5 +1,6 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router';
 import type { ReactElement, ReactNode } from 'react';
+import { getLazyDemoEntry } from '~/catalog/demos/loaders';
 import { loadHighlightBundle } from '~/catalog/highlight-bundles';
 import { getComponentBySlug } from '~/catalog/index';
 import { ItemDetailView } from '~/components/item-detail-view';
@@ -70,5 +71,12 @@ export const Route = createFileRoute('/_site/components/$slug')({
 
 function ComponentDetailRouteComponent(): ReactElement {
   const { item, highlights } = Route.useLoaderData();
-  return <ItemDetailView item={item} highlights={highlights} renderLink={renderRouterLink} />;
+  return (
+    <ItemDetailView
+      item={item}
+      highlights={highlights}
+      demoEntry={getLazyDemoEntry(item.slug, item.examples.length)}
+      renderLink={renderRouterLink}
+    />
+  );
 }

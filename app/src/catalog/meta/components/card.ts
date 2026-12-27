@@ -37,7 +37,7 @@ export function CardActionExample() {
         </CardAction>
       </CardHeader>
       <CardContent className="text-sm text-muted-foreground">
-        All 20 UI primitives and documentation blocks verified against source files.
+        All 60 UI primitives and composable blocks verified against source files.
       </CardContent>
       <CardFooter className="border-t">
         <Button size="sm">Inspect manifest</Button>

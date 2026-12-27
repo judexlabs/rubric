@@ -96,7 +96,7 @@ const DOCS_SIDEBAR_GROUPS: readonly DocsSidebarGroup[] = [
 const MIRROR_ENDPOINTS = [
   { path: '/llms.txt', purpose: 'Compact machine-readable registry index (< 150 lines).' },
   { path: '/index.md', purpose: 'Portal overview, quick start commands, and site map.' },
-  { path: '/design-system.md', purpose: 'All 21 OKLCH tokens, density, motion, and invariants.' },
+  { path: '/design-system.md', purpose: 'All 26 OKLCH tokens, density, motion, and invariants.' },
   { path: '/components.md', purpose: 'Component catalog index plus /components/{slug}.md.' },
   { path: '/blocks.md', purpose: 'Block catalog index plus /blocks/{slug}.md.' },
   { path: '/docs.md', purpose: 'Complete setup guide in plain UTF-8 Markdown.' },
@@ -258,8 +258,8 @@ export function DocsGuideView({ activeHash, renderLink }: DocsGuideViewProps): R
       <p>
         Rubric ships as a standalone shadcn-compatible registry built on <code>@base-ui/react</code>
         , <code>motion</code>, Tailwind CSS v4, and pure neutral OKLCH tokens. Shared libraries (
-        <code>@rubric/utils</code>, <code>@rubric/motion</code>, <code>@rubric/theme</code>) resolve
-        automatically when required by a component.
+        <code>@rubric/utils</code>, <code>@rubric/motion</code>, <code>@rubric/theme</code>,{' '}
+        <code>@rubric/use-mobile</code>) resolve automatically when required by a component.
       </p>
 
       <Steps>
@@ -452,13 +452,13 @@ export function DocsGuideView({ activeHash, renderLink }: DocsGuideViewProps): R
       <DocsCardGrid>
         <DocsCard
           title="Design System"
-          description="Inspect all 21 OKLCH tokens, density heights, and interactive motion springs."
+          description="Inspect all 26 OKLCH tokens, density heights, and interactive motion springs."
           href="/design-system"
           icon={<PaletteIcon aria-hidden="true" />}
         />
         <DocsCard
           title="Components"
-          description="Browse 20 Layer 1 UI primitives with live previews and accessibility tables."
+          description="Browse 60 Layer 1 UI primitives with live previews and accessibility tables."
           href="/components"
           icon={<ComponentIcon aria-hidden="true" />}
         />

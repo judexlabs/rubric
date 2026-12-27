@@ -9,7 +9,7 @@ function AlertDefaultAndStatusDemo(): ReactElement {
         <InfoIcon aria-hidden="true" />
         <AlertTitle>Registry manifest synced</AlertTitle>
         <AlertDescription>
-          All 20 UI primitives and 4 documentation blocks are up to date.
+          All 60 UI primitives and 7 composable blocks are up to date.
         </AlertDescription>
       </Alert>
       <Alert variant="success">

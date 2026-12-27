@@ -76,17 +76,17 @@ export function TableFooterExample() {
       <TableBody>
         <TableRow data-state="selected">
           <TableCell>UI Primitives</TableCell>
-          <TableCell className="text-right">20</TableCell>
+          <TableCell className="text-right">60</TableCell>
         </TableRow>
         <TableRow>
-          <TableCell>Docs Blocks</TableCell>
-          <TableCell className="text-right">4</TableCell>
+          <TableCell>Composable Blocks</TableCell>
+          <TableCell className="text-right">7</TableCell>
         </TableRow>
       </TableBody>
       <TableFooter>
         <TableRow>
           <TableCell>Total</TableCell>
-          <TableCell className="text-right">24</TableCell>
+          <TableCell className="text-right">67</TableCell>
         </TableRow>
       </TableFooter>
     </Table>

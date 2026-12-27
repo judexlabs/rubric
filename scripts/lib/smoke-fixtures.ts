@@ -23,7 +23,10 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
     viteAliases: [{ find: '@', target: 'src' }],
     expectedPaths: [
       'src/components/ui/button.tsx',
+      'src/components/ui/chart.tsx',
+      'src/components/ui/questionnaire.tsx',
       'src/lib/utils.ts',
+      'src/lib/use-mobile.ts',
       'src/lib/code-tokens/types.ts',
       'src/lib/code-tokens/language.ts',
       'src/lib/code-tokens/result.ts',
@@ -32,6 +35,8 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
       'src/lib/rehype-code.ts',
       'src/components/rubric/docs/docs-layout.tsx',
       'src/components/rubric/docs/live-code-block.tsx',
+      'src/components/rubric/sidebar/sidebar-shell.tsx',
+      'src/components/rubric/data-table/data-table.tsx',
     ],
     expectedImportSnippets: [
       { file: 'src/components/ui/button.tsx', snippet: "from '@/lib/utils'" },
@@ -63,10 +68,13 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
     ],
     expectedPaths: [
       'src/ui/button.tsx',
+      'src/ui/chart.tsx',
+      'src/ui/questionnaire.tsx',
       // WHY: Verified shadcn@4.24.1 placement: registry:lib utils.ts lands at <aliases.lib>/utils.ts even when aliases.utils is @/shared/cn.
       'src/shared/utils.ts',
       'src/shared/motion.ts',
       'src/shared/theme.ts',
+      'src/shared/use-mobile.ts',
       'src/shared/code-tokens/types.ts',
       'src/shared/code-tokens/language.ts',
       'src/shared/code-tokens/result.ts',
@@ -75,6 +83,8 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
       'src/shared/rehype-code.ts',
       'src/components/rubric/docs/docs-layout.tsx',
       'src/components/rubric/docs/live-code-block.tsx',
+      'src/components/rubric/sidebar/sidebar-shell.tsx',
+      'src/components/rubric/data-table/data-table.tsx',
     ],
     // WHY: shadcn@4.24.1 places registry:lib utils.ts under aliases.lib while rewriting imports to aliases.utils.
     precreateUtilsPath: 'src/shared/cn.ts',
@@ -90,6 +100,18 @@ export const SMOKE_FIXTURES: readonly FixtureSpec[] = [
       {
         file: 'src/components/rubric/docs/live-code-block.tsx',
         snippet: "from '@/shared/highlight/use-highlighted-code'",
+      },
+      {
+        file: 'src/components/rubric/sidebar/sidebar-context.tsx',
+        snippet: "from '@/shared/use-mobile'",
+      },
+      {
+        file: 'src/components/rubric/sidebar/sidebar-shell.tsx',
+        snippet: "from '@/ui/sheet'",
+      },
+      {
+        file: 'src/components/rubric/data-table/data-table.tsx',
+        snippet: "from '@/ui/table'",
       },
     ],
     forbiddenImportPrefixes: ['@/lib/', '@/components/ui/'],

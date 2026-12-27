@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Kbd } from '@/components/ui/kbd';
 import { plainResult } from '@/lib/code-tokens/result';
 import type { EnrichedCatalogItem } from '~/catalog/catalog-types';
-import { getDemoEntry } from '~/catalog/demos/index';
+import type { DemoEntry } from '~/catalog/demos/types';
 import { BLOCK_SCENES, COMPONENT_GROUPS } from '~/catalog/groups';
 import type { CatalogHighlightBundle } from '~/catalog/highlight-bundle-types';
 import { BLOCK_ITEMS, COMPONENT_ITEMS } from '~/catalog/index';
@@ -25,6 +25,7 @@ import { useDocsMobileNavRegistration, useSiteState } from '~/lib/site-state';
 interface ItemDetailViewProps {
   readonly item: EnrichedCatalogItem;
   readonly highlights?: CatalogHighlightBundle;
+  readonly demoEntry?: DemoEntry;
   readonly renderLink?: RenderDetailLink;
 }
 
@@ -104,6 +105,7 @@ export function buildBlocksSidebar(): readonly DocsSidebarGroup[] {
 export function ItemDetailView({
   item,
   highlights,
+  demoEntry,
   renderLink,
 }: ItemDetailViewProps): ReactElement {
   useDocsMobileNavRegistration();
@@ -116,7 +118,6 @@ export function ItemDetailView({
   const sidebarGroups = isComponent ? buildComponentsSidebar() : buildBlocksSidebar();
   const { prev, next } = getAdjacentPagination(item);
   const toc = buildDetailToc(item);
-  const demoEntry = getDemoEntry(item.slug);
   const PrimaryDemo = demoEntry?.primary;
   const primaryExample = item.examples[0];
   const primaryCode = primaryExample?.code ?? '';

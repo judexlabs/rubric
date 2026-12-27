@@ -5,9 +5,10 @@ export type ComponentGroupId =
   | 'form-controls'
   | 'layout-data'
   | 'navigation-disclosure'
-  | 'overlays';
+  | 'overlays'
+  | 'ai-conversation';
 
-export type BlockSceneId = 'documentation';
+export type BlockSceneId = 'documentation' | 'application';
 
 export type PreviewMode = 'container' | 'iframe' | 'iframe-always';
 

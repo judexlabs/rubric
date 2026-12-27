@@ -52,7 +52,24 @@ interface RegistryManifest {
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 const REGISTRY_PATH = path.join(REPO_ROOT, 'registry.json');
 const UI_DIR = path.join(REPO_ROOT, 'registry', 'default', 'ui');
-const OVERLAY_SLUGS = new Set(['dialog', 'sheet', 'dropdown-menu', 'popover', 'tooltip']);
+const OVERLAY_SLUGS = new Set([
+  'dialog',
+  'sheet',
+  'dropdown-menu',
+  'popover',
+  'tooltip',
+  'alert-dialog',
+  'select',
+  'combobox',
+  'toast',
+  'hover-card',
+  'context-menu',
+  'drawer',
+  'command',
+  'menubar',
+  'navigation-menu',
+]);
+const KIT_BLOCK_SLUGS = new Set(['docs', 'sidebar']);
 
 function readRuntimeExports(filePath: string): string[] {
   const source = fs.readFileSync(filePath, 'utf8');
@@ -70,7 +87,7 @@ function readRuntimeExports(filePath: string): string[] {
   return exports.toSorted();
 }
 
-describe('catalog schema, 25 enriched registry specs, and canonical routes', () => {
+describe('catalog schema, 67 enriched registry specs, and canonical routes', () => {
   it('flags empty summary, examples, apis, ariaNotes, and keyboard bindings', () => {
     const invalid: CatalogItemMeta = {
       slug: 'invalid-item',
@@ -98,16 +115,16 @@ describe('catalog schema, 25 enriched registry specs, and canonical routes', () 
     expect(errors.some((message) => message.includes('keyboard'))).toBe(true);
   });
 
-  it('maintains 1:1 parity with all 20 registry:ui and 5 registry:block items in registry.json', () => {
+  it('maintains 1:1 parity with all 60 registry:ui and 7 registry:block items in registry.json', () => {
     const manifest = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')) as RegistryManifest;
     const uiItems = manifest.items.filter((item) => item.type === 'registry:ui');
     const blockItems = manifest.items.filter((item) => item.type === 'registry:block');
 
-    expect(COMPONENT_GROUPS).toHaveLength(5);
-    expect(BLOCK_SCENES).toHaveLength(1);
-    expect(COMPONENT_ITEMS).toHaveLength(20);
-    expect(BLOCK_ITEMS).toHaveLength(5);
-    expect(CATALOG_ITEMS).toHaveLength(25);
+    expect(COMPONENT_GROUPS).toHaveLength(6);
+    expect(BLOCK_SCENES).toHaveLength(2);
+    expect(COMPONENT_ITEMS).toHaveLength(60);
+    expect(BLOCK_ITEMS).toHaveLength(7);
+    expect(CATALOG_ITEMS).toHaveLength(67);
     expect(COMPONENT_ITEMS.map((item) => item.slug).toSorted()).toEqual(
       uiItems.map((item) => item.name).toSorted(),
     );
@@ -154,8 +171,10 @@ describe('catalog schema, 25 enriched registry specs, and canonical routes', () 
       expect(item!.registryDependencies).toEqual(blockEntry.registryDependencies ?? []);
       expect(item!.files).toEqual((blockEntry.files ?? []).map((file) => file.path));
       expect(item!.examples.length).toBeGreaterThanOrEqual(2);
-      expect(item!.scope).toBe(blockEntry.name === 'docs' ? 'kit' : 'module');
-      expect(item!.previewMode).toBe(blockEntry.name === 'docs' ? 'iframe-always' : 'container');
+      expect(item!.scope).toBe(KIT_BLOCK_SLUGS.has(blockEntry.name) ? 'kit' : 'module');
+      expect(item!.previewMode).toBe(
+        KIT_BLOCK_SLUGS.has(blockEntry.name) ? 'iframe-always' : 'container',
+      );
     }
   });
 
@@ -182,17 +201,17 @@ describe('catalog schema, 25 enriched registry specs, and canonical routes', () 
     expect(docsBlock!.bundledModules).toEqual(docsBlock!.files);
   });
 
-  it('defines 56 canonical prerender routes and 30 markdown routes with deterministic mapping', () => {
+  it('defines 140 canonical prerender routes and 72 markdown routes with deterministic mapping', () => {
     expect(SITE_ORIGIN).toBe('https://rubric.judexlabs.com');
-    expect(ALL_PRERENDER_ROUTES).toHaveLength(56);
-    expect(new Set(ALL_PRERENDER_ROUTES).size).toBe(56);
+    expect(ALL_PRERENDER_ROUTES).toHaveLength(140);
+    expect(new Set(ALL_PRERENDER_ROUTES).size).toBe(140);
     for (const route of ALL_PRERENDER_ROUTES) {
       expect(route.startsWith('/')).toBe(true);
       expect(route === '/' || !route.endsWith('/')).toBe(true);
     }
 
-    expect(ALL_MARKDOWN_ROUTES).toHaveLength(30);
-    expect(new Set(ALL_MARKDOWN_ROUTES).size).toBe(30);
+    expect(ALL_MARKDOWN_ROUTES).toHaveLength(72);
+    expect(new Set(ALL_MARKDOWN_ROUTES).size).toBe(72);
     expect(ALL_MARKDOWN_ROUTES.every((route) => !route.startsWith('/preview/'))).toBe(true);
     expect(ALL_MARKDOWN_ROUTES.includes('/404')).toBe(false);
 

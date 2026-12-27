@@ -31,6 +31,7 @@ const EXPECTED_CORE_ITEMS = [
   'utils',
   'motion',
   'theme',
+  'use-mobile',
   'code-tokens',
   'highlight',
   'rehype-code',
@@ -39,29 +40,71 @@ const EXPECTED_CORE_ITEMS = [
   'code-block',
   'live-code-block',
   'docs',
+  'sidebar',
+  'data-table',
 ] as const;
 
 const EXPECTED_UI_ITEMS = [
+  'accordion',
   'alert',
+  'alert-dialog',
+  'aspect-ratio',
+  'attachment',
+  'avatar',
   'badge',
+  'breadcrumb',
+  'bubble',
   'button',
+  'button-group',
+  'calendar',
   'card',
+  'carousel',
+  'chart',
+  'checkbox',
   'collapsible',
+  'combobox',
+  'command',
+  'context-menu',
+  'date-picker',
   'dialog',
+  'drawer',
   'dropdown-menu',
+  'empty',
+  'field',
+  'hover-card',
   'input',
+  'input-group',
+  'input-otp',
+  'item',
   'kbd',
+  'label',
+  'marker',
+  'menubar',
+  'message',
+  'message-scroller',
+  'navigation-menu',
+  'pagination',
   'popover',
+  'progress',
+  'questionnaire',
   'radio-group',
+  'resizable',
   'scroll-area',
+  'select',
   'separator',
   'sheet',
   'skeleton',
+  'slider',
+  'spinner',
   'switch',
   'table',
   'tabs',
   'textarea',
+  'toast',
+  'toggle',
+  'toggle-group',
   'tooltip',
+  'trace',
 ] as const;
 
 function readJson<T>(filePath: string): T {
@@ -70,7 +113,7 @@ function readJson<T>(filePath: string): T {
 }
 
 describe('registry contracts', () => {
-  it('lists style, theme-paper, libs, all 20 ui items, and docs in app/public/r/registry.json', () => {
+  it('lists style, theme-paper, libs, all 60 ui items, and blocks in app/public/r/registry.json', () => {
     expect(fs.existsSync(REGISTRY_MANIFEST_PATH)).toBe(true);
 
     const manifest = readJson<RegistryManifest>(REGISTRY_MANIFEST_PATH);
@@ -97,7 +140,7 @@ describe('registry contracts', () => {
     );
 
     const fileBackedItems = manifest.items.filter((item) => (item.files?.length ?? 0) > 0);
-    expect(fileBackedItems.length).toBeGreaterThanOrEqual(27);
+    expect(fileBackedItems).toHaveLength(74);
 
     for (const item of manifest.items) {
       const itemPath = path.join(REGISTRY_OUT_DIR, `${item.name}.json`);

@@ -34,6 +34,7 @@ const REGISTRY_DEP_FALLBACK_ROUTES: Readonly<Record<string, string>> = {
   'theme-paper': '/design-system#colors',
   motion: '/design-system#motion',
   theme: '/docs#theming-density',
+  'use-mobile': '/docs#cli-setup',
   utils: '/docs#cli-setup',
   'code-tokens': '/docs#code-highlighting',
   highlight: '/docs#code-highlighting',

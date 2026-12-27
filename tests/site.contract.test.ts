@@ -104,7 +104,7 @@ describe('site markdown renderer contracts', () => {
     expect(content).toContain('/llms.txt');
   });
 
-  it('lists all 5 component groups and all 20 component .md links on /components', () => {
+  it('lists all 6 component groups and all 60 component .md links on /components', () => {
     const content = renderRouteMarkdown('/components') ?? '';
     for (const group of COMPONENT_GROUPS) {
       expect(content).toContain(group.label);
@@ -114,12 +114,13 @@ describe('site markdown renderer contracts', () => {
     }
   });
 
-  it('lists the Documentation scene and all 5 block .md links on /blocks', () => {
+  it('lists the Documentation and Application scenes and all 7 block .md links on /blocks', () => {
     const content = renderRouteMarkdown('/blocks') ?? '';
     for (const scene of BLOCK_SCENES) {
       expect(content).toContain(scene.label);
     }
     expect(content).toContain('Documentation');
+    expect(content).toContain('Application');
     for (const item of BLOCK_ITEMS) {
       expect(content).toContain(`/blocks/${item.slug}.md`);
     }
@@ -144,10 +145,13 @@ describe('site markdown renderer contracts', () => {
     const lines = generated.split('\n');
     expect(lines.length).toBeLessThan(150);
 
+    expect(generated).toContain('@rubric/use-mobile');
     expect(generated).toContain('@rubric/code-tokens');
     expect(generated).toContain('@rubric/highlight');
     expect(generated).toContain('@rubric/rehype-code');
-    expect(generated).toContain('@rubric/live-code-block');
+    expect(generated).toContain('@rubric/sidebar');
+    expect(generated).toContain('@rubric/data-table');
+    expect(generated).toContain('live-code-block');
     expect(generated).toContain('/index.md');
     expect(generated).toContain('/design-system.md');
     expect(generated).toContain('/components.md');

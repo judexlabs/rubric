@@ -59,18 +59,18 @@ function TableSummaryFooterDemo(): ReactElement {
           <TableRow data-state="selected">
             <TableCell>UI Primitives</TableCell>
             <TableCell className="font-mono text-xs">registry:ui</TableCell>
-            <TableCell className="text-right">20</TableCell>
+            <TableCell className="text-right">60</TableCell>
           </TableRow>
           <TableRow>
-            <TableCell>Blocks</TableCell>
+            <TableCell>Composable Blocks</TableCell>
             <TableCell className="font-mono text-xs">registry:block</TableCell>
-            <TableCell className="text-right">4</TableCell>
+            <TableCell className="text-right">7</TableCell>
           </TableRow>
         </TableBody>
         <TableFooter>
           <TableRow>
             <TableCell colSpan={2}>Total installable items</TableCell>
-            <TableCell className="text-right">24</TableCell>
+            <TableCell className="text-right">67</TableCell>
           </TableRow>
         </TableFooter>
       </Table>

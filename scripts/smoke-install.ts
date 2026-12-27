@@ -105,6 +105,8 @@ function writeJson(filePath: string, value: unknown): void {
 function buildSmokeAppSource(uiAlias: string): string {
   return [
     "import type { ReactElement } from 'react';",
+    "import { Bar, BarChart } from 'recharts';",
+    "import { DataTable } from '@/components/rubric/data-table/data-table';",
     "import { Callout } from '@/components/rubric/docs/callout';",
     "import { CodeBlock } from '@/components/rubric/docs/code-block';",
     "import { DocsLayout } from '@/components/rubric/docs/docs-layout';",
@@ -112,13 +114,22 @@ function buildSmokeAppSource(uiAlias: string): string {
     "import { DocsTabItem, DocsTabs } from '@/components/rubric/docs/docs-tabs';",
     "import { Steps } from '@/components/rubric/docs/steps';",
     "import { ThemeSwitcher } from '@/components/rubric/docs/theme-switcher';",
+    "import { SidebarProvider } from '@/components/rubric/sidebar/sidebar-context';",
+    "import { SidebarContent } from '@/components/rubric/sidebar/sidebar-layout';",
+    "import { Sidebar, SidebarInset } from '@/components/rubric/sidebar/sidebar-shell';",
     `import { Badge } from '${uiAlias}/badge';`,
     `import { Button } from '${uiAlias}/button';`,
+    `import { ChartContainer } from '${uiAlias}/chart';`,
+    `import { Command } from '${uiAlias}/command';`,
     `import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '${uiAlias}/dialog';`,
+    `import { Questionnaire, QuestionnaireItem, QuestionnaireTitle } from '${uiAlias}/questionnaire';`,
+    `import { Select, SelectTrigger, SelectValue } from '${uiAlias}/select';`,
     `import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '${uiAlias}/sheet';`,
     `import { Tabs, TabsContent, TabsList, TabsTrigger } from '${uiAlias}/tabs';`,
+    `import { Toaster } from '${uiAlias}/toast';`,
     'export function SmokeApp(): ReactElement {',
     '  return (',
+    '    <><Toaster /><SidebarProvider><Sidebar><SidebarContent>Nav</SidebarContent></Sidebar><SidebarInset>',
     '    <DocsLayout title="Smoke" description="Fixture" toc={[{ id: "install", text: "Install", depth: 2 }]} sidebar={<div>Nav</div>}>',
     '      <div className="rubric-prose flex flex-col gap-4">',
     '        <Badge>Ready</Badge>',
@@ -131,9 +142,15 @@ function buildSmokeAppSource(uiAlias: string): string {
     '        <Tabs defaultValue="one"><TabsList><TabsTrigger value="one">One</TabsTrigger></TabsList><TabsContent value="one">Panel</TabsContent></Tabs>',
     '        <Dialog><DialogTrigger render={<Button variant="outline" />}>Dialog</DialogTrigger><DialogContent><DialogTitle>D</DialogTitle><DialogDescription>Body</DialogDescription></DialogContent></Dialog>',
     '        <Sheet><SheetTrigger render={<Button variant="outline" />}>Sheet</SheetTrigger><SheetContent><SheetTitle>S</SheetTitle></SheetContent></Sheet>',
+    '        <Select defaultValue="a"><SelectTrigger><SelectValue /></SelectTrigger></Select>',
+    '        <Command items={[{ value: "home", label: "Home" }]} />',
+    '        <ChartContainer config={{ v: { label: "V", color: "var(--chart-1)" } }}><BarChart data={[{ x: "A", v: 1 }]}><Bar dataKey="v" fill="var(--color-v)" /></BarChart></ChartContainer>',
+    '        <Questionnaire><QuestionnaireItem name="q"><QuestionnaireTitle>Q</QuestionnaireTitle></QuestionnaireItem></Questionnaire>',
+    '        <DataTable columns={[{ accessorKey: "name", header: "Name" }]} data={[{ name: "Row" }]} />',
     '        <DocsSearchDialog open={false} onOpenChange={() => {}} onSearch={async () => []} />',
     '      </div>',
     '    </DocsLayout>',
+    '    </SidebarInset></SidebarProvider></>',
     '  );',
     '}',
     '',
@@ -158,12 +175,18 @@ function writeFixtureScaffold(
     scripts: { typecheck: 'tsc --noEmit', build: 'vite build' },
     dependencies: {
       '@base-ui/react': deps['@base-ui/react'] ?? '^1.10.0',
+      '@tanstack/react-table': deps['@tanstack/react-table'] ?? '^8.21.3',
       'class-variance-authority': deps['class-variance-authority'] ?? '^0.7.1',
       clsx: deps['clsx'] ?? '^2.1.1',
+      'date-fns': deps['date-fns'] ?? '^4.4.0',
+      'embla-carousel-react': deps['embla-carousel-react'] ?? '^8.6.0',
       'lucide-react': deps['lucide-react'] ?? '^1.94.0',
       motion: deps['motion'] ?? '^15.0.3',
       react: deps['react'] ?? '^19.3.1',
+      'react-day-picker': deps['react-day-picker'] ?? '^10.0.3',
       'react-dom': deps['react-dom'] ?? '^19.3.1',
+      'react-resizable-panels': deps['react-resizable-panels'] ?? '^4.28.1',
+      recharts: deps['recharts'] ?? '^3.11.3',
       shiki: deps['shiki'] ?? '^4.8.2',
       'tailwind-merge': deps['tailwind-merge'] ?? '^3.7.3',
     },
@@ -298,6 +321,7 @@ function assertEmittedCss(fixtureDir: string, fixtureName: string): number {
     .join('\n');
   for (const token of [
     '--destructive',
+    '--chart-1',
     '--control-h-md',
     '.rubric-prose',
     'prefers-reduced-motion',
@@ -367,14 +391,17 @@ async function main(): Promise<void> {
     .filter((item) => item.type === 'registry:ui')
     .map((item) => `@rubric/${item.name}`)
     .toSorted();
-  if (uiItems.length !== 20) {
-    throw new Error(`Expected 20 registry:ui items, found ${uiItems.length}.`);
+  if (uiItems.length !== 60) {
+    throw new Error(`Expected 60 registry:ui items, found ${uiItems.length}.`);
   }
   const installItems = [
     '@rubric/style',
+    '@rubric/use-mobile',
     '@rubric/code-tokens',
     ...uiItems,
     '@rubric/docs',
+    '@rubric/sidebar',
+    '@rubric/data-table',
     '@rubric/live-code-block',
     '@rubric/rehype-code',
   ];

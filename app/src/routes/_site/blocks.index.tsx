@@ -52,7 +52,7 @@ export const Route = createFileRoute('/_site/blocks/')({
       {
         name: 'description',
         content:
-          'Composable Layer 2 scene modules including the 16-file Documentation Kit and standalone documentation primitives.',
+          'Composable Layer 2 scene modules spanning Documentation and Application scenes—including the 16-file Documentation Kit, Application Sidebar, and Data Table.',
       },
     ],
     links: [
@@ -160,7 +160,7 @@ export function BlocksIndexView({ renderLink }: BlocksIndexViewProps): ReactElem
                       Standalone Modules
                     </h3>
                     <Badge variant="outline" className="font-mono text-xs">
-                      {modules.length} modules
+                      {modules.length} {modules.length === 1 ? 'module' : 'modules'}
                     </Badge>
                   </div>
 

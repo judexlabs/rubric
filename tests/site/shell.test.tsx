@@ -176,7 +176,7 @@ describe('PortalView (/)', () => {
 });
 
 describe('DesignSystemView (/design-system)', () => {
-  it('renders all 21 semantic color tokens, typography section, density heights, responsive rules, and forbidden patterns', async () => {
+  it('renders all 26 semantic color tokens, typography section, density heights, responsive rules, and forbidden patterns', async () => {
     const user = userEvent.setup();
     const { container } = render(
       <TestWrapper>
@@ -184,7 +184,7 @@ describe('DesignSystemView (/design-system)', () => {
       </TestWrapper>,
     );
 
-    expect(COLOR_TOKENS).toHaveLength(21);
+    expect(COLOR_TOKENS).toHaveLength(26);
     const tokenRows = screen.getAllByTestId('color-token-row');
     expect(tokenRows).toHaveLength(COLOR_TOKENS.length);
 

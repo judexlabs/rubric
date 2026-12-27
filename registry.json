@@ -35,6 +35,11 @@
           "color-border": "var(--border)",
           "color-input": "var(--input)",
           "color-ring": "var(--ring)",
+          "color-chart-1": "var(--chart-1)",
+          "color-chart-2": "var(--chart-2)",
+          "color-chart-3": "var(--chart-3)",
+          "color-chart-4": "var(--chart-4)",
+          "color-chart-5": "var(--chart-5)",
           "radius-sm": "calc(var(--radius) * 0.6)",
           "radius-md": "calc(var(--radius) * 0.8)",
           "radius-lg": "var(--radius)",
@@ -65,6 +70,11 @@
           "border": "oklch(0.91 0 0)",
           "input": "oklch(0.875 0 0)",
           "ring": "oklch(0.62 0 0)",
+          "chart-1": "oklch(0.32 0.015 260)",
+          "chart-2": "oklch(0.55 0.14 252)",
+          "chart-3": "oklch(0.54 0.135 162)",
+          "chart-4": "oklch(0.64 0.15 72)",
+          "chart-5": "oklch(0.56 0.165 25)",
           "radius": "0.5rem",
           "control-h-xs": "24px",
           "control-h-sm": "28px",
@@ -92,12 +102,18 @@
           "warning": "oklch(0.78 0.15 78)",
           "border": "oklch(1 0 0 / 11%)",
           "input": "oklch(1 0 0 / 16%)",
-          "ring": "oklch(0.58 0 0)"
+          "ring": "oklch(0.58 0 0)",
+          "chart-1": "oklch(0.86 0.012 260)",
+          "chart-2": "oklch(0.72 0.135 252)",
+          "chart-3": "oklch(0.72 0.135 162)",
+          "chart-4": "oklch(0.78 0.145 78)",
+          "chart-5": "oklch(0.7 0.175 25)"
         }
       },
       "css": {
         "@custom-variant dark (&:where(.dark, .dark *, [data-theme=\"dark\"], [data-theme=\"dark\"] *))": {},
         ":root": {
+          "color-scheme": "light",
           "--rubric-code-bg": "oklch(0.985 0 0)",
           "--rubric-code-comment": "oklch(0.5 0 0)",
           "--rubric-code-keyword": "oklch(0.45 0.095 292)",
@@ -118,6 +134,7 @@
           "--rubric-code-deleted-bg": "oklch(0.53 0.195 25 / 10%)"
         },
         ".dark": {
+          "color-scheme": "dark",
           "--rubric-code-bg": "oklch(0.195 0 0)",
           "--rubric-code-comment": "oklch(0.74 0 0)",
           "--rubric-code-keyword": "oklch(0.78 0.09 292)",
@@ -138,6 +155,7 @@
           "--rubric-code-deleted-bg": "oklch(0.66 0.19 25 / 12%)"
         },
         "[data-theme=\"dark\"]": {
+          "color-scheme": "dark",
           "--background": "oklch(0.145 0 0)",
           "--foreground": "oklch(0.965 0 0)",
           "--card": "oklch(0.185 0 0)",
@@ -159,6 +177,11 @@
           "--border": "oklch(1 0 0 / 11%)",
           "--input": "oklch(1 0 0 / 16%)",
           "--ring": "oklch(0.58 0 0)",
+          "--chart-1": "oklch(0.86 0.012 260)",
+          "--chart-2": "oklch(0.72 0.135 252)",
+          "--chart-3": "oklch(0.72 0.135 162)",
+          "--chart-4": "oklch(0.78 0.145 78)",
+          "--chart-5": "oklch(0.7 0.175 25)",
           "--rubric-code-bg": "oklch(0.195 0 0)",
           "--rubric-code-comment": "oklch(0.74 0 0)",
           "--rubric-code-keyword": "oklch(0.78 0.09 292)",
@@ -750,6 +773,19 @@
       ]
     },
     {
+      "name": "use-mobile",
+      "type": "registry:lib",
+      "title": "useIsMobile Hook",
+      "description": "SSR-safe media query hook built on useSyncExternalStore for responsive shell and sidebar breakpoints.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/default/lib/use-mobile.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "code-tokens",
       "type": "registry:lib",
       "title": "Code Tokens",
@@ -1104,6 +1140,576 @@
       ]
     },
     {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "Accessible form label styled to pair with disabled and peer controls.",
+      "dependencies": [],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/label.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Accessible status loading spinner respecting reduced-motion defaults.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "type": "registry:ui",
+      "title": "Empty",
+      "description": "Structured empty-state container with icon media, title, description, and action slot.",
+      "dependencies": ["class-variance-authority"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/empty.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "aspect-ratio",
+      "type": "registry:ui",
+      "title": "Aspect Ratio",
+      "description": "Pure CSS media container locking children to a responsive aspect ratio.",
+      "dependencies": [],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/aspect-ratio.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button Group",
+      "description": "Horizontal or vertical container joining adjacent buttons, text addons, and separators.",
+      "dependencies": ["class-variance-authority"],
+      "registryDependencies": ["@rubric/utils", "@rubric/separator"],
+      "files": [
+        {
+          "path": "registry/default/ui/button-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input Group",
+      "description": "Composite input frame supporting inline and block addons, buttons, and shared focus rings.",
+      "dependencies": ["class-variance-authority"],
+      "registryDependencies": [
+        "@rubric/utils",
+        "@rubric/button",
+        "@rubric/input",
+        "@rubric/textarea"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/input-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "item",
+      "type": "registry:ui",
+      "title": "Item",
+      "description": "Versatile list row container with media, title, description, actions, and polymorphic render support.",
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": ["@rubric/utils", "@rubric/separator"],
+      "files": [
+        {
+          "path": "registry/default/ui/item.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Semantic breadcrumb trail with polymorphic links, separators, and overflow ellipsis.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/breadcrumb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Tabular-numeric page navigation built on Rubric buttonVariants and Base UI useRender.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["@rubric/utils", "@rubric/button"],
+      "files": [
+        {
+          "path": "registry/default/ui/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Accessible form field and fieldset primitives built on Base UI Field and Fieldset.",
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": ["@rubric/utils", "@rubric/label", "@rubric/separator"],
+      "files": [
+        {
+          "path": "registry/default/ui/field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Accessible checkbox and group built on Base UI Checkbox with spring-animated indicators.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Accessible single and range value slider built on Base UI Slider.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input-otp",
+      "type": "registry:ui",
+      "title": "Input OTP",
+      "description": "Zero-dependency one-time passcode input built directly on Base UI OTPField.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/input-otp.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "User avatar with image loading fallback, status badge, and overlapping group stack.",
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Determinate and indeterminate progress bar built on Base UI Progress with Motion transitions.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle",
+      "type": "registry:ui",
+      "title": "Toggle",
+      "description": "Two-state pressed toggle button built on Base UI Toggle with density-bound sizes.",
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/toggle.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle Group",
+      "description": "Single or multiple selection toggle toolbar built on Base UI ToggleGroup.",
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": ["@rubric/utils", "@rubric/toggle"],
+      "files": [
+        {
+          "path": "registry/default/ui/toggle-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Vertically stacked disclosure panels built on Base UI Accordion with Motion height transitions.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert Dialog",
+      "description": "Motion-bridged confirmation modal built on Base UI AlertDialog requiring explicit action or cancellation.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/button"],
+      "files": [
+        {
+          "path": "registry/default/ui/alert-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Motion-bridged accessible select menu built on Base UI Select.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Filterable single and multi-select chips combobox built on Base UI Combobox.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/input-group"],
+      "files": [
+        {
+          "path": "registry/default/ui/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Accessible toast notifications built directly on Base UI Toast with zero third-party toast libraries.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["@rubric/utils", "@rubric/button"],
+      "files": [
+        {
+          "path": "registry/default/ui/toast.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover Card",
+      "description": "Motion-bridged hover preview card built on Base UI PreviewCard.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/hover-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context Menu",
+      "description": "Right-click menu with submenus, checkboxes, and radio groups built on Base UI ContextMenu.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/context-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "Swipeable bottom and directional drawer built natively on Base UI Drawer with zero Vaul dependency.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/drawer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "Zero-dependency command palette built on Base UI Autocomplete and Rubric Dialog.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["@rubric/utils", "@rubric/dialog"],
+      "files": [
+        {
+          "path": "registry/default/ui/command.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "menubar",
+      "type": "registry:ui",
+      "title": "Menubar",
+      "description": "Desktop-style application menu bar built on Base UI Menubar and Menu with Motion popups.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/ui/menubar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "navigation-menu",
+      "type": "registry:ui",
+      "title": "Navigation Menu",
+      "description": "Multi-column top navigation menu built on Base UI NavigationMenu with animated viewport.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "lucide-react"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/navigation-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "Accessible date calendar built on react-day-picker v10 with OKLCH tokens and tabular numerals.",
+      "dependencies": ["lucide-react", "react-day-picker"],
+      "registryDependencies": ["@rubric/utils", "@rubric/button"],
+      "files": [
+        {
+          "path": "registry/default/ui/calendar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "Single date and date range picker composing Rubric Popover, Calendar, and Button.",
+      "dependencies": ["date-fns", "lucide-react", "react-day-picker"],
+      "registryDependencies": [
+        "@rubric/utils",
+        "@rubric/button",
+        "@rubric/calendar",
+        "@rubric/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Accessible horizontal and vertical slide carousel built on embla-carousel-react.",
+      "dependencies": ["embla-carousel-react", "lucide-react"],
+      "registryDependencies": ["@rubric/utils", "@rubric/button"],
+      "files": [
+        {
+          "path": "registry/default/ui/carousel.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resizable",
+      "type": "registry:ui",
+      "title": "Resizable",
+      "description": "Draggable split-pane layout primitives wrapping react-resizable-panels v4.",
+      "dependencies": ["lucide-react", "react-resizable-panels"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/resizable.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Recharts v3 container, tooltip, and legend styled via inline CSS custom properties and light-dark() with zero dangerouslySetInnerHTML.",
+      "dependencies": ["recharts"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "attachment",
+      "type": "registry:ui",
+      "title": "Attachment",
+      "description": "Structured file and media attachment chip with thumbnail, status state, trigger, and action buttons.",
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": ["@rubric/utils", "@rubric/button"],
+      "files": [
+        {
+          "path": "registry/default/ui/attachment.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bubble",
+      "type": "registry:ui",
+      "title": "Bubble",
+      "description": "Directional conversation bubble container, stacked group, content variants, and reaction pills.",
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/bubble.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "marker",
+      "type": "registry:ui",
+      "title": "Marker",
+      "description": "Centered status pill or hairline divider marking timestamps and system events in a conversation stream.",
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/marker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message",
+      "type": "registry:ui",
+      "title": "Message",
+      "description": "Zero-dependency conversation message layout primitives for user, assistant, and system turns.",
+      "dependencies": [],
+      "registryDependencies": ["@rubric/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/message.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller",
+      "type": "registry:ui",
+      "title": "Message Scroller",
+      "description": "Auto-anchoring conversation viewport that pauses on scroll-up and animates a jump-to-latest control.",
+      "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/button"],
+      "files": [
+        {
+          "path": "registry/default/ui/message-scroller.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire",
+      "type": "registry:ui",
+      "title": "Questionnaire",
+      "description": "Multi-step wizard supporting single-choice, multi-select, freeform input, validation, skip, and progress tracking.",
+      "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion", "@rubric/button"],
+      "files": [
+        {
+          "path": "registry/default/ui/questionnaire.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "trace",
+      "type": "registry:ui",
+      "title": "Trace",
+      "description": "Vertical agent reasoning and tool-call execution timeline built on Rubric Collapsible.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@rubric/utils", "@rubric/collapsible"],
+      "files": [
+        {
+          "path": "registry/default/ui/trace.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "callout",
       "type": "registry:block",
       "title": "Callout",
@@ -1273,6 +1879,88 @@
           "path": "registry/default/blocks/docs/theme-switcher.tsx",
           "type": "registry:component",
           "target": "components/rubric/docs/theme-switcher.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:block",
+      "title": "Application Sidebar",
+      "description": "Collapsible 5-file application sidebar shell supporting icon collapse, mobile Sheet drawer, Cmd/Ctrl+B shortcut, and nested sub-menus.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "lucide-react"],
+      "registryDependencies": [
+        "@rubric/utils",
+        "@rubric/use-mobile",
+        "@rubric/button",
+        "@rubric/input",
+        "@rubric/separator",
+        "@rubric/sheet",
+        "@rubric/skeleton",
+        "@rubric/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/sidebar/sidebar-context.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/sidebar/sidebar-context.tsx"
+        },
+        {
+          "path": "registry/default/blocks/sidebar/sidebar-shell.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/sidebar/sidebar-shell.tsx"
+        },
+        {
+          "path": "registry/default/blocks/sidebar/sidebar-layout.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/sidebar/sidebar-layout.tsx"
+        },
+        {
+          "path": "registry/default/blocks/sidebar/sidebar-menu.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/sidebar/sidebar-menu.tsx"
+        },
+        {
+          "path": "registry/default/blocks/sidebar/sidebar-sub.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/sidebar/sidebar-sub.tsx"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "Data Table",
+      "description": "Composable 4-file TanStack Table module with sortable headers, filtering toolbar, column visibility toggles, empty state, and pagination.",
+      "dependencies": ["@tanstack/react-table", "lucide-react"],
+      "registryDependencies": [
+        "@rubric/utils",
+        "@rubric/button",
+        "@rubric/dropdown-menu",
+        "@rubric/empty",
+        "@rubric/input",
+        "@rubric/select",
+        "@rubric/table"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/data-table/data-table.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/data-table/data-table.tsx"
+        },
+        {
+          "path": "registry/default/blocks/data-table/data-table-column-header.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/data-table/data-table-column-header.tsx"
+        },
+        {
+          "path": "registry/default/blocks/data-table/data-table-toolbar.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/data-table/data-table-toolbar.tsx"
+        },
+        {
+          "path": "registry/default/blocks/data-table/data-table-pagination.tsx",
+          "type": "registry:component",
+          "target": "components/rubric/data-table/data-table-pagination.tsx"
         }
       ]
     }

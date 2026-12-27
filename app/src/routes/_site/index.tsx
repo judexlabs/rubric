@@ -164,8 +164,8 @@ export function PortalView(): ReactElement {
                 </Badge>
               </div>
               <CardDescription>
-                Scene-ready modules spanning {BLOCK_SCENES.length} scene—including the complete
-                16-file Documentation Kit powering this site.
+                Scene-ready modules spanning {BLOCK_SCENES.length} scenes—including the 16-file
+                Documentation Kit and Application shell modules.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">

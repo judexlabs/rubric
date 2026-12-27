@@ -135,18 +135,22 @@ export function renderRouteMarkdown(routePath: string): string | null {
 }
 
 export function renderLlmsTxt(): string {
-  const sortedComponents = [...COMPONENT_ITEMS].toSorted((left, right) =>
-    left.slug.localeCompare(right.slug),
-  );
-
-  const componentLines = sortedComponents.map((item) => {
-    const exportsList = item.apis.map((api) => `\`${api.name}\``).join(', ');
-    return `- \`${item.slug}\` ([/components/${item.slug}.md](${SITE_ORIGIN}/components/${item.slug}.md)) — ${exportsList}`;
+  const groupedComponentLines = COMPONENT_GROUPS.flatMap((group) => {
+    const items = COMPONENT_ITEMS.filter((item) => item.group === group.id);
+    if (items.length === 0) {
+      return [];
+    }
+    const slugs = items
+      .map((item) => item.slug)
+      .toSorted()
+      .map((slug) => `\`${slug}\``)
+      .join(', ');
+    return [`- **${group.label} (${items.length}):** ${slugs}`];
   });
 
   const blockLines = BLOCK_ITEMS.map(
     (item) =>
-      `- \`${item.slug}\` ([/blocks/${item.slug}.md](${SITE_ORIGIN}/blocks/${item.slug}.md)) — ${item.title}`,
+      `- \`@rubric/${item.slug}\` ([/blocks/${item.slug}.md](${SITE_ORIGIN}/blocks/${item.slug}.md)) — ${item.title}`,
   );
 
   return [
@@ -159,32 +163,28 @@ export function renderLlmsTxt(): string {
     '## Agent Markdown Mirrors',
     '',
     `- [Home](${SITE_ORIGIN}/index.md) (\`/index.md\`) — Overview, quick start, and site map.`,
-    `- [Design System](${SITE_ORIGIN}/design-system.md) (\`/design-system.md\`) — OKLCH tokens, density/radii, motion specs, responsive rules, and invariants.`,
+    `- [Design System](${SITE_ORIGIN}/design-system.md) (\`/design-system.md\`) — OKLCH tokens, chart series, density/radii, motion specs, responsive rules, and invariants.`,
     `- [Components](${SITE_ORIGIN}/components.md) (\`/components.md\`) — All ${COMPONENT_ITEMS.length} Layer 1 UI primitives (individual pages at \`/components/{slug}.md\`).`,
     `- [Blocks](${SITE_ORIGIN}/blocks.md) (\`/blocks.md\`) — All ${BLOCK_ITEMS.length} Layer 2 composable blocks (individual pages at \`/blocks/{slug}.md\`).`,
     `- [Documentation](${SITE_ORIGIN}/docs.md) (\`/docs.md\`) — CLI setup, ThemeProvider & density, Motion, and Agent \`.md\` usage.`,
     '',
     '## Registry Packages',
     '',
-    '- `@rubric/style` (`registry:style`): Pure neutral OKLCH light/dark tokens, density control variables, reduced-motion defaults, and `@layer components` styles (`.rubric-prose`, `.rubric-steps`, `.rubric-scroll`, `.rubric-numeric`, `.rc-*`, `.shiki`).',
+    '- `@rubric/style` (`registry:style`): Pure neutral OKLCH light/dark tokens, `--chart-1..5`, density control variables, reduced-motion defaults, and `@layer components` styles.',
     '- `@rubric/theme-paper` (`registry:theme`): Optional warm Paper light & Obsidian dark theme override with neutral ink `--primary` and vermilion `--destructive`.',
     '- `@rubric/utils` (`registry:lib`): `cn(...inputs)` class-merging utility (`clsx` + `tailwind-merge`).',
     '- `@rubric/motion` (`registry:lib`): `RUBRIC_MOTION`, `useRubricTransition`, `useControllableOpen`, `OverlayOpenProvider`, `useOverlayOpen`, `RubricMotionProvider`.',
     '- `@rubric/theme` (`registry:lib`): `ThemeProvider`, `useTheme`, `readThemePreference`, `writeThemePreference`, `resolveIsDark`, `ThemePreference`.',
+    '- `@rubric/use-mobile` (`registry:lib`): SSR-safe `useIsMobile` hook built on `useSyncExternalStore` and `matchMedia`.',
     '- `@rubric/code-tokens` (`registry:lib`): Zero-dependency token types, language aliases, incremental line helpers, and DOM-contract renderer.',
     '- `@rubric/highlight` (`registry:lib`): Lazy Shiki core highlighter (`highlightCode`, `getRubricHighlighter`, `useHighlightedCode`) with JS regex engine.',
     '- `@rubric/rehype-code` (`registry:lib`): Build-time `rehypeRubricCode` plugin emitting zero-inline-style Rubric DOM-contract blocks.',
-    '- `@rubric/callout` (`registry:block`): Standalone four-tone documentation callout.',
-    '- `@rubric/copy-button` (`registry:block`): Clipboard button with animated icon morph and live status announcement.',
-    '- `@rubric/code-block` (`registry:block`): Scrollable code block with pre-tokenized `tokens`, line numbers, highlights, title/language header, word-wrap toggle, and `CopyButton`.',
-    '- `@rubric/live-code-block` (`registry:block`): Progressive client-side highlighting wrapper built on `CodeBlock` and `useHighlightedCode`.',
-    '- `@rubric/docs` (`registry:block`): Complete 16-file documentation shell (`DocsLayout`, `DocsSidebar`, `DocsToc`, `DocsBreadcrumbs`, `DocsPagination`, `DocsSearchDialog`, `renderSafeMarkedExcerpt`, `normalizeSafeDocsUrl`, `ThemeSwitcher`, `DocsTabs`, `DocsTabItem`, `DocsCardGrid`, `DocsCard`, `DocsBadge`, `ResponsiveTable`, `Steps`, `Callout`, `CodeBlock`, `CopyButton`).',
     '',
     `## Layer 1 UI Primitives (${COMPONENT_ITEMS.length})`,
     '',
-    `All ${COMPONENT_ITEMS.length} \`registry:ui\` items live at \`${SITE_ORIGIN}/r/{name}.json\`:`,
+    `All ${COMPONENT_ITEMS.length} \`registry:ui\` items live at \`${SITE_ORIGIN}/r/{name}.json\`; full API & accessibility specs live at \`/components/{slug}.md\`:`,
     '',
-    ...componentLines,
+    ...groupedComponentLines,
     '',
     `## Layer 2 Composable Blocks (${BLOCK_ITEMS.length})`,
     '',
@@ -193,9 +193,9 @@ export function renderLlmsTxt(): string {
     '## Core CSS Tokens',
     '',
     '- Surfaces & ink: `--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`, `--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`, `--accent-foreground`',
-    '- Status & borders: `--destructive`, `--destructive-foreground`, `--success`, `--warning`, `--border`, `--input`, `--ring`',
+    '- Status, borders & charts: `--destructive`, `--destructive-foreground`, `--success`, `--warning`, `--border`, `--input`, `--ring`, `--chart-1..5`',
     '- Density heights: `--control-h-xs`, `--control-h-sm`, `--control-h-md`, `--control-h-lg` (override with `[data-density="compact"]`)',
-    '- Dark mode selector: `.dark` or `[data-theme="dark"]`',
+    '- Dark mode selector: `.dark` or `[data-theme="dark"]` (sets `color-scheme: dark` for CSS `light-dark()`)',
     '- Motion tokens: `--duration-fast` (`140ms`), `--duration-normal` (`200ms`), `--ease-out`',
     '',
     '## Forbidden Patterns',

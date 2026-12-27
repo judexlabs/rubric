@@ -8,6 +8,7 @@ import { highlightCode } from '@/lib/highlight/highlighter';
 import { RubricMotionProvider } from '@/lib/motion';
 import { ThemeProvider } from '@/lib/theme';
 import type { EnrichedCatalogItem } from '~/catalog/catalog-types';
+import { loadDemoEntry } from '~/catalog/demos/loaders';
 import { COMPONENT_GROUPS } from '~/catalog/groups';
 import type { CatalogHighlightBundle } from '~/catalog/highlight-bundle-types';
 import { loadHighlightBundle } from '~/catalog/highlight-bundles';
@@ -226,16 +227,21 @@ describe('ItemDetailView', () => {
     expect(container.querySelector('[data-slot="docs-pagination"]')).not.toBeNull();
   });
 
-  it('aligns Example 1 with primary demo and Example 2 with secondary demo for button and docs', () => {
+  it('aligns Example 1 with primary demo and Example 2 with secondary demo for button and docs', async () => {
     const buttonItem = getComponentBySlug('button');
     const docsItem = getBlockBySlug('docs');
     if (buttonItem === undefined || docsItem === undefined) {
       throw new Error('Expected button and docs catalog items to exist.');
     }
 
+    const [buttonDemo, docsDemo] = await Promise.all([
+      loadDemoEntry('button'),
+      loadDemoEntry('docs'),
+    ]);
+
     const buttonRender = render(
       <TestWrapper>
-        <ItemDetailView item={buttonItem} />
+        <ItemDetailView item={buttonItem} demoEntry={buttonDemo} />
       </TestWrapper>,
     );
 
@@ -260,7 +266,7 @@ describe('ItemDetailView', () => {
 
     const docsRender = render(
       <TestWrapper>
-        <ItemDetailView item={docsItem} />
+        <ItemDetailView item={docsItem} demoEntry={docsDemo} />
       </TestWrapper>,
     );
 
@@ -458,7 +464,7 @@ async function buildLiveHighlightBundle(
 }
 
 describe('ComponentsIndexView', () => {
-  it('renders all 5 groups when unfiltered and omits the right TOC rail', () => {
+  it('renders all 6 groups when unfiltered and omits the right TOC rail', () => {
     const { container } = render(
       <TestWrapper>
         <ComponentsIndexView />
@@ -494,7 +500,7 @@ describe('ComponentsIndexView', () => {
 });
 
 describe('BlocksIndexView', () => {
-  it('groups blocks under Documentation scene and distinguishes Full Page Kit from Standalone Modules', () => {
+  it('groups blocks under Documentation and Application scenes and distinguishes kits from modules', () => {
     const { container } = render(
       <TestWrapper>
         <BlocksIndexView />
@@ -503,8 +509,11 @@ describe('BlocksIndexView', () => {
 
     expect(container.querySelector('[data-slot="docs-toc"]')).toBeNull();
     expect(screen.getByRole('heading', { level: 2, name: /documentation/i })).toBeDefined();
-    expect(screen.getByRole('heading', { level: 3, name: /full page kit/i })).toBeDefined();
-    expect(screen.getByRole('heading', { level: 3, name: /standalone modules/i })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 2, name: /application/i })).toBeDefined();
+    expect(screen.getAllByRole('heading', { level: 3, name: /full page kit/i })).toHaveLength(2);
+    expect(screen.getAllByRole('heading', { level: 3, name: /standalone modules/i })).toHaveLength(
+      2,
+    );
 
     const blockLinks = screen
       .getAllByRole('link')

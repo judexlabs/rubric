@@ -7,66 +7,50 @@ Registry endpoint: `https://rubric.judexlabs.com/r/{name}.json`
 ## Agent Markdown Mirrors
 
 - [Home](https://rubric.judexlabs.com/index.md) (`/index.md`) — Overview, quick start, and site map.
-- [Design System](https://rubric.judexlabs.com/design-system.md) (`/design-system.md`) — OKLCH tokens, density/radii, motion specs, responsive rules, and invariants.
-- [Components](https://rubric.judexlabs.com/components.md) (`/components.md`) — All 20 Layer 1 UI primitives (individual pages at `/components/{slug}.md`).
-- [Blocks](https://rubric.judexlabs.com/blocks.md) (`/blocks.md`) — All 5 Layer 2 composable blocks (individual pages at `/blocks/{slug}.md`).
+- [Design System](https://rubric.judexlabs.com/design-system.md) (`/design-system.md`) — OKLCH tokens, chart series, density/radii, motion specs, responsive rules, and invariants.
+- [Components](https://rubric.judexlabs.com/components.md) (`/components.md`) — All 60 Layer 1 UI primitives (individual pages at `/components/{slug}.md`).
+- [Blocks](https://rubric.judexlabs.com/blocks.md) (`/blocks.md`) — All 7 Layer 2 composable blocks (individual pages at `/blocks/{slug}.md`).
 - [Documentation](https://rubric.judexlabs.com/docs.md) (`/docs.md`) — CLI setup, ThemeProvider & density, Motion, and Agent `.md` usage.
 
 ## Registry Packages
 
-- `@rubric/style` (`registry:style`): Pure neutral OKLCH light/dark tokens, density control variables, reduced-motion defaults, and `@layer components` styles (`.rubric-prose`, `.rubric-steps`, `.rubric-scroll`, `.rubric-numeric`, `.rc-*`, `.shiki`).
+- `@rubric/style` (`registry:style`): Pure neutral OKLCH light/dark tokens, `--chart-1..5`, density control variables, reduced-motion defaults, and `@layer components` styles.
 - `@rubric/theme-paper` (`registry:theme`): Optional warm Paper light & Obsidian dark theme override with neutral ink `--primary` and vermilion `--destructive`.
 - `@rubric/utils` (`registry:lib`): `cn(...inputs)` class-merging utility (`clsx` + `tailwind-merge`).
 - `@rubric/motion` (`registry:lib`): `RUBRIC_MOTION`, `useRubricTransition`, `useControllableOpen`, `OverlayOpenProvider`, `useOverlayOpen`, `RubricMotionProvider`.
 - `@rubric/theme` (`registry:lib`): `ThemeProvider`, `useTheme`, `readThemePreference`, `writeThemePreference`, `resolveIsDark`, `ThemePreference`.
+- `@rubric/use-mobile` (`registry:lib`): SSR-safe `useIsMobile` hook built on `useSyncExternalStore` and `matchMedia`.
 - `@rubric/code-tokens` (`registry:lib`): Zero-dependency token types, language aliases, incremental line helpers, and DOM-contract renderer.
 - `@rubric/highlight` (`registry:lib`): Lazy Shiki core highlighter (`highlightCode`, `getRubricHighlighter`, `useHighlightedCode`) with JS regex engine.
 - `@rubric/rehype-code` (`registry:lib`): Build-time `rehypeRubricCode` plugin emitting zero-inline-style Rubric DOM-contract blocks.
-- `@rubric/callout` (`registry:block`): Standalone four-tone documentation callout.
-- `@rubric/copy-button` (`registry:block`): Clipboard button with animated icon morph and live status announcement.
-- `@rubric/code-block` (`registry:block`): Scrollable code block with pre-tokenized `tokens`, line numbers, highlights, title/language header, word-wrap toggle, and `CopyButton`.
-- `@rubric/live-code-block` (`registry:block`): Progressive client-side highlighting wrapper built on `CodeBlock` and `useHighlightedCode`.
-- `@rubric/docs` (`registry:block`): Complete 16-file documentation shell (`DocsLayout`, `DocsSidebar`, `DocsToc`, `DocsBreadcrumbs`, `DocsPagination`, `DocsSearchDialog`, `renderSafeMarkedExcerpt`, `normalizeSafeDocsUrl`, `ThemeSwitcher`, `DocsTabs`, `DocsTabItem`, `DocsCardGrid`, `DocsCard`, `DocsBadge`, `ResponsiveTable`, `Steps`, `Callout`, `CodeBlock`, `CopyButton`).
 
-## Layer 1 UI Primitives (20)
+## Layer 1 UI Primitives (60)
 
-All 20 `registry:ui` items live at `https://rubric.judexlabs.com/r/{name}.json`:
+All 60 `registry:ui` items live at `https://rubric.judexlabs.com/r/{name}.json`; full API & accessibility specs live at `/components/{slug}.md`:
 
-- `alert` ([/components/alert.md](https://rubric.judexlabs.com/components/alert.md)) — `Alert`, `AlertTitle`, `AlertDescription`
-- `badge` ([/components/badge.md](https://rubric.judexlabs.com/components/badge.md)) — `Badge`, `badgeVariants`
-- `button` ([/components/button.md](https://rubric.judexlabs.com/components/button.md)) — `Button`, `buttonVariants`
-- `card` ([/components/card.md](https://rubric.judexlabs.com/components/card.md)) — `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`
-- `collapsible` ([/components/collapsible.md](https://rubric.judexlabs.com/components/collapsible.md)) — `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`
-- `dialog` ([/components/dialog.md](https://rubric.judexlabs.com/components/dialog.md)) — `Dialog`, `DialogTrigger`, `DialogClose`, `DialogPortal`, `DialogOverlay`, `DialogContent`, `DialogHeader`, `DialogFooter`, `DialogTitle`, `DialogDescription`
-- `dropdown-menu` ([/components/dropdown-menu.md](https://rubric.judexlabs.com/components/dropdown-menu.md)) — `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuLabel`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuShortcut`
-- `input` ([/components/input.md](https://rubric.judexlabs.com/components/input.md)) — `Input`
-- `kbd` ([/components/kbd.md](https://rubric.judexlabs.com/components/kbd.md)) — `Kbd`
-- `popover` ([/components/popover.md](https://rubric.judexlabs.com/components/popover.md)) — `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverTitle`, `PopoverDescription`, `PopoverClose`
-- `radio-group` ([/components/radio-group.md](https://rubric.judexlabs.com/components/radio-group.md)) — `RadioGroup`, `RadioGroupItem`
-- `scroll-area` ([/components/scroll-area.md](https://rubric.judexlabs.com/components/scroll-area.md)) — `ScrollArea`, `ScrollBar`
-- `separator` ([/components/separator.md](https://rubric.judexlabs.com/components/separator.md)) — `Separator`
-- `sheet` ([/components/sheet.md](https://rubric.judexlabs.com/components/sheet.md)) — `Sheet`, `SheetTrigger`, `SheetClose`, `SheetPortal`, `SheetOverlay`, `SheetContent`, `SheetHeader`, `SheetFooter`, `SheetTitle`, `SheetDescription`
-- `skeleton` ([/components/skeleton.md](https://rubric.judexlabs.com/components/skeleton.md)) — `Skeleton`
-- `switch` ([/components/switch.md](https://rubric.judexlabs.com/components/switch.md)) — `Switch`
-- `table` ([/components/table.md](https://rubric.judexlabs.com/components/table.md)) — `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
-- `tabs` ([/components/tabs.md](https://rubric.judexlabs.com/components/tabs.md)) — `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`
-- `textarea` ([/components/textarea.md](https://rubric.judexlabs.com/components/textarea.md)) — `Textarea`
-- `tooltip` ([/components/tooltip.md](https://rubric.judexlabs.com/components/tooltip.md)) — `TooltipProvider`, `Tooltip`, `TooltipTrigger`, `TooltipContent`
+- **Actions & Feedback (12):** `alert`, `badge`, `button`, `button-group`, `empty`, `kbd`, `progress`, `skeleton`, `spinner`, `toast`, `toggle`, `toggle-group`
+- **Form Controls (14):** `calendar`, `checkbox`, `combobox`, `date-picker`, `field`, `input`, `input-group`, `input-otp`, `label`, `radio-group`, `select`, `slider`, `switch`, `textarea`
+- **Layout & Data (10):** `aspect-ratio`, `avatar`, `card`, `carousel`, `chart`, `item`, `resizable`, `scroll-area`, `separator`, `table`
+- **Navigation & Disclosure (7):** `accordion`, `breadcrumb`, `collapsible`, `menubar`, `navigation-menu`, `pagination`, `tabs`
+- **Overlays (10):** `alert-dialog`, `command`, `context-menu`, `dialog`, `drawer`, `dropdown-menu`, `hover-card`, `popover`, `sheet`, `tooltip`
+- **AI & Conversation (7):** `attachment`, `bubble`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`
 
-## Layer 2 Composable Blocks (5)
+## Layer 2 Composable Blocks (7)
 
-- `docs` ([/blocks/docs.md](https://rubric.judexlabs.com/blocks/docs.md)) — Documentation Kit
-- `callout` ([/blocks/callout.md](https://rubric.judexlabs.com/blocks/callout.md)) — Callout
-- `copy-button` ([/blocks/copy-button.md](https://rubric.judexlabs.com/blocks/copy-button.md)) — Copy Button
-- `code-block` ([/blocks/code-block.md](https://rubric.judexlabs.com/blocks/code-block.md)) — Code Block
-- `live-code-block` ([/blocks/live-code-block.md](https://rubric.judexlabs.com/blocks/live-code-block.md)) — Live Code Block
+- `@rubric/docs` ([/blocks/docs.md](https://rubric.judexlabs.com/blocks/docs.md)) — Documentation Kit
+- `@rubric/callout` ([/blocks/callout.md](https://rubric.judexlabs.com/blocks/callout.md)) — Callout
+- `@rubric/copy-button` ([/blocks/copy-button.md](https://rubric.judexlabs.com/blocks/copy-button.md)) — Copy Button
+- `@rubric/code-block` ([/blocks/code-block.md](https://rubric.judexlabs.com/blocks/code-block.md)) — Code Block
+- `@rubric/live-code-block` ([/blocks/live-code-block.md](https://rubric.judexlabs.com/blocks/live-code-block.md)) — Live Code Block
+- `@rubric/sidebar` ([/blocks/sidebar.md](https://rubric.judexlabs.com/blocks/sidebar.md)) — Application Sidebar
+- `@rubric/data-table` ([/blocks/data-table.md](https://rubric.judexlabs.com/blocks/data-table.md)) — Data Table
 
 ## Core CSS Tokens
 
 - Surfaces & ink: `--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`, `--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`, `--accent-foreground`
-- Status & borders: `--destructive`, `--destructive-foreground`, `--success`, `--warning`, `--border`, `--input`, `--ring`
+- Status, borders & charts: `--destructive`, `--destructive-foreground`, `--success`, `--warning`, `--border`, `--input`, `--ring`, `--chart-1..5`
 - Density heights: `--control-h-xs`, `--control-h-sm`, `--control-h-md`, `--control-h-lg` (override with `[data-density="compact"]`)
-- Dark mode selector: `.dark` or `[data-theme="dark"]`
+- Dark mode selector: `.dark` or `[data-theme="dark"]` (sets `color-scheme: dark` for CSS `light-dark()`)
 - Motion tokens: `--duration-fast` (`140ms`), `--duration-normal` (`200ms`), `--ease-out`
 
 ## Forbidden Patterns

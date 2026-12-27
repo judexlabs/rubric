@@ -1,11 +1,11 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vite-plus/test';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { RubricMotionProvider } from '@/lib/motion';
 import { ThemeProvider } from '@/lib/theme';
-import { DEMO_SLUGS, getDemoEntry } from '~/catalog/demos';
+import { DEMO_SLUGS, loadDemoEntry } from '~/catalog/demos/loaders';
 import { CATALOG_ITEMS } from '~/catalog/index';
 import { DemoStage } from '~/components/demo-stage';
 import { SiteStateProvider } from '~/lib/site-state';
@@ -24,6 +24,48 @@ function TestWrapper({ children }: { readonly children: ReactElement }): ReactEl
   );
 }
 
+class FakeObserver {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+  takeRecords(): [] {
+    return [];
+  }
+}
+
+const originalIntersectionObserver = globalThis.IntersectionObserver;
+const originalResizeObserver = globalThis.ResizeObserver;
+
+beforeAll(() => {
+  if (typeof globalThis.IntersectionObserver !== 'function') {
+    Object.defineProperty(globalThis, 'IntersectionObserver', {
+      configurable: true,
+      writable: true,
+      value: FakeObserver,
+    });
+  }
+  if (typeof globalThis.ResizeObserver !== 'function') {
+    Object.defineProperty(globalThis, 'ResizeObserver', {
+      configurable: true,
+      writable: true,
+      value: FakeObserver,
+    });
+  }
+});
+
+afterAll(() => {
+  Object.defineProperty(globalThis, 'IntersectionObserver', {
+    configurable: true,
+    writable: true,
+    value: originalIntersectionObserver,
+  });
+  Object.defineProperty(globalThis, 'ResizeObserver', {
+    configurable: true,
+    writable: true,
+    value: originalResizeObserver,
+  });
+});
+
 afterEach(() => {
   cleanup();
   document.documentElement.classList.remove('dark');
@@ -33,25 +75,25 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-describe('Demo registry coverage (25 items)', () => {
-  it('covers all 25 CATALOG_ITEMS slugs 1:1 and matches metadata example counts', () => {
+describe('Demo registry coverage (67 items)', () => {
+  it('covers all 67 CATALOG_ITEMS slugs 1:1 and matches metadata example counts', async () => {
     const catalogSlugs = CATALOG_ITEMS.map((item) => item.slug).toSorted();
     const demoSlugs = [...DEMO_SLUGS].toSorted();
 
     expect(demoSlugs).toEqual(catalogSlugs);
-    expect(DEMO_SLUGS).toHaveLength(25);
+    expect(DEMO_SLUGS).toHaveLength(67);
 
     for (const item of CATALOG_ITEMS) {
-      const entry = getDemoEntry(item.slug);
+      const entry = await loadDemoEntry(item.slug);
       expect(entry, `Missing demo entry for "${item.slug}"`).toBeDefined();
       const exampleCount = entry === undefined ? 0 : 1 + entry.examples.length;
       expect(exampleCount, `Example count mismatch for "${item.slug}"`).toBe(item.examples.length);
     }
   });
 
-  it('mounts every primary and secondary example renderer cleanly in jsdom', () => {
+  it('mounts every primary and secondary example renderer cleanly in jsdom', async () => {
     for (const item of CATALOG_ITEMS) {
-      const entry = getDemoEntry(item.slug);
+      const entry = await loadDemoEntry(item.slug);
       if (entry === undefined) {
         throw new Error(`Missing demo entry for "${item.slug}"`);
       }
@@ -158,14 +200,16 @@ describe('DemoStage', () => {
 });
 
 describe('PreviewCanvas (/preview/$slug)', () => {
-  it('applies theme, preset, and density from search params without overwriting localStorage', () => {
+  it('applies theme, preset, and density from search params without overwriting localStorage', async () => {
     window.localStorage.setItem('rubric-theme', 'light');
+    const buttonDemo = await loadDemoEntry('button');
 
     render(
       <RubricMotionProvider>
         <TooltipProvider>
           <PreviewCanvas
             slug="button"
+            demoEntry={buttonDemo}
             search={{ theme: 'dark', preset: 'paper', density: 'compact' }}
           />
         </TooltipProvider>
@@ -178,7 +222,8 @@ describe('PreviewCanvas (/preview/$slug)', () => {
     expect(window.localStorage.getItem('rubric-theme')).toBe('light');
   });
 
-  it('falls back safely when malformed query params are parsed into PreviewCanvas', () => {
+  it('falls back safely when malformed query params are parsed into PreviewCanvas', async () => {
+    const buttonDemo = await loadDemoEntry('button');
     const safeSearch = parsePreviewSearch({
       theme: 'evil',
       preset: '<script>',
@@ -188,7 +233,7 @@ describe('PreviewCanvas (/preview/$slug)', () => {
     render(
       <RubricMotionProvider>
         <TooltipProvider>
-          <PreviewCanvas slug="button" search={safeSearch} />
+          <PreviewCanvas slug="button" demoEntry={buttonDemo} search={safeSearch} />
         </TooltipProvider>
       </RubricMotionProvider>,
     );
