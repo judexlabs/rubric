@@ -152,15 +152,13 @@ export function ComboboxTrigger({
   children,
   ...props
 }: ComboboxPrimitive.Trigger.Props): ReactElement {
-  const resolvedClassName: ComboboxPrimitive.Trigger.Props['className'] =
-    typeof className === 'function'
-      ? (state) => cn('inline-flex cursor-pointer items-center justify-center', className(state))
-      : cn('inline-flex cursor-pointer items-center justify-center', className);
-
   return (
     <ComboboxPrimitive.Trigger
       data-slot="combobox-trigger"
-      className={resolvedClassName}
+      className={mergeClassName(
+        'inline-flex cursor-pointer items-center justify-center',
+        className,
+      )}
       {...props}
     >
       {children}
@@ -180,23 +178,14 @@ export function ComboboxInput({
   showClear = false,
   ...props
 }: ComboboxInputProps): ReactElement {
-  const resolvedClassName: ComboboxPrimitive.Input.Props['className'] =
-    typeof className === 'function'
-      ? (state) =>
-          cn(
-            'h-full w-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed',
-            className(state),
-          )
-      : cn(
-          'h-full w-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed',
-          className,
-        );
-
   return (
     <InputGroup className="w-full">
       <ComboboxPrimitive.Input
         data-slot="input-group-control"
-        className={resolvedClassName}
+        className={mergeClassName(
+          'h-full w-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed',
+          className,
+        )}
         {...props}
       />
       <InputGroupAddon align="inline-end" className="gap-0.5 pr-1">
@@ -250,11 +239,6 @@ export function ComboboxContent({
     }
   }, [actionsRef]);
 
-  const resolvedClassName: ComboboxPrimitive.Popup.Props['className'] =
-    typeof className === 'function'
-      ? (state) => cn(POPUP_CLASS, className(state))
-      : cn(POPUP_CLASS, className);
-
   return (
     <AnimatePresence onExitComplete={handleExitComplete}>
       {open ? (
@@ -283,7 +267,7 @@ export function ComboboxContent({
           >
             <ComboboxPrimitive.Popup
               data-slot="combobox-content"
-              className={resolvedClassName}
+              className={mergeClassName(POPUP_CLASS, className)}
               render={(popupProps, state) => {
                 const offset = getSideOffset(state.side);
                 return (
@@ -306,28 +290,47 @@ export function ComboboxContent({
 
 export function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props): ReactElement {
   const { ref: glideRef, containerProps, surfaceProps } = useHoverGlide();
+  const nodeRef = useRef<HTMLDivElement | null>(null);
   const externalListRef = useRef<Ref<HTMLDivElement> | undefined>(undefined);
+  const attachedExternalRef = useRef<Ref<HTMLDivElement> | undefined>(undefined);
+  const externalCleanupRef = useRef<(() => void) | void>(undefined);
+
+  useLayoutEffect(() => {
+    const node = nodeRef.current;
+    if (node === null || attachedExternalRef.current === externalListRef.current) return;
+    const prevRef = attachedExternalRef.current;
+    const prevCleanup = externalCleanupRef.current;
+    const nextRef = externalListRef.current;
+    attachedExternalRef.current = nextRef;
+    externalCleanupRef.current = undefined;
+    detachRef(prevRef, prevCleanup);
+    externalCleanupRef.current = assignRef(nextRef, node);
+  });
+
   const mergedListRef = useCallback<RefCallback<HTMLDivElement>>(
     (node) => {
       const cleanupGlide = assignRef(glideRef, node);
+      nodeRef.current = node;
       const targetRef = externalListRef.current;
-      const cleanupExternal = assignRef(targetRef, node);
+      attachedExternalRef.current = targetRef;
+      externalCleanupRef.current = assignRef(targetRef, node);
       return () => {
-        detachRef(targetRef, cleanupExternal);
+        nodeRef.current = null;
+        const prevRef = attachedExternalRef.current;
+        const prevCleanup = externalCleanupRef.current;
+        attachedExternalRef.current = undefined;
+        externalCleanupRef.current = undefined;
+        detachRef(prevRef, prevCleanup);
         detachRef(glideRef, cleanupGlide);
       };
     },
     [glideRef],
   );
-  const resolvedClassName: ComboboxPrimitive.List.Props['className'] =
-    typeof className === 'function'
-      ? (state) => cn('group/glide relative isolate flex flex-col gap-0.5', className(state))
-      : cn('group/glide relative isolate flex flex-col gap-0.5', className);
 
   return (
     <ComboboxPrimitive.List
       data-slot="combobox-list"
-      className={resolvedClassName}
+      className={mergeClassName('group/glide relative isolate flex flex-col gap-0.5', className)}
       render={(listProps) => {
         const {
           ref: listRef,
@@ -354,13 +357,13 @@ export function ComboboxItem({
 }: ComboboxPrimitive.Item.Props): ReactElement {
   const baseClass =
     'relative z-10 flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm outline-none select-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground group-data-[hover-glide=true]/glide:data-[highlighted]:bg-transparent data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50';
-  const resolvedClassName: ComboboxPrimitive.Item.Props['className'] =
-    typeof className === 'function'
-      ? (state) => cn(baseClass, className(state))
-      : cn(baseClass, className);
 
   return (
-    <ComboboxPrimitive.Item data-slot="combobox-item" className={resolvedClassName} {...props}>
+    <ComboboxPrimitive.Item
+      data-slot="combobox-item"
+      className={mergeClassName(baseClass, className)}
+      {...props}
+    >
       {children}
       <span className="pointer-events-none absolute right-2 flex items-center justify-center">
         <ComboboxPrimitive.ItemIndicator>

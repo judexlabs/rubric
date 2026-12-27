@@ -54,6 +54,14 @@ function assignRef<T>(target: Ref<T> | undefined, value: T | null): (() => void)
   return undefined;
 }
 
+function detachRef<T>(target: Ref<T> | undefined, cleanup: (() => void) | void): void {
+  if (typeof cleanup === 'function') {
+    cleanup();
+  } else {
+    assignRef(target, null);
+  }
+}
+
 function isPositionedStyle(style: CSSProperties | undefined): style is CSSProperties {
   if (style === undefined) {
     return false;
@@ -174,23 +182,40 @@ export function MenubarContent({
     containerProps: glideContainerProps,
     surfaceProps: glideSurfaceProps,
   } = useHoverGlide();
+  const nodeRef = useRef<HTMLDivElement | null>(null);
   const externalPopupRef = useRef<Ref<HTMLDivElement> | undefined>(undefined);
+  const attachedExternalRef = useRef<Ref<HTMLDivElement> | undefined>(undefined);
+  const externalCleanupRef = useRef<(() => void) | void>(undefined);
+
+  useLayoutEffect(() => {
+    const node = nodeRef.current;
+    if (node === null || attachedExternalRef.current === externalPopupRef.current) {
+      return;
+    }
+    const prevRef = attachedExternalRef.current;
+    const prevCleanup = externalCleanupRef.current;
+    const nextRef = externalPopupRef.current;
+    attachedExternalRef.current = nextRef;
+    externalCleanupRef.current = undefined;
+    detachRef(prevRef, prevCleanup);
+    externalCleanupRef.current = assignRef(nextRef, node);
+  });
+
   const mergedPopupRef = useCallback<RefCallback<HTMLDivElement>>(
     (node) => {
       const cleanupGlide = assignRef(glideRef, node);
+      nodeRef.current = node;
       const targetRef = externalPopupRef.current;
-      const cleanupExternal = assignRef(targetRef, node);
+      attachedExternalRef.current = targetRef;
+      externalCleanupRef.current = assignRef(targetRef, node);
       return () => {
-        if (typeof cleanupExternal === 'function') {
-          cleanupExternal();
-        } else {
-          assignRef(targetRef, null);
-        }
-        if (typeof cleanupGlide === 'function') {
-          cleanupGlide();
-        } else {
-          assignRef(glideRef, null);
-        }
+        nodeRef.current = null;
+        const prevRef = attachedExternalRef.current;
+        const prevCleanup = externalCleanupRef.current;
+        attachedExternalRef.current = undefined;
+        externalCleanupRef.current = undefined;
+        detachRef(prevRef, prevCleanup);
+        detachRef(glideRef, cleanupGlide);
       };
     },
     [glideRef],

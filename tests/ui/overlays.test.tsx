@@ -52,6 +52,21 @@ afterEach(() => {
   cleanup();
 });
 
+function SwappedRefDropdownHarness({
+  menuRef,
+}: {
+  readonly menuRef: (node: HTMLDivElement | null) => void;
+}): ReactElement {
+  return (
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger>Swapped trigger</DropdownMenuTrigger>
+      <DropdownMenuContent ref={menuRef}>
+        <DropdownMenuItem>Inspect</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function ControlledDialogHarness({ events }: { readonly events: boolean[] }): ReactElement {
   const [open, setOpen] = useState(false);
 
@@ -403,6 +418,35 @@ describe('DropdownMenu', () => {
     expect(deleteItem.className).toContain(
       'group-data-[hover-glide=true]/glide:data-[variant=destructive]:data-[highlighted]:bg-destructive/10',
     );
+  });
+
+  it('forwards a dynamically swapped callback ref while DropdownMenuContent stays mounted', async () => {
+    const user = userEvent.setup();
+    const firstCalls: Array<HTMLDivElement | null> = [];
+    const secondCalls: Array<HTMLDivElement | null> = [];
+    const firstRef = (node: HTMLDivElement | null): void => {
+      firstCalls.push(node);
+    };
+    const secondRef = (node: HTMLDivElement | null): void => {
+      secondCalls.push(node);
+    };
+
+    const { rerender } = render(<SwappedRefDropdownHarness menuRef={firstRef} />);
+
+    const menu = await screen.findByRole('menu');
+    expect(firstCalls).toEqual([menu]);
+    expect(secondCalls).toEqual([]);
+
+    rerender(<SwappedRefDropdownHarness menuRef={secondRef} />);
+    expect(firstCalls).toEqual([menu, null]);
+    expect(secondCalls).toEqual([menu]);
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('menu')).toBeNull();
+    });
+    expect(firstCalls).toEqual([menu, null]);
+    expect(secondCalls).toEqual([menu, null]);
   });
 });
 
