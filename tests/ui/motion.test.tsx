@@ -114,6 +114,15 @@ describe('RUBRIC_MOTION', () => {
       duration: 0.14,
       ease: [0.16, 1, 0.3, 1],
     });
+    expect(RUBRIC_MOTION.exit).toEqual({
+      duration: 0.1,
+      ease: [0.4, 0, 1, 1],
+    });
+    expect(RUBRIC_MOTION.glide).toEqual({
+      type: 'spring',
+      visualDuration: 0.2,
+      bounce: 0,
+    });
   });
 });
 

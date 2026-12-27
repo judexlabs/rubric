@@ -75,6 +75,15 @@ export const RUBRIC_MOTION = {
     duration: 0.14,
     ease: [0.16, 1, 0.3, 1],
   },
+  exit: {
+    duration: 0.1,
+    ease: [0.4, 0, 1, 1],
+  },
+  glide: {
+    type: 'spring',
+    visualDuration: 0.2,
+    bounce: 0,
+  },
 } as const satisfies Record<string, Transition>;
 
 export function useRubricTransition(preset: Transition): Transition {

@@ -598,6 +598,58 @@
             "font-family": "var(--font-mono)",
             "font-size": "0.75rem",
             "line-height": "1.2"
+          },
+          ".rubric-shimmer": {
+            "display": "inline-block",
+            "background": "linear-gradient(90deg, var(--muted-foreground) 0%, var(--muted-foreground) 38%, var(--foreground) 50%, var(--muted-foreground) 62%, var(--muted-foreground) 100%)",
+            "background-size": "200% 100%",
+            "background-clip": "text",
+            "-webkit-background-clip": "text",
+            "color": "transparent",
+            "animation": "rubric-shimmer 1.8s linear infinite"
+          },
+          "@media (prefers-reduced-motion: reduce)": {
+            ".rubric-shimmer": {
+              "background": "none",
+              "color": "var(--foreground)",
+              "animation": "none"
+            }
+          },
+          "@keyframes rubric-shimmer": {
+            "0%": {
+              "background-position": "100% 0"
+            },
+            "100%": {
+              "background-position": "-100% 0"
+            }
+          },
+          "@keyframes rubric-dot-orbit": {
+            "0%, 100%": {
+              "opacity": "0.3",
+              "transform": "scale(0.85)"
+            },
+            "50%": {
+              "opacity": "1",
+              "transform": "scale(1.1)"
+            }
+          },
+          "@keyframes rubric-radar-sweep": {
+            "0%": {
+              "transform": "rotate(0deg)"
+            },
+            "100%": {
+              "transform": "rotate(360deg)"
+            }
+          },
+          "@keyframes rubric-bar-pulse": {
+            "0%, 100%": {
+              "opacity": "0.35",
+              "transform": "scaleY(0.55)"
+            },
+            "50%": {
+              "opacity": "1",
+              "transform": "scaleY(1)"
+            }
           }
         }
       }
@@ -756,6 +808,31 @@
         {
           "path": "registry/default/lib/motion.ts",
           "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "motion-primitives",
+      "type": "registry:lib",
+      "title": "Motion Primitives",
+      "description": "Zero-blur micro-interaction primitives: HoverGlide, SwapIcon, TextSwap, RollingNumber, AutoHeight, and capped stagger helpers.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["@rubric/utils", "@rubric/motion"],
+      "files": [
+        {
+          "path": "registry/default/lib/motion-primitives/hover-glide.tsx",
+          "type": "registry:lib",
+          "target": "@lib/motion-primitives/hover-glide.tsx"
+        },
+        {
+          "path": "registry/default/lib/motion-primitives/swap.tsx",
+          "type": "registry:lib",
+          "target": "@lib/motion-primitives/swap.tsx"
+        },
+        {
+          "path": "registry/default/lib/motion-primitives/auto-height.tsx",
+          "type": "registry:lib",
+          "target": "@lib/motion-primitives/auto-height.tsx"
         }
       ]
     },
