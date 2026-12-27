@@ -78,7 +78,10 @@ describe('ItemDetailView', () => {
     );
     await user.keyboard('{Escape}');
 
-    expect(container.querySelector('#preview')).not.toBeNull();
+    const previewSection = container.querySelector('#preview');
+    expect(previewSection).not.toBeNull();
+    expect(previewSection?.textContent).not.toContain('registry:ui');
+    expect(previewSection?.querySelectorAll('[data-slot="badge"]')).toHaveLength(0);
     expect(screen.getByTestId('demo-stage-viewport')).toBeDefined();
 
     const installSection = container.querySelector('#installation');
@@ -139,9 +142,17 @@ describe('ItemDetailView', () => {
     expect(propNames.has('tokens')).toBe(true);
     expect(propNames.has('showLineNumbers')).toBe(true);
     expect(propNames.has('highlightLines')).toBe(true);
+    expect(propNames.has('wrap')).toBe(true);
+    expect(propNames.has('defaultWrap')).toBe(true);
+    expect(propNames.has('onWrapChange')).toBe(true);
+    expect(propNames.has('showWrapToggle')).toBe(true);
+    expect(propNames.has('wrapLabel')).toBe(true);
     expect(
       codeBlockItem.examples.some((example) => example.id === 'pre-tokenized-code-block'),
     ).toBe(true);
+    expect(codeBlockItem.examples.some((example) => example.id === 'wrapped-code-block')).toBe(
+      true,
+    );
 
     render(
       <TestWrapper>
@@ -150,6 +161,9 @@ describe('ItemDetailView', () => {
     );
     expect(screen.getByRole('link', { name: '@rubric/code-tokens' }).getAttribute('href')).toBe(
       '/docs#code-highlighting',
+    );
+    expect(screen.getByRole('link', { name: '@rubric/button' }).getAttribute('href')).toBe(
+      '/components/button',
     );
     cleanup();
 
@@ -192,6 +206,13 @@ describe('ItemDetailView', () => {
     const viewMdItem = await screen.findByRole('menuitem', { name: /view as markdown/i });
     expect(viewMdItem.getAttribute('href')).toBe('/blocks/docs.md');
     await user.keyboard('{Escape}');
+
+    const docsPreview = container.querySelector('#preview');
+    expect(docsPreview).not.toBeNull();
+    expect(docsPreview?.textContent).not.toContain('registry:block');
+    expect(docsPreview?.textContent).not.toContain('Full Page Kit');
+    expect(docsPreview?.textContent).not.toContain('Standalone Module');
+    expect(docsPreview?.querySelectorAll('[data-slot="badge"]')).toHaveLength(0);
 
     const bundledSection = container.querySelector('#bundled-modules');
     expect(bundledSection).not.toBeNull();

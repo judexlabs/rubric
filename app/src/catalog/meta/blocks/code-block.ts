@@ -7,7 +7,7 @@ export const CODE_BLOCK_META: CatalogItemMeta = {
   group: 'documentation',
   scope: 'module',
   summary:
-    'Scrollable documentation code block rendering pre-tokenized lines with optional line numbers, highlighted lines, title/language headers, and CopyButton text extraction.',
+    'Scrollable documentation code block rendering pre-tokenized lines with optional line numbers, highlighted lines, word-wrap toggle, title/language headers, and CopyButton text extraction.',
   previewMode: 'container',
   examples: [
     {
@@ -67,12 +67,27 @@ export function CodeBlockPreTokenizedExample({
   );
 }`,
     },
+    {
+      id: 'wrapped-code-block',
+      title: 'Wrapped Code Block',
+      description:
+        'Enables soft line wrapping with defaultWrap and hanging-indent alignment when showLineNumbers is active, while CopyButton continues copying the original unwrapped source.',
+      code: `import { CodeBlock } from '@/components/rubric/docs/code-block';
+
+export function CodeBlockWrappedExample() {
+  return (
+    <CodeBlock data-title="command.ts" data-lang="ts" showLineNumbers defaultWrap>
+      <code>{\`export const registryEndpoint = 'https://rubric.judexlabs.com/r/code-block.json?utm_source=docs&mode=wrapped';\`}</code>
+    </CodeBlock>
+  );
+}`,
+    },
   ],
   apis: [
     {
       name: 'CodeBlock',
       description:
-        'Preformatted code container supporting pre-tokenized RubricHighlightResult rendering, CSS counter line numbers, highlighted lines, fallback ReactNode text extraction, and integrated CopyButton.',
+        'Preformatted code container supporting pre-tokenized RubricHighlightResult rendering, CSS counter line numbers, highlighted lines, word-wrap toggling, fallback ReactNode text extraction, and integrated CopyButton.',
       inherits: "ComponentProps<'pre'>",
       props: [
         {
@@ -91,6 +106,37 @@ export function CodeBlockPreTokenizedExample({
           name: 'highlightLines',
           type: 'readonly number[]',
           description: '1-based line numbers marked with data-highlighted when rendering tokens.',
+        },
+        {
+          name: 'wrap',
+          type: 'boolean',
+          description: 'Controlled word-wrap state; overrides internal defaultWrap state when set.',
+        },
+        {
+          name: 'defaultWrap',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Initial word-wrap state in uncontrolled mode.',
+        },
+        {
+          name: 'onWrapChange',
+          type: '(wrapped: boolean) => void',
+          description:
+            'Callback invoked with the next boolean state when the wrap button is clicked.',
+        },
+        {
+          name: 'showWrapToggle',
+          type: 'boolean',
+          defaultValue: 'true',
+          description:
+            'Shows or hides the word-wrap toggle button next to CopyButton in both header and floating layouts.',
+        },
+        {
+          name: 'wrapLabel',
+          type: 'string',
+          defaultValue: "'Wrap lines'",
+          description:
+            'Accessible static aria-label and title for the word-wrap toggle button (paired with aria-pressed).',
         },
         {
           name: 'data-title',
@@ -124,16 +170,29 @@ export function CodeBlockPreTokenizedExample({
     },
   ],
   accessibility: {
-    roles: ['region (on <pre tabIndex={0}> for keyboard-scrollable code regions)'],
+    roles: [
+      'region (on <pre tabIndex={0}> for keyboard-scrollable code regions)',
+      'button (word-wrap toggle with aria-pressed and CopyButton inside code-block-actions)',
+    ],
     ariaNotes: [
       'Focusable <pre> region includes a descriptive aria-label derived from data-title or data-lang.',
-      'Extracts plain source text via resultToText(tokens) or recursive ReactNode traversal so CopyButton copies clean code without HTML markup.',
+      'Word-wrap toggle keeps a constant aria-label (default "Wrap lines") and exposes its state via aria-pressed.',
+      'Extracts plain source text via resultToText(tokens) or recursive ReactNode traversal so CopyButton copies clean unwrapped code without HTML markup.',
     ],
     keyboard: [
-      { key: 'Tab', behavior: 'Focuses CopyButton and the scrollable <pre> region.' },
+      {
+        key: 'Tab',
+        behavior:
+          'Focuses the Wrap lines toggle button, CopyButton, and the scrollable <pre> region.',
+      },
+      {
+        key: 'Enter / Space',
+        behavior:
+          'Toggles line wrapping or copies code when the corresponding action button is focused.',
+      },
       {
         key: 'ArrowLeft / ArrowRight',
-        behavior: 'Scrolls long code lines horizontally when <pre> is focused.',
+        behavior: 'Scrolls long code lines horizontally when <pre> is focused and wrapping is off.',
       },
     ],
     focusAndMotion: [

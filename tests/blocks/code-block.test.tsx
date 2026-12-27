@@ -63,7 +63,7 @@ describe('CodeBlock', () => {
     }
   });
 
-  it('hides the header and floats the copy button when tokens lang is text without data-title', () => {
+  it('hides the header and floats action buttons when tokens lang is text without data-title', () => {
     const tokens: RubricHighlightResult = {
       lang: 'text',
       lines: [[['hello', 'plain']]],
@@ -72,14 +72,163 @@ describe('CodeBlock', () => {
     const { container } = render(<CodeBlock tokens={tokens} />);
 
     expect(container.querySelector('[data-slot="code-block-header"]')).toBeNull();
-    expect(container.querySelector('pre')?.dataset['lang']).toBe('text');
+    const pre = container.querySelector('pre');
+    expect(pre?.dataset['lang']).toBe('text');
+    expect(pre?.className).toContain('pr-20');
+
+    const actions = container.querySelector('[data-slot="code-block-actions"]');
+    expect(actions).not.toBeNull();
+    expect(actions?.className).toContain('absolute');
+    expect(actions?.className).toContain('top-2');
+    expect(actions?.className).toContain('right-2');
+
+    const wrapButton = screen.getByRole('button', { name: 'Wrap lines' });
+    expect(wrapButton.getAttribute('aria-pressed')).toBe('false');
+    expect(wrapButton.className).toContain('bg-background');
+    expect(wrapButton.className).toContain('border-border');
+    expect(wrapButton.parentElement).toBe(actions);
 
     const copyButton = screen.getByRole('button', { name: 'Copy code' });
     expect(copyButton.className).toContain('bg-background');
     expect(copyButton.className).toContain('border-border');
-    expect(copyButton.parentElement?.className).toContain('absolute');
-    expect(copyButton.parentElement?.className).toContain('top-2');
-    expect(copyButton.parentElement?.className).toContain('right-2');
+    expect(copyButton.parentElement?.parentElement).toBe(actions);
+  });
+
+  it('toggles word wrapping in uncontrolled mode and updates header button styling', async () => {
+    const user = userEvent.setup();
+    const tokens: RubricHighlightResult = {
+      lang: 'typescript',
+      lines: [
+        [
+          ['const', 'keyword'],
+          [' longLine = "example";', 'plain'],
+        ],
+      ],
+    };
+
+    const { container } = render(<CodeBlock data-title="wrap.ts" tokens={tokens} />);
+    const pre = container.querySelector('pre');
+    const wrapButton = screen.getByRole('button', { name: 'Wrap lines' });
+
+    expect(wrapButton.getAttribute('aria-pressed')).toBe('false');
+    expect(pre?.hasAttribute('data-wrap')).toBe(false);
+    expect(pre?.className).not.toContain('whitespace-pre-wrap');
+
+    await user.click(wrapButton);
+    expect(wrapButton.getAttribute('aria-pressed')).toBe('true');
+    expect(wrapButton.className).toContain('bg-background');
+    expect(wrapButton.className).toContain('border-border');
+    expect(pre?.hasAttribute('data-wrap')).toBe(true);
+    expect(pre?.className).toContain('whitespace-pre-wrap');
+
+    await user.click(wrapButton);
+    expect(wrapButton.getAttribute('aria-pressed')).toBe('false');
+    expect(wrapButton.className).not.toContain('bg-background');
+    expect(pre?.hasAttribute('data-wrap')).toBe(false);
+  });
+
+  it('honors defaultWrap and still copies original unwrapped text to the clipboard', async () => {
+    const user = userEvent.setup();
+    const originalClipboard = navigator.clipboard;
+    const copied: string[] = [];
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          copied.push(value);
+        },
+      },
+    });
+
+    const tokens: RubricHighlightResult = {
+      lang: 'bash',
+      lines: [[['echo one two three four five', 'plain']], [['ls -la', 'plain']]],
+    };
+
+    try {
+      const { container } = render(<CodeBlock data-title="run.sh" tokens={tokens} defaultWrap />);
+      const pre = container.querySelector('pre');
+      const wrapButton = screen.getByRole('button', { name: 'Wrap lines' });
+
+      expect(wrapButton.getAttribute('aria-pressed')).toBe('true');
+      expect(pre?.hasAttribute('data-wrap')).toBe(true);
+
+      await user.click(screen.getByRole('button', { name: 'Copy code' }));
+      await waitFor(() => {
+        expect(copied).toEqual(['echo one two three four five\nls -la']);
+      });
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: originalClipboard,
+      });
+    }
+  });
+
+  it('supports controlled wrap and onWrapChange without mutating data-wrap internally', async () => {
+    const user = userEvent.setup();
+    const changes: boolean[] = [];
+
+    const { container, rerender } = render(
+      <CodeBlock
+        data-lang="text"
+        wrap={false}
+        onWrapChange={(next) => {
+          changes.push(next);
+        }}
+      >
+        <code>{'controlled line'}</code>
+      </CodeBlock>,
+    );
+
+    const pre = container.querySelector('pre');
+    const wrapButton = screen.getByRole('button', { name: 'Wrap lines' });
+    expect(wrapButton.getAttribute('aria-pressed')).toBe('false');
+    expect(pre?.hasAttribute('data-wrap')).toBe(false);
+
+    await user.click(wrapButton);
+    expect(changes).toEqual([true]);
+    expect(wrapButton.getAttribute('aria-pressed')).toBe('false');
+    expect(pre?.hasAttribute('data-wrap')).toBe(false);
+
+    rerender(
+      <CodeBlock
+        data-lang="text"
+        wrap={true}
+        onWrapChange={(next) => {
+          changes.push(next);
+        }}
+      >
+        <code>{'controlled line'}</code>
+      </CodeBlock>,
+    );
+    expect(wrapButton.getAttribute('aria-pressed')).toBe('true');
+    expect(pre?.hasAttribute('data-wrap')).toBe(true);
+  });
+
+  it('hides the wrap toggle when showWrapToggle={false} and restores pr-12 padding', () => {
+    const { container } = render(
+      <CodeBlock data-lang="text" showWrapToggle={false}>
+        <code>{'plain line'}</code>
+      </CodeBlock>,
+    );
+
+    expect(container.querySelector('[data-slot="code-block-wrap-toggle"]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Copy code' })).toBeTruthy();
+    const pre = container.querySelector('pre');
+    expect(pre?.className).toContain('pr-12');
+    expect(pre?.className).not.toContain('pr-20');
+  });
+
+  it('applies custom wrapLabel to aria-label and title', () => {
+    render(
+      <CodeBlock data-lang="text" wrapLabel="Toggle soft wrap">
+        <code>{'custom label'}</code>
+      </CodeBlock>,
+    );
+
+    const wrapButton = screen.getByRole('button', { name: 'Toggle soft wrap' });
+    expect(wrapButton.getAttribute('title')).toBe('Toggle soft wrap');
   });
 
   it('normalizes language aliases on the children path and hides unknown language headers', () => {

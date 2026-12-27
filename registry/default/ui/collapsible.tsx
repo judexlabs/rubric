@@ -57,8 +57,25 @@ export function Collapsible({
   );
 }
 
-export function CollapsibleTrigger(props: CollapsiblePrimitive.Trigger.Props): ReactElement {
-  return <CollapsiblePrimitive.Trigger data-slot="collapsible-trigger" {...props} />;
+const COLLAPSIBLE_TRIGGER_CLASS =
+  'cursor-pointer disabled:cursor-not-allowed data-[disabled]:cursor-not-allowed';
+
+export function CollapsibleTrigger({
+  className,
+  ...props
+}: CollapsiblePrimitive.Trigger.Props): ReactElement {
+  const resolvedClassName: CollapsiblePrimitive.Trigger.Props['className'] =
+    typeof className === 'function'
+      ? (state) => cn(COLLAPSIBLE_TRIGGER_CLASS, className(state))
+      : cn(COLLAPSIBLE_TRIGGER_CLASS, className);
+
+  return (
+    <CollapsiblePrimitive.Trigger
+      data-slot="collapsible-trigger"
+      className={resolvedClassName}
+      {...props}
+    />
+  );
 }
 
 export function CollapsibleContent({

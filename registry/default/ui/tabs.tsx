@@ -18,9 +18,9 @@ const TABS_LIST_CLASS = [
 const TABS_TRIGGER_CLASS = [
   'relative inline-flex h-[calc(var(--control-h-md)-4px)] flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--radius-md)-2px)] px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground select-none',
   'transition-[color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
-  'hover:text-foreground data-[active]:text-foreground',
+  'not-disabled:not-data-[disabled]:hover:text-foreground data-[active]:text-foreground',
   'outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-1 focus-visible:ring-offset-background',
-  'disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+  'disabled:cursor-not-allowed disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 ].join(' ');
 

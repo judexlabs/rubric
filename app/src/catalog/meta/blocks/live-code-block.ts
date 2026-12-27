@@ -78,6 +78,23 @@ export function LiveCodeStreamingExample({ streamedCode }: { readonly streamedCo
             'Inherited from CodeBlock; 1-based line numbers marked with data-highlighted.',
         },
         {
+          name: 'wrap',
+          type: 'boolean',
+          description: 'Inherited from CodeBlock; controlled word-wrap state.',
+        },
+        {
+          name: 'defaultWrap',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Inherited from CodeBlock; initial uncontrolled word-wrap state.',
+        },
+        {
+          name: 'showWrapToggle',
+          type: 'boolean',
+          defaultValue: 'true',
+          description: 'Inherited from CodeBlock; displays the word-wrap toggle button.',
+        },
+        {
           name: 'data-title',
           type: 'string',
           description: 'Inherited from CodeBlock; optional filename or caption in the header bar.',
@@ -106,14 +123,18 @@ export function LiveCodeStreamingExample({ streamedCode }: { readonly streamedCo
   accessibility: {
     roles: [
       'region (on <pre tabIndex={0}> for keyboard-scrollable code regions)',
-      'button (CopyButton inside header or top-right corner)',
+      'button (word-wrap toggle with aria-pressed and CopyButton inside header or top-right corner)',
     ],
     ariaNotes: [
-      'Delegates accessible region labeling and clipboard live announcements to CodeBlock and CopyButton.',
+      'Delegates accessible region labeling, word-wrap toggle semantics, and clipboard live announcements to CodeBlock and CopyButton.',
       'Renders identical plain-text [data-line] DOM during SSR and initial client paint before highlighting resolves.',
     ],
     keyboard: [
-      { key: 'Tab', behavior: 'Focuses CopyButton and the scrollable <pre> region.' },
+      {
+        key: 'Tab',
+        behavior:
+          'Focuses the Wrap lines toggle button, CopyButton, and the scrollable <pre> region.',
+      },
       {
         key: 'ArrowLeft / ArrowRight',
         behavior: 'Scrolls wide code lines horizontally when <pre> is focused.',

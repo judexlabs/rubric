@@ -176,7 +176,7 @@ export function renderLlmsTxt(): string {
     '- `@rubric/rehype-code` (`registry:lib`): Build-time `rehypeRubricCode` plugin emitting zero-inline-style Rubric DOM-contract blocks.',
     '- `@rubric/callout` (`registry:block`): Standalone four-tone documentation callout.',
     '- `@rubric/copy-button` (`registry:block`): Clipboard button with animated icon morph and live status announcement.',
-    '- `@rubric/code-block` (`registry:block`): Scrollable code block with pre-tokenized `tokens`, line numbers, highlights, title/language header, and `CopyButton`.',
+    '- `@rubric/code-block` (`registry:block`): Scrollable code block with pre-tokenized `tokens`, line numbers, highlights, title/language header, word-wrap toggle, and `CopyButton`.',
     '- `@rubric/live-code-block` (`registry:block`): Progressive client-side highlighting wrapper built on `CodeBlock` and `useHighlightedCode`.',
     '- `@rubric/docs` (`registry:block`): Complete 16-file documentation shell (`DocsLayout`, `DocsSidebar`, `DocsToc`, `DocsBreadcrumbs`, `DocsPagination`, `DocsSearchDialog`, `renderSafeMarkedExcerpt`, `normalizeSafeDocsUrl`, `ThemeSwitcher`, `DocsTabs`, `DocsTabItem`, `DocsCardGrid`, `DocsCard`, `DocsBadge`, `ResponsiveTable`, `Steps`, `Callout`, `CodeBlock`, `CopyButton`).',
     '',

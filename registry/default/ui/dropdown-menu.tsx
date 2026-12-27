@@ -35,18 +35,18 @@ const MENU_CONTENT_CLASS = [
 ].join(' ');
 
 const MENU_ITEM_CLASS = [
-  'relative flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none',
+  'relative flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none',
   'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground',
-  'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+  'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
   'data-[inset]:pl-8',
   'data-[variant=destructive]:text-destructive data-[variant=destructive]:data-[highlighted]:bg-destructive/10 data-[variant=destructive]:data-[highlighted]:text-destructive',
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 ].join(' ');
 
 const MENU_INDICATOR_ITEM_CLASS = [
-  'relative flex cursor-default items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm outline-none select-none',
+  'relative flex cursor-pointer items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm outline-none select-none',
   'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground',
-  'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+  'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
   'data-[inset]:pl-8',
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 ].join(' ');

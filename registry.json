@@ -202,6 +202,12 @@
           "#root": {
             "isolation": "isolate"
           },
+          "button:not(:disabled):not([aria-disabled=\"true\"]), [role=\"button\"]:not(:disabled):not([aria-disabled=\"true\"]), summary": {
+            "cursor": "pointer"
+          },
+          "button:disabled, button[aria-disabled=\"true\"], [role=\"button\"]:disabled, [role=\"button\"][aria-disabled=\"true\"]": {
+            "cursor": "not-allowed"
+          },
           "@media (prefers-reduced-motion: no-preference)": {
             "html": {
               "scroll-behavior": "smooth"
@@ -310,6 +316,27 @@
             "text-align": "end",
             "user-select": "none",
             "-webkit-user-select": "none"
+          },
+          "pre[data-wrap]": {
+            "white-space": "pre-wrap",
+            "overflow-wrap": "anywhere"
+          },
+          "pre[data-wrap] code:has(> [data-line])": {
+            "width": "100%"
+          },
+          "pre[data-wrap] [data-line]": {
+            "width": "100%"
+          },
+          "pre[data-wrap][data-line-numbers] [data-line]": {
+            "position": "relative",
+            "padding-inline-start": "3.25rem"
+          },
+          "pre[data-wrap][data-line-numbers] [data-line]::before": {
+            "position": "absolute",
+            "inset-inline-start": "0",
+            "top": "0",
+            "width": "2.25rem",
+            "margin-inline-end": "0"
           },
           "@media (forced-colors: active)": {
             ".rc-comment, .rc-keyword, .rc-string, .rc-number, .rc-function, .rc-type, .rc-variable, .rc-property, .rc-tag, .rc-attribute, .rc-punctuation, .rc-regexp, .rc-inserted, .rc-deleted": {
@@ -1110,9 +1137,14 @@
       "name": "code-block",
       "type": "registry:block",
       "title": "Code Block",
-      "description": "Scrollable documentation code block rendering pre-tokenized lines or nested React text nodes with line numbers, highlights, and CopyButton headers.",
-      "dependencies": [],
-      "registryDependencies": ["@rubric/utils", "@rubric/code-tokens", "@rubric/copy-button"],
+      "description": "Scrollable documentation code block rendering pre-tokenized lines or nested React text nodes with line numbers, highlights, word-wrap toggle, and CopyButton actions.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "@rubric/utils",
+        "@rubric/code-tokens",
+        "@rubric/button",
+        "@rubric/copy-button"
+      ],
       "files": [
         {
           "path": "registry/default/blocks/docs/code-block.tsx",

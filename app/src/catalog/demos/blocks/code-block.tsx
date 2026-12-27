@@ -66,7 +66,48 @@ function CodeBlockPreTokenizedDemo(): ReactElement {
   );
 }
 
+const WRAPPED_SAMPLE: RubricHighlightResult = {
+  lang: 'typescript',
+  lines: [
+    [
+      ['export', 'keyword'],
+      [' ', 'plain'],
+      ['const', 'keyword'],
+      [' ', 'plain'],
+      ['registryEndpoint', 'variable'],
+      [' ', 'plain'],
+      ['=', 'punctuation'],
+      [' ', 'plain'],
+      ["'https://rubric.judexlabs.com/r/code-block.json?utm_source=docs&mode=wrapped'", 'string'],
+      [';', 'punctuation'],
+    ],
+    [
+      ['console', 'variable'],
+      ['.', 'punctuation'],
+      ['log', 'function'],
+      ['(', 'punctuation'],
+      ['registryEndpoint', 'variable'],
+      [');', 'punctuation'],
+    ],
+  ],
+};
+
+function CodeBlockWrappedDemo(): ReactElement {
+  return (
+    <div className="w-full max-w-lg">
+      <CodeBlock
+        data-title="command.ts"
+        tokens={WRAPPED_SAMPLE}
+        showLineNumbers
+        defaultWrap
+        highlightLines={[1]}
+        className="my-0"
+      />
+    </div>
+  );
+}
+
 export const CODE_BLOCK_DEMO = {
   primary: CodeBlockTitledDemo,
-  examples: [CodeBlockPlainDemo, CodeBlockPreTokenizedDemo],
+  examples: [CodeBlockPlainDemo, CodeBlockPreTokenizedDemo, CodeBlockWrappedDemo],
 } as const;

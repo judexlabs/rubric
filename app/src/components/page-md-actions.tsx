@@ -212,7 +212,7 @@ export function PageMdActions({ routePath, writeText }: PageMdActionsProps): Rea
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-48">
           <DropdownMenuItem
-            className="cursor-pointer no-underline"
+            className="no-underline"
             render={<a href={mdPath} target="_blank" rel="noopener noreferrer" />}
           >
             <MarkdownIcon />
@@ -220,7 +220,7 @@ export function PageMdActions({ routePath, writeText }: PageMdActionsProps): Rea
             <span className="sr-only"> (opens in a new tab)</span>
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="cursor-pointer no-underline"
+            className="no-underline"
             render={<a href={links.chatGptUrl} target="_blank" rel="noopener noreferrer" />}
           >
             <OpenAiIcon />
@@ -232,7 +232,7 @@ export function PageMdActions({ routePath, writeText }: PageMdActionsProps): Rea
             <span className="sr-only"> (opens in a new tab)</span>
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="cursor-pointer no-underline"
+            className="no-underline"
             render={<a href={links.claudeUrl} target="_blank" rel="noopener noreferrer" />}
           >
             <ClaudeIcon />

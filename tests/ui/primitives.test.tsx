@@ -44,6 +44,11 @@ describe('Button', () => {
 
     expect(button.dataset['slot']).toBe('button');
     expect(button.className).toContain('h-[var(--control-h-md)]');
+    expect(button.className).toContain('cursor-pointer');
+    expect(button.className).toContain('disabled:cursor-not-allowed');
+    expect(button.className).toContain('aria-disabled:cursor-not-allowed');
+    expect(button.className).not.toContain('disabled:pointer-events-none');
+    expect(button.className).not.toContain('aria-disabled:pointer-events-none');
     expect(button.className).toContain('active:scale-[0.985]');
     expect(button.className).not.toContain('transition-all');
   });
@@ -286,6 +291,9 @@ describe('Static, layout, and table primitives', () => {
 
     expect(input.dataset['slot']).toBe('input');
     expect(input.className).toContain('h-[var(--control-h-md)]');
+    expect(input.className).toContain('file:cursor-pointer');
+    expect(input.className).toContain('disabled:cursor-not-allowed');
+    expect(input.className).not.toContain('disabled:pointer-events-none');
     expect(input.className).not.toContain('transition-all');
     expect(textarea.dataset['slot']).toBe('textarea');
     expect(textarea.className).not.toContain('transition-all');

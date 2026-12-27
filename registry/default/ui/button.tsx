@@ -7,25 +7,28 @@ import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
   [
-    'inline-flex shrink-0 items-center justify-center rounded-md border border-transparent font-medium whitespace-nowrap select-none',
+    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent font-medium whitespace-nowrap select-none',
     'transition-[color,background-color,border-color,box-shadow,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
-    'active:scale-[0.985]',
+    'not-disabled:not-aria-disabled:active:scale-[0.985]',
     'outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-1 focus-visible:ring-offset-background',
-    'disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
+    'disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
     'aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20',
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   ],
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/88',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        default:
+          'bg-primary text-primary-foreground not-disabled:not-aria-disabled:hover:bg-primary/88',
+        secondary:
+          'bg-secondary text-secondary-foreground not-disabled:not-aria-disabled:hover:bg-secondary/80',
         outline:
-          'border-border bg-background text-foreground hover:bg-accent hover:text-accent-foreground',
-        ghost: 'text-foreground hover:bg-accent hover:text-accent-foreground',
+          'border-border bg-background text-foreground not-disabled:not-aria-disabled:hover:bg-accent not-disabled:not-aria-disabled:hover:text-accent-foreground',
+        ghost:
+          'text-foreground not-disabled:not-aria-disabled:hover:bg-accent not-disabled:not-aria-disabled:hover:text-accent-foreground',
         destructive:
-          'border-destructive/35 bg-destructive/10 text-destructive hover:bg-destructive/18 focus-visible:border-destructive focus-visible:ring-destructive/35',
-        link: 'text-foreground underline-offset-4 hover:underline',
+          'border-destructive/35 bg-destructive/10 text-destructive not-disabled:not-aria-disabled:hover:bg-destructive/18 focus-visible:border-destructive focus-visible:ring-destructive/35',
+        link: 'text-foreground underline-offset-4 not-disabled:not-aria-disabled:hover:underline',
       },
       size: {
         xs: "h-[var(--control-h-xs)] gap-1 rounded-[min(var(--radius-md),8px)] px-2 text-xs [&_svg:not([class*='size-'])]:size-3",

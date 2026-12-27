@@ -162,19 +162,7 @@ export function ItemDetailView({
     >
       <div className="flex flex-col gap-12">
         <section id="preview" className="scroll-mt-20 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">Preview</h2>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant="outline" className="font-mono text-xs">
-                {item.registryType}
-              </Badge>
-              {item.scope !== undefined ? (
-                <Badge variant="secondary" className="text-xs">
-                  {item.scope === 'kit' ? 'Full Page Kit' : 'Standalone Module'}
-                </Badge>
-              ) : null}
-            </div>
-          </div>
+          <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">Preview</h2>
 
           <DemoStage
             slug={item.slug}

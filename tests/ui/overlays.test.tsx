@@ -354,10 +354,20 @@ describe('DropdownMenu', () => {
     expect(menu.className).not.toContain('transition-all');
     expect(menu.className).not.toContain('animate-in');
 
-    await user.click(screen.getByRole('menuitemradio', { name: 'Compact' }));
+    const refreshItem = screen.getByRole('menuitem', { name: /Refresh/ });
+    const checkboxItem = screen.getByRole('menuitemcheckbox', { name: 'Show hidden' });
+    const radioItem = screen.getByRole('menuitemradio', { name: 'Compact' });
+    for (const item of [refreshItem, checkboxItem, radioItem]) {
+      expect(item.className).toContain('cursor-pointer');
+      expect(item.className).toContain('data-[disabled]:cursor-not-allowed');
+      expect(item.className).not.toContain('cursor-default');
+      expect(item.className).not.toContain('data-[disabled]:pointer-events-none');
+    }
+
+    await user.click(radioItem);
     expect(selected).toEqual(['compact']);
 
-    await user.click(screen.getByRole('menuitemcheckbox', { name: 'Show hidden' }));
+    await user.click(checkboxItem);
     expect(checkedChanges).toEqual([true]);
   });
 });
@@ -517,8 +527,12 @@ describe('Collapsible', () => {
       </div>,
     );
 
+    const uncontrolledTrigger = screen.getByRole('button', { name: 'Toggle uncontrolled' });
+    expect(uncontrolledTrigger.className).toContain('cursor-pointer');
+    expect(uncontrolledTrigger.className).toContain('disabled:cursor-not-allowed');
+
     expect(screen.queryByText('Uncontrolled panel body')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Toggle uncontrolled' }));
+    await user.click(uncontrolledTrigger);
     const uncontrolledBody = await screen.findByText('Uncontrolled panel body');
     expect(uncontrolledBody.dataset['slot']).toBe('collapsible-content');
 
@@ -646,7 +660,11 @@ describe('Tabs', () => {
     expect(tabsLists[0]?.className).toContain('max-w-full');
     expect(tabsLists[0]?.className).toContain('overflow-x-auto');
     expect(tabsLists[0]?.className).toContain('rubric-scroll');
-    expect(screen.getByRole('tab', { name: 'Account' }).className).toContain('shrink-0');
+    const accountTab = screen.getByRole('tab', { name: 'Account' });
+    expect(accountTab.className).toContain('shrink-0');
+    expect(accountTab.className).toContain('cursor-pointer');
+    expect(accountTab.className).toContain('disabled:cursor-not-allowed');
+    expect(accountTab.className).not.toContain('disabled:pointer-events-none');
     expect(container.querySelectorAll('[data-slot="tabs-indicator"]')).toHaveLength(2);
 
     const accountPanel = screen.getByText('Account settings');

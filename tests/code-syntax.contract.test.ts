@@ -353,6 +353,55 @@ describe('code syntax palette and CSS contracts', () => {
     expect(componentsBlock).toContain('CanvasText');
   });
 
+  it('defines base cursor rules and pre[data-wrap] rules in style and globals.css', () => {
+    const manifest = readManifest();
+    const styleCss = manifest.items.find((item) => item.name === 'style')?.css;
+    const base = getCssBlock(styleCss, '@layer base');
+    const components = getCssBlock(styleCss, '@layer components');
+    const globalsCss = fs.readFileSync(GLOBALS_CSS_PATH, 'utf8');
+
+    expect(base, 'style.css[@layer base] must exist').toBeDefined();
+    expect(
+      base![
+        'button:not(:disabled):not([aria-disabled="true"]), [role="button"]:not(:disabled):not([aria-disabled="true"]), summary'
+      ]?.['cursor'],
+    ).toBe('pointer');
+    expect(
+      base![
+        'button:disabled, button[aria-disabled="true"], [role="button"]:disabled, [role="button"][aria-disabled="true"]'
+      ]?.['cursor'],
+    ).toBe('not-allowed');
+
+    expect(components, 'style.css[@layer components] must exist').toBeDefined();
+    expect(components!['pre[data-wrap]']?.['white-space']).toBe('pre-wrap');
+    expect(components!['pre[data-wrap]']?.['overflow-wrap']).toBe('anywhere');
+    expect(components!['pre[data-wrap] code:has(> [data-line])']?.['width']).toBe('100%');
+    expect(components!['pre[data-wrap] [data-line]']?.['width']).toBe('100%');
+    expect(
+      components!['pre[data-wrap][data-line-numbers] [data-line]']?.['padding-inline-start'],
+    ).toBe('3.25rem');
+    expect(components!['pre[data-wrap][data-line-numbers] [data-line]::before']?.['position']).toBe(
+      'absolute',
+    );
+    expect(components!['pre[data-wrap][data-line-numbers] [data-line]::before']?.['width']).toBe(
+      '2.25rem',
+    );
+
+    const baseBlock = extractCssBlockBody(globalsCss, /^@layer base\s*\{/m);
+    expect(baseBlock).toContain("button:not(:disabled):not([aria-disabled='true'])");
+    expect(baseBlock).toContain('cursor: pointer;');
+    expect(baseBlock).toContain('button:disabled');
+    expect(baseBlock).toContain('cursor: not-allowed;');
+
+    const componentsBlock = extractCssBlockBody(globalsCss, /^@layer components\s*\{/m);
+    expect(componentsBlock).toContain('pre[data-wrap]');
+    expect(componentsBlock).toContain('white-space: pre-wrap;');
+    expect(componentsBlock).toContain('overflow-wrap: anywhere;');
+    expect(componentsBlock).toContain('pre[data-wrap] code:has(> [data-line])');
+    expect(componentsBlock).toContain('pre[data-wrap][data-line-numbers] [data-line]');
+    expect(componentsBlock).toContain('padding-inline-start: 3.25rem;');
+  });
+
   it("places [data-theme='light'] before [data-preset='paper'] and mirrors :root code and semantic tokens verbatim", () => {
     const manifest = readManifest();
     const styleItem = manifest.items.find((item) => item.name === 'style');
