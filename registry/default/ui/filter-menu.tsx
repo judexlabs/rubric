@@ -211,6 +211,7 @@ function FilterMenuStepList({
     <div
       ref={ref}
       {...containerProps}
+      role={ariaLabel !== undefined ? 'group' : undefined}
       aria-label={ariaLabel}
       className="relative isolate flex max-h-60 flex-col gap-0.5 overflow-y-auto p-1"
     >
@@ -291,7 +292,11 @@ export function FilterMenuContent({
     <PopoverContent
       align={align}
       data-slot="filter-menu-content"
-      className={cn('w-64 gap-0 overflow-hidden p-0', className)}
+      className={
+        typeof className === 'function'
+          ? (state) => cn('w-64 gap-0 overflow-hidden p-0', className(state))
+          : cn('w-64 gap-0 overflow-hidden p-0', className)
+      }
       {...props}
     >
       <AutoHeight>
@@ -334,7 +339,6 @@ export function FilterMenuContent({
             />
           </div>
           <FilterMenuStepList
-            key={activeField?.key ?? 'fields'}
             items={items}
             isFields={activeField === null}
             selectedValue={selectedValue}

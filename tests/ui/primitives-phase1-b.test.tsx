@@ -447,4 +447,26 @@ describe('FilterMenu', () => {
     expect(toggled).toBe(true);
     expect(removed).toBe(true);
   });
+
+  it('applies function className on FilterMenuContent and exposes group role on options step', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <RubricMotionProvider>
+        <FilterMenu fields={SAMPLE_FIELDS}>
+          <FilterMenuTrigger />
+          <FilterMenuContent className={(state) => (state.open ? 'custom-open-menu' : undefined)} />
+        </FilterMenu>
+      </RubricMotionProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Filter/ }));
+    const content = await screen.findByRole('dialog');
+    expect(content.dataset['slot']).toBe('filter-menu-content');
+    expect(content.className).toContain('custom-open-menu');
+
+    await user.click(screen.getByRole('button', { name: 'Status' }));
+    const group = await screen.findByRole('group', { name: 'Status' });
+    expect(group).toBeTruthy();
+  });
 });
