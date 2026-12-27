@@ -34,8 +34,12 @@ export interface DocsSidebarProps {
 }
 
 function normalizeRouteHref(href: string): string {
-  const trimmed = href.replace(/\/+$/, '');
-  return trimmed === '' ? '/' : trimmed;
+  const hashIndex = href.indexOf('#');
+  const pathPart = hashIndex >= 0 ? href.slice(0, hashIndex) : href;
+  const hashPart = hashIndex >= 0 ? href.slice(hashIndex) : '';
+  const trimmedPath = pathPart.replace(/\/+$/, '');
+  const normalizedPath = trimmedPath === '' ? '/' : trimmedPath;
+  return `${normalizedPath}${hashPart}`;
 }
 
 const SIDEBAR_LINK_BASE_CLASS = [

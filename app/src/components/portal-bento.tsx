@@ -193,7 +193,7 @@ export function PortalBento(): ReactElement {
                     onClick={() => {
                       handleRemoveRegistryItem(item);
                     }}
-                    className="rounded-xs p-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                    className="-my-0.5 -mr-1 inline-flex size-6 items-center justify-center rounded-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     <XIcon className="size-3" aria-hidden="true" />
                   </button>

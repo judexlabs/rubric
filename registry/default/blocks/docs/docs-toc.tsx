@@ -2,7 +2,7 @@
 
 import { ChevronDownIcon } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect, useId, useState, type ReactElement } from 'react';
+import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { RUBRIC_MOTION, useRubricTransition } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -31,11 +31,32 @@ export function DocsToc({
   const entryIdsKey = entries.map((entry) => entry.id).join('\0');
   const [activeId, setActiveId] = useState<string | null>(entries[0]?.id ?? null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const clickLockUntilRef = useRef(0);
 
   useEffect(() => {
     const firstId = entryIdsKey.length > 0 ? (entryIdsKey.split('\0')[0] ?? null) : null;
     setActiveId(firstId);
   }, [entryIdsKey]);
+
+  useEffect(() => {
+    if (variant !== 'desktop' || entryIdsKey.length === 0 || typeof window === 'undefined') {
+      return;
+    }
+    const orderedIds = entryIdsKey.split('\0');
+    const syncFromHash = (): void => {
+      const hash = window.location.hash.startsWith('#')
+        ? window.location.hash.slice(1)
+        : window.location.hash;
+      if (hash.length > 0 && orderedIds.includes(hash)) {
+        setActiveId(hash);
+      }
+    };
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => {
+      window.removeEventListener('hashchange', syncFromHash);
+    };
+  }, [entryIdsKey, variant]);
 
   useEffect(() => {
     if (
@@ -58,6 +79,9 @@ export function DocsToc({
     const intersectingIds = new Set<string>();
     const observer = new IntersectionObserver(
       (records) => {
+        if (Date.now() < clickLockUntilRef.current) {
+          return;
+        }
         for (const record of records) {
           const id = record.target.id;
           if (id.length === 0) {
@@ -156,6 +180,10 @@ export function DocsToc({
                 href={`#${item.id}`}
                 data-active={active ? 'true' : undefined}
                 aria-current={active ? 'location' : undefined}
+                onClick={() => {
+                  clickLockUntilRef.current = Date.now() + 650;
+                  setActiveId(item.id);
+                }}
                 className={cn(
                   'relative block rounded-xs py-1 text-[0.8125rem] leading-snug transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-1 focus-visible:ring-offset-background',
                   item.depth === 3 && 'pl-3',

@@ -12,13 +12,13 @@ export function SiteFooter(): ReactElement {
           <span>MIT · Judex Labs</span>
           <a
             href="/llms.txt"
-            className="font-mono text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            className="inline-flex min-h-6 items-center font-mono text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
             /llms.txt
           </a>
           <a
             href="/index.md"
-            className="font-mono text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            className="inline-flex min-h-6 items-center font-mono text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
             /index.md
           </a>

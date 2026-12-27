@@ -1,6 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { Link, createFileRoute, useRouterState } from '@tanstack/react-router';
 import { BlocksIcon, ComponentIcon, FileTextIcon, PaletteIcon } from 'lucide-react';
-import type { ReactElement } from 'react';
+import { useCallback, type ReactElement, type ReactNode } from 'react';
 import { Callout } from '@/components/rubric/docs/callout';
 import { DocsCard, DocsCardGrid } from '@/components/rubric/docs/card-grid';
 import { CodeBlock } from '@/components/rubric/docs/code-block';
@@ -24,6 +24,7 @@ import { DOCS_CODE_SNIPPETS, type DocsCodeSnippetId } from '~/catalog/docs-snipp
 import { DocsMobileSheetTop } from '~/components/site-shell';
 import { PageMdActions } from '~/components/page-md-actions';
 import { SITE_ORIGIN } from '~/config/routes';
+import { useActiveSection } from '~/lib/use-active-section';
 import { useDocsMobileNavRegistration, useSiteState } from '~/lib/site-state';
 
 const DOCS_TOC: readonly DocsTocEntry[] = [
@@ -33,6 +34,41 @@ const DOCS_TOC: readonly DocsTocEntry[] = [
   { id: 'code-highlighting', text: 'Code Highlighting', depth: 2 },
   { id: 'agent-mirrors', text: 'Agent Markdown Mirrors', depth: 2 },
 ];
+
+const DOCS_SECTION_IDS: readonly string[] = DOCS_TOC.map((entry) => entry.id);
+
+type RenderSidebarLink = (props: {
+  readonly href: string;
+  readonly className: string;
+  readonly children: ReactNode;
+  readonly 'aria-current'?: 'page';
+  readonly onClick?: () => void;
+}) => ReactElement;
+
+interface DocsGuideViewProps {
+  readonly activeHash?: string;
+  readonly renderLink?: RenderSidebarLink;
+}
+
+function renderRouterLink({
+  href,
+  className,
+  children,
+  'aria-current': ariaCurrent,
+  onClick,
+}: {
+  readonly href: string;
+  readonly className: string;
+  readonly children: ReactNode;
+  readonly 'aria-current'?: 'page';
+  readonly onClick?: () => void;
+}): ReactElement {
+  return (
+    <Link to={href} className={className} aria-current={ariaCurrent} onClick={onClick}>
+      {children}
+    </Link>
+  );
+}
 
 const DOCS_SIDEBAR_GROUPS: readonly DocsSidebarGroup[] = [
   {
@@ -130,7 +166,7 @@ export const Route = createFileRoute('/_site/docs')({
       {
         name: 'description',
         content:
-          'Install @rubric components with the shadcn CLI, configure ThemeProvider and compact density, apply Motion presets, and consume deterministic Agent Markdown mirrors.',
+          'Install @rubric components via shadcn CLI, configure ThemeProvider and compact density, apply Motion presets, and read Agent Markdown mirrors.',
       },
     ],
     links: [
@@ -142,12 +178,51 @@ export const Route = createFileRoute('/_site/docs')({
 });
 
 function DocsRouteComponent(): ReactElement {
-  return <DocsGuideView />;
+  const activeHash = useRouterState({ select: (state) => state.location.hash });
+  return <DocsGuideView activeHash={activeHash} renderLink={renderRouterLink} />;
 }
 
-export function DocsGuideView(): ReactElement {
+export function DocsGuideView({ activeHash, renderLink }: DocsGuideViewProps): ReactElement {
   useDocsMobileNavRegistration();
   const { mobileNavOpen, setMobileNavOpen } = useSiteState();
+  const { activeId, selectSection } = useActiveSection(DOCS_SECTION_IDS, activeHash);
+
+  const handleSidebarLink = useCallback<RenderSidebarLink>(
+    ({ href, className, children, 'aria-current': ariaCurrent, onClick }) => {
+      if (href.startsWith('/docs#')) {
+        const sectionId = href.slice('/docs#'.length);
+        return (
+          <a
+            href={href}
+            className={className}
+            aria-current={ariaCurrent}
+            data-active={ariaCurrent === 'page' ? 'true' : undefined}
+            onClick={() => {
+              selectSection(sectionId);
+              onClick?.();
+            }}
+          >
+            {children}
+          </a>
+        );
+      }
+      if (renderLink !== undefined) {
+        return renderLink({ href, className, children, 'aria-current': ariaCurrent, onClick });
+      }
+      return (
+        <a
+          href={href}
+          className={className}
+          aria-current={ariaCurrent}
+          data-active={ariaCurrent === 'page' ? 'true' : undefined}
+          onClick={onClick}
+        >
+          {children}
+        </a>
+      );
+    },
+    [renderLink, selectSection],
+  );
 
   return (
     <DocsLayout
@@ -161,6 +236,7 @@ export function DocsGuideView(): ReactElement {
       headerActions={<PageMdActions routePath="/docs" />}
       breadcrumbs={
         <DocsBreadcrumbs
+          renderLink={renderLink}
           items={[
             { label: 'Home', href: '/' },
             { label: 'Docs', href: null },
@@ -170,8 +246,9 @@ export function DocsGuideView(): ReactElement {
       sidebar={
         <DocsSidebar
           groups={DOCS_SIDEBAR_GROUPS}
-          currentHref="/docs#cli-setup"
+          currentHref={`/docs#${activeId}`}
           ariaLabel="Documentation sections"
+          renderLink={handleSidebarLink}
         />
       }
       toc={DOCS_TOC}
@@ -362,7 +439,7 @@ export function DocsGuideView(): ReactElement {
           {MIRROR_ENDPOINTS.map((endpoint) => (
             <tr key={endpoint.path}>
               <td>
-                <a href={endpoint.path}>
+                <a href={endpoint.path} className="inline-flex min-h-6 items-center">
                   <code>{endpoint.path}</code>
                 </a>
               </td>

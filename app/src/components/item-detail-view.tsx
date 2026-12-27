@@ -190,6 +190,7 @@ export function ItemDetailView({
         <ItemInstallSection
           item={item}
           installTokens={highlights?.install}
+          manualTokens={highlights?.manual}
           renderLink={renderLink}
         />
 
@@ -308,76 +309,60 @@ export function ItemDetailView({
           </div>
         </section>
 
-        <section id="accessibility" className="scroll-mt-20 space-y-5">
+        <section id="accessibility" className="scroll-mt-20 space-y-6">
           <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">
             Accessibility
           </h2>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2 rounded-xl border border-border bg-card p-4">
-              <h3 className="font-mono text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-                Roles &amp; Landmarks
-              </h3>
-              <ul className="list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">
-                {item.accessibility.roles.map((role) => (
-                  <li key={role}>{role}</li>
-                ))}
-              </ul>
-            </div>
+          <dl className="divide-y divide-border border-y border-border">
+            {[
+              { label: 'Roles & Landmarks', items: item.accessibility.roles },
+              { label: 'ARIA Notes', items: item.accessibility.ariaNotes },
+              { label: 'Focus & Reduced Motion', items: item.accessibility.focusAndMotion },
+              { label: 'Narrow Screen Behavior', items: item.accessibility.narrowScreenNotes },
+            ].map((group) => (
+              <div
+                key={group.label}
+                className="grid gap-1.5 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6"
+              >
+                <dt className="text-sm font-medium text-foreground">{group.label}</dt>
+                <dd className="min-w-0 text-sm leading-relaxed text-muted-foreground">
+                  {group.items.length === 1 ? (
+                    <p>{group.items[0]}</p>
+                  ) : (
+                    <ul className="list-disc space-y-1.5 pl-4">
+                      {group.items.map((note) => (
+                        <li key={note}>{note}</li>
+                      ))}
+                    </ul>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
 
-            <div className="space-y-2 rounded-xl border border-border bg-card p-4">
-              <h3 className="font-mono text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-                ARIA Notes
-              </h3>
-              <ul className="list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">
-                {item.accessibility.ariaNotes.map((note) => (
-                  <li key={note}>{note}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <ResponsiveTable label={`${item.title} keyboard interactions`}>
-            <thead>
-              <tr className="border-b border-border bg-muted/50 text-left text-xs text-muted-foreground">
-                <th className="px-3 py-2.5 font-medium">Key</th>
-                <th className="px-3 py-2.5 font-medium">Behavior</th>
-              </tr>
-            </thead>
-            <tbody>
-              {item.accessibility.keyboard.map((binding) => (
-                <tr key={binding.key} className="border-b border-border last:border-b-0">
-                  <td className="px-3 py-2.5 whitespace-nowrap">
-                    <Kbd>{binding.key}</Kbd>
-                  </td>
-                  <td className="px-3 py-2.5 text-sm text-muted-foreground">{binding.behavior}</td>
+          <div className="space-y-3">
+            <h3 className="text-base font-semibold text-foreground">Keyboard Interactions</h3>
+            <ResponsiveTable label={`${item.title} keyboard interactions`} className="my-0">
+              <thead>
+                <tr className="border-b border-border bg-muted/50 text-left text-xs text-muted-foreground">
+                  <th className="w-44 px-3 py-2.5 font-medium">Key</th>
+                  <th className="px-3 py-2.5 font-medium">Behavior</th>
                 </tr>
-              ))}
-            </tbody>
-          </ResponsiveTable>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2 rounded-xl border border-border bg-card p-4">
-              <h3 className="font-mono text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-                Focus &amp; Reduced Motion
-              </h3>
-              <ul className="list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">
-                {item.accessibility.focusAndMotion.map((note) => (
-                  <li key={note}>{note}</li>
+              </thead>
+              <tbody>
+                {item.accessibility.keyboard.map((binding) => (
+                  <tr key={binding.key} className="border-b border-border last:border-b-0">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <Kbd>{binding.key}</Kbd>
+                    </td>
+                    <td className="px-3 py-2.5 text-sm text-muted-foreground">
+                      {binding.behavior}
+                    </td>
+                  </tr>
                 ))}
-              </ul>
-            </div>
-
-            <div className="space-y-2 rounded-xl border border-border bg-card p-4">
-              <h3 className="font-mono text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-                Narrow Screen Behavior
-              </h3>
-              <ul className="list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">
-                {item.accessibility.narrowScreenNotes.map((note) => (
-                  <li key={note}>{note}</li>
-                ))}
-              </ul>
-            </div>
+              </tbody>
+            </ResponsiveTable>
           </div>
         </section>
       </div>

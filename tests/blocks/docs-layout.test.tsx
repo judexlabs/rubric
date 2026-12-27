@@ -138,6 +138,30 @@ describe('DocsSidebar', () => {
     await user.click(activeLink);
     expect(navigated).toBe(1);
   });
+
+  it('normalizes trailing slash before hash fragment when matching currentHref', () => {
+    render(
+      <DocsSidebar
+        groups={[
+          {
+            id: 'guides',
+            label: 'Guides',
+            items: [
+              { label: 'CLI Setup', href: '/docs#cli-setup' },
+              { label: 'Highlighting', href: '/docs#code-highlighting' },
+            ],
+          },
+        ]}
+        currentHref="/docs/#code-highlighting"
+        ariaLabel="Guides nav"
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: 'Highlighting' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    expect(screen.getByRole('link', { name: 'CLI Setup' }).getAttribute('aria-current')).toBeNull();
+  });
 });
 
 describe('DocsToc', () => {
@@ -298,6 +322,32 @@ describe('DocsToc', () => {
   it('returns null when entries is empty', () => {
     const { container } = render(<DocsToc entries={[]} />);
     expect(container.innerHTML).toBe('');
+  });
+
+  it('updates aria-current="location" on desktop TOC click and hashchange', async () => {
+    const user = userEvent.setup();
+    render(
+      <DocsToc
+        entries={[
+          { id: 'overview', text: 'Overview', depth: 2 },
+          { id: 'props', text: 'Props', depth: 3 },
+          { id: 'a11y', text: 'Accessibility', depth: 2 },
+        ]}
+      />,
+    );
+
+    const propsLink = screen.getByRole('link', { name: 'Props' });
+    await user.click(propsLink);
+    expect(propsLink.getAttribute('aria-current')).toBe('location');
+
+    window.location.hash = '#a11y';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await waitFor(() => {
+      expect(screen.getByRole('link', { name: 'Accessibility' }).getAttribute('aria-current')).toBe(
+        'location',
+      );
+    });
+    window.history.replaceState({}, '', '/');
   });
 });
 

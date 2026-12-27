@@ -21,7 +21,7 @@ export interface DocsBreadcrumbsProps {
 }
 
 const BREADCRUMB_LINK_CLASS =
-  'rounded-xs transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-1 focus-visible:ring-offset-background';
+  'inline-flex min-h-6 items-center rounded-xs transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-1 focus-visible:ring-offset-background';
 
 export function DocsBreadcrumbs({
   items,
@@ -62,7 +62,10 @@ export function DocsBreadcrumbs({
                 </a>
               )
             ) : (
-              <span aria-current="page" className="text-foreground">
+              <span
+                aria-current="page"
+                className="inline-flex min-h-6 items-center text-foreground"
+              >
                 {item.label}
               </span>
             )}

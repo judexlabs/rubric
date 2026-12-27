@@ -7,13 +7,18 @@ import type { RubricHighlightResult } from '@/lib/code-tokens/types';
 import { DOCS_CODE_SNIPPETS } from '../app/src/catalog/docs-snippets.ts';
 import type { CatalogHighlightBundle } from '../app/src/catalog/highlight-bundle-types.ts';
 import { CATALOG_ITEMS } from '../app/src/catalog/index.ts';
-import { getInstallCommands } from '../app/src/catalog/install-commands.ts';
+import {
+  getDependencyInstallCommands,
+  getInstallCommands,
+} from '../app/src/catalog/install-commands.ts';
 import {
   DOCS_HIGHLIGHTED_PATH,
   HIGHLIGHTED_DIR,
   buildDocsHighlights,
   buildHighlightBundles,
 } from '../scripts/highlight-catalog.ts';
+
+const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 
 describe('highlight catalog contract', () => {
   it('matches CATALOG_ITEMS slugs and disk JSON files with complete example coverage', async () => {
@@ -63,6 +68,32 @@ describe('highlight catalog contract', () => {
       expect(resultToText(parsed.install.pnpm)).toBe(commands.pnpm);
       expect(resultToText(parsed.install.npm)).toBe(commands.npm);
       expect(resultToText(parsed.install.bun)).toBe(commands.bun);
+
+      expect(parsed.manual).toBeDefined();
+      const depCommands = getDependencyInstallCommands(item.dependencies);
+      const actualDepCommands =
+        parsed.manual?.dependencies !== undefined
+          ? {
+              pnpm: resultToText(parsed.manual.dependencies.pnpm),
+              npm: resultToText(parsed.manual.dependencies.npm),
+              bun: resultToText(parsed.manual.dependencies.bun),
+            }
+          : null;
+      expect(actualDepCommands).toEqual(depCommands);
+
+      expect(parsed.manual?.files).toHaveLength(item.manualFiles.length);
+      for (let i = 0; i < item.manualFiles.length; i += 1) {
+        const expectedMeta = item.manualFiles[i];
+        const actualFile = parsed.manual?.files[i];
+        expect(actualFile).toBeDefined();
+        if (expectedMeta === undefined || actualFile === undefined) {
+          throw new Error(`Missing manual highlight entry for "${item.slug}" at index ${i}.`);
+        }
+        expect(actualFile.path).toBe(expectedMeta.path);
+        expect(actualFile.target).toBe(expectedMeta.target);
+        const diskSource = fs.readFileSync(path.resolve(REPO_ROOT, expectedMeta.path), 'utf8');
+        expect(resultToText(actualFile.tokens)).toBe(normalizeCode(diskSource));
+      }
     }
   });
 

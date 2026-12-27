@@ -28,6 +28,17 @@ import { TOOLTIP_META } from './meta/components/tooltip.ts';
 
 interface RegistryFileRecord {
   readonly path: string;
+  readonly target?: string;
+}
+
+function resolveManualFileTarget(file: RegistryFileRecord): string {
+  if (file.target !== undefined && file.target.length > 0) {
+    return file.target;
+  }
+  return file.path
+    .replace(/^registry\/default\/ui\//, 'components/ui/')
+    .replace(/^registry\/default\/blocks\//, 'components/rubric/')
+    .replace(/^registry\/default\/lib\//, 'lib/');
 }
 
 interface RegistryItemRecord {
@@ -88,13 +99,22 @@ function enrichCatalogMeta(meta: CatalogItemMeta): EnrichedCatalogItem {
     );
   }
 
+  const fileRecords = registryItem.files ?? [];
+  const manualFiles: { readonly path: string; readonly target: string }[] = fileRecords.map(
+    (file) => ({
+      path: file.path,
+      target: resolveManualFileTarget(file),
+    }),
+  );
+
   return {
     ...meta,
     registryType: registryItem.type,
     installUrl: `${REGISTRY_ORIGIN}/r/${meta.slug}.json`,
     dependencies: [...(registryItem.dependencies ?? [])],
     registryDependencies: [...(registryItem.registryDependencies ?? [])],
-    files: (registryItem.files ?? []).map((file) => file.path),
+    files: fileRecords.map((file) => file.path),
+    manualFiles,
   };
 }
 

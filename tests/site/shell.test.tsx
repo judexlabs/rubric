@@ -53,6 +53,7 @@ afterEach(() => {
   document.documentElement.removeAttribute('data-density');
   document.documentElement.style.colorScheme = '';
   window.localStorage.clear();
+  window.history.replaceState({}, '', '/');
 });
 
 describe('PortalView (/)', () => {
@@ -175,7 +176,8 @@ describe('PortalView (/)', () => {
 });
 
 describe('DesignSystemView (/design-system)', () => {
-  it('renders all 21 semantic color tokens, typography section, density heights, responsive rules, and forbidden patterns', () => {
+  it('renders all 21 semantic color tokens, typography section, density heights, responsive rules, and forbidden patterns', async () => {
+    const user = userEvent.setup();
     const { container } = render(
       <TestWrapper>
         <DesignSystemView />
@@ -229,9 +231,50 @@ describe('DesignSystemView (/design-system)', () => {
     expect(codeSyntaxSection?.querySelectorAll('[data-slot="code-block"]')).toHaveLength(3);
     expect(codeSyntaxSection?.querySelector('.rc-keyword')).not.toBeNull();
 
-    const viewMdLink = screen.getByRole('link', { name: /view \.md/i });
-    expect(viewMdLink.getAttribute('href')).toBe('/design-system.md');
-    expect(screen.getByRole('button', { name: /copy \.md/i })).toBeDefined();
+    expect(screen.getByRole('button', { name: /copy page/i })).toBeDefined();
+    await user.click(screen.getByRole('button', { name: /more page options/i }));
+    expect(
+      (await screen.findByRole('menuitem', { name: /view as markdown/i })).getAttribute('href'),
+    ).toBe('/design-system.md');
+    expect(
+      screen.getByRole('menuitem', { name: /open in chatgpt/i }).getAttribute('href'),
+    ).toContain('https://chatgpt.com/');
+    expect(
+      screen.getByRole('menuitem', { name: /open in claude/i }).getAttribute('href'),
+    ).toContain('https://claude.ai/new');
+  });
+
+  it('updates left sidebar active state on click and hashchange', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState({}, '', '/design-system');
+
+    render(
+      <TestWrapper>
+        <DesignSystemView />
+      </TestWrapper>,
+    );
+
+    const sidebar = screen.getByRole('navigation', { name: /design system sections/i });
+    const motionLink = within(sidebar).getByRole('link', { name: /motion system/i });
+    const colorsLink = within(sidebar).getByRole('link', { name: /color & surface tokens/i });
+
+    expect(colorsLink.getAttribute('aria-current')).toBe('page');
+    await user.click(motionLink);
+    expect(motionLink.getAttribute('aria-current')).toBe('page');
+    expect(colorsLink.getAttribute('aria-current')).toBeNull();
+    expect(
+      motionLink.parentElement?.querySelector('[data-slot="docs-sidebar-active-rail"]'),
+    ).not.toBeNull();
+
+    window.location.hash = '#density';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await waitFor(() => {
+      expect(
+        within(sidebar)
+          .getByRole('link', { name: /density & radii/i })
+          .getAttribute('aria-current'),
+      ).toBe('page');
+    });
   });
 
   it('replays all four Motion presets (snappy, tactile, sheet, fade) interactively', async () => {
@@ -253,7 +296,8 @@ describe('DesignSystemView (/design-system)', () => {
 });
 
 describe('DocsGuideView (/docs)', () => {
-  it('renders inside DocsLayout with .rubric-prose enabled and covers CLI, theming, motion, and Agent mirrors', () => {
+  it('renders inside DocsLayout with .rubric-prose enabled and covers CLI, theming, motion, and Agent mirrors', async () => {
+    const user = userEvent.setup();
     const { container } = render(
       <TestWrapper>
         <DocsGuideView />
@@ -277,12 +321,54 @@ describe('DocsGuideView (/docs)', () => {
     expect(screen.getAllByText(/highlightCode/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/LiveCodeBlock/).length).toBeGreaterThan(0);
 
-    const viewMdLink = screen.getByRole('link', { name: /view \.md/i });
-    expect(viewMdLink.getAttribute('href')).toBe('/docs.md');
-    expect(screen.getByRole('button', { name: /copy \.md/i })).toBeDefined();
+    expect(screen.getByRole('button', { name: /copy page/i })).toBeDefined();
+    await user.click(screen.getByRole('button', { name: /more page options/i }));
+    expect(
+      (await screen.findByRole('menuitem', { name: /view as markdown/i })).getAttribute('href'),
+    ).toBe('/docs.md');
+    expect(
+      screen.getByRole('menuitem', { name: /open in chatgpt/i }).getAttribute('href'),
+    ).toContain('https://chatgpt.com/');
+    expect(
+      screen.getByRole('menuitem', { name: /open in claude/i }).getAttribute('href'),
+    ).toContain('https://claude.ai/new');
+    await user.keyboard('{Escape}');
 
     const links = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
     expect(links).toContain('/llms.txt');
+  });
+
+  it('updates left sidebar active state on click and hashchange', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState({}, '', '/docs');
+
+    render(
+      <TestWrapper>
+        <DocsGuideView />
+      </TestWrapper>,
+    );
+
+    const sidebar = screen.getByRole('navigation', { name: /documentation sections/i });
+    const cliLink = within(sidebar).getByRole('link', { name: /cli setup & installation/i });
+    const highlightLink = within(sidebar).getByRole('link', { name: /code highlighting/i });
+
+    expect(cliLink.getAttribute('aria-current')).toBe('page');
+    await user.click(highlightLink);
+    expect(highlightLink.getAttribute('aria-current')).toBe('page');
+    expect(cliLink.getAttribute('aria-current')).toBeNull();
+    expect(
+      highlightLink.parentElement?.querySelector('[data-slot="docs-sidebar-active-rail"]'),
+    ).not.toBeNull();
+
+    window.location.hash = '#agent-mirrors';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await waitFor(() => {
+      expect(
+        within(sidebar)
+          .getByRole('link', { name: /agent markdown mirrors/i })
+          .getAttribute('aria-current'),
+      ).toBe('page');
+    });
   });
 });
 

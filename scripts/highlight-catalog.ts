@@ -3,9 +3,18 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { highlightCode } from '@/lib/highlight/highlighter';
 import { DOCS_CODE_SNIPPETS } from '../app/src/catalog/docs-snippets.ts';
-import type { CatalogHighlightBundle } from '../app/src/catalog/highlight-bundle-types.ts';
+import type {
+  CatalogHighlightBundle,
+  ManualFileHighlight,
+  ManualInstallHighlights,
+} from '../app/src/catalog/highlight-bundle-types.ts';
 import { CATALOG_ITEMS } from '../app/src/catalog/index.ts';
-import { getInstallCommands } from '../app/src/catalog/install-commands.ts';
+import {
+  getDependencyInstallCommands,
+  getInstallCommands,
+} from '../app/src/catalog/install-commands.ts';
+
+const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 
 export const HIGHLIGHTED_DIR = path.resolve(import.meta.dirname, '../app/src/catalog/highlighted');
 export const DOCS_HIGHLIGHTED_PATH = path.resolve(
@@ -40,9 +49,42 @@ export async function buildHighlightBundles(): Promise<ReadonlyMap<string, strin
       highlightCode(commands.bun, 'bash'),
     ]);
 
+    const depCommands = getDependencyInstallCommands(item.dependencies);
+    const highlightedDeps =
+      depCommands !== null
+        ? await Promise.all([
+            highlightCode(depCommands.pnpm, 'bash'),
+            highlightCode(depCommands.npm, 'bash'),
+            highlightCode(depCommands.bun, 'bash'),
+          ]).then(([depPnpm, depNpm, depBun]) => ({
+            pnpm: depPnpm,
+            npm: depNpm,
+            bun: depBun,
+          }))
+        : undefined;
+
+    const highlightedFiles: ManualFileHighlight[] = [];
+    for (const file of item.manualFiles) {
+      const sourcePath = path.resolve(REPO_ROOT, file.path);
+      const source = fs.readFileSync(sourcePath, 'utf8');
+      const lang = file.path.endsWith('.tsx') ? 'tsx' : 'ts';
+      const tokens = await highlightCode(source, lang);
+      highlightedFiles.push({
+        path: file.path,
+        target: file.target,
+        tokens,
+      });
+    }
+
+    const manual: ManualInstallHighlights = {
+      ...(highlightedDeps !== undefined ? { dependencies: highlightedDeps } : {}),
+      files: highlightedFiles,
+    };
+
     const bundle: CatalogHighlightBundle = {
       examples,
       install: { pnpm, npm, bun },
+      manual,
     };
     bundles.set(item.slug, `${JSON.stringify(bundle)}\n`);
   }

@@ -10,8 +10,9 @@ import { ThemeProvider } from '@/lib/theme';
 import type { EnrichedCatalogItem } from '~/catalog/catalog-types';
 import { COMPONENT_GROUPS } from '~/catalog/groups';
 import type { CatalogHighlightBundle } from '~/catalog/highlight-bundle-types';
+import { loadHighlightBundle } from '~/catalog/highlight-bundles';
 import { BLOCK_ITEMS, COMPONENT_ITEMS, getBlockBySlug, getComponentBySlug } from '~/catalog/index';
-import { getInstallCommands } from '~/catalog/install-commands';
+import { getDependencyInstallCommands, getInstallCommands } from '~/catalog/install-commands';
 import { ItemDetailView } from '~/components/item-detail-view';
 import { buildMarkedSummary, runSiteSearch } from '~/lib/site-search';
 import { SiteStateProvider } from '~/lib/site-state';
@@ -59,15 +60,31 @@ describe('ItemDetailView', () => {
     expect(breadcrumbs?.textContent).toContain('Components');
     expect(breadcrumbs?.textContent).toContain('Button');
 
-    const viewMdLink = screen.getByRole('link', { name: /view \.md/i });
-    expect(viewMdLink.getAttribute('href')).toBe('/components/button.md');
-    expect(screen.getByRole('button', { name: /copy \.md/i })).toBeDefined();
+    const copyPageBtn = screen.getByRole('button', { name: /copy page/i });
+    expect(copyPageBtn).toBeDefined();
+
+    await user.click(screen.getByRole('button', { name: /more page options/i }));
+    const viewMdItem = await screen.findByRole('menuitem', { name: /view as markdown/i });
+    expect(viewMdItem.getAttribute('href')).toBe('/components/button.md');
+    const chatGptItem = screen.getByRole('menuitem', { name: /open in chatgpt/i });
+    expect(chatGptItem.getAttribute('href')).toContain('https://chatgpt.com/?hints=search&q=');
+    expect(chatGptItem.getAttribute('href')).toContain(
+      encodeURIComponent('https://rubric.judexlabs.com/components/button.md'),
+    );
+    const claudeItem = screen.getByRole('menuitem', { name: /open in claude/i });
+    expect(claudeItem.getAttribute('href')).toContain('https://claude.ai/new?q=');
+    expect(claudeItem.getAttribute('href')).toContain(
+      encodeURIComponent('https://rubric.judexlabs.com/components/button.md'),
+    );
+    await user.keyboard('{Escape}');
 
     expect(container.querySelector('#preview')).not.toBeNull();
     expect(screen.getByTestId('demo-stage-viewport')).toBeDefined();
 
     const installSection = container.querySelector('#installation');
     expect(installSection).not.toBeNull();
+    expect(screen.getByRole('tab', { name: /^command$/i })).toBeDefined();
+    expect(screen.getByRole('tab', { name: /^manual$/i })).toBeDefined();
     expect(screen.getByText(/pnpm dlx shadcn@latest add/)).toBeDefined();
 
     const npxTab = screen.getByRole('tab', { name: /^npx$/i });
@@ -90,9 +107,21 @@ describe('ItemDetailView', () => {
 
     const a11ySection = container.querySelector('#accessibility');
     expect(a11ySection).not.toBeNull();
+    const specList = a11ySection?.querySelector('dl');
+    expect(specList).not.toBeNull();
+    expect(specList?.textContent).toContain('Roles & Landmarks');
+    expect(specList?.textContent).toContain('ARIA Notes');
+    expect(specList?.textContent).toContain('Focus & Reduced Motion');
+    expect(specList?.textContent).toContain('Narrow Screen Behavior');
     expect(a11ySection?.textContent).toContain(buttonItem.accessibility.ariaNotes[0] ?? '');
     expect(a11ySection?.textContent).toContain(buttonItem.accessibility.focusAndMotion[0] ?? '');
     expect(a11ySection?.textContent).toContain(buttonItem.accessibility.narrowScreenNotes[0] ?? '');
+    expect(
+      within(a11ySection as HTMLElement).getByRole('heading', {
+        level: 3,
+        name: /keyboard interactions/i,
+      }),
+    ).toBeDefined();
     expect(screen.getByRole('region', { name: /keyboard interactions/i })).toBeDefined();
 
     expect(container.querySelector('[data-slot="docs-pagination"]')).not.toBeNull();
@@ -140,7 +169,8 @@ describe('ItemDetailView', () => {
     );
   });
 
-  it('renders full block detail sections including bundledModules and @rubric/* links for docs', () => {
+  it('renders full block detail sections including bundledModules and @rubric/* links for docs', async () => {
+    const user = userEvent.setup();
     const docsItem = getBlockBySlug('docs');
     expect(docsItem).toBeDefined();
     if (docsItem === undefined) {
@@ -158,8 +188,10 @@ describe('ItemDetailView', () => {
     expect(breadcrumbs?.textContent).toContain('Blocks');
     expect(breadcrumbs?.textContent).toContain('Documentation Kit');
 
-    const viewMdLink = screen.getByRole('link', { name: /view \.md/i });
-    expect(viewMdLink.getAttribute('href')).toBe('/blocks/docs.md');
+    await user.click(screen.getByRole('button', { name: /more page options/i }));
+    const viewMdItem = await screen.findByRole('menuitem', { name: /view as markdown/i });
+    expect(viewMdItem.getAttribute('href')).toBe('/blocks/docs.md');
+    await user.keyboard('{Escape}');
 
     const bundledSection = container.querySelector('#bundled-modules');
     expect(bundledSection).not.toBeNull();
@@ -314,6 +346,77 @@ describe('ItemDetailView', () => {
       normalizeCode(firstExample.code),
     );
     expect(secondCard?.querySelector('.rc-keyword, .rc-function')).not.toBeNull();
+  });
+
+  it('supports Manual install tab with dependency commands, collapsible source viewer, and multi-file switcher', async () => {
+    const user = userEvent.setup();
+    const buttonItem = getComponentBySlug('button');
+    const kbdItem = getComponentBySlug('kbd');
+    const docsItem = getBlockBySlug('docs');
+    if (buttonItem === undefined || kbdItem === undefined || docsItem === undefined) {
+      throw new Error('Expected button, kbd, and docs catalog items to exist.');
+    }
+
+    const [buttonBundle, kbdBundle, docsBundle] = await Promise.all([
+      loadHighlightBundle('button'),
+      loadHighlightBundle('kbd'),
+      loadHighlightBundle('docs'),
+    ]);
+
+    const buttonRender = render(
+      <TestWrapper>
+        <ItemDetailView item={buttonItem} highlights={buttonBundle} />
+      </TestWrapper>,
+    );
+
+    await user.click(screen.getByRole('tab', { name: /^manual$/i }));
+    const buttonInstall = buttonRender.container.querySelector<HTMLElement>('#installation');
+    expect(buttonInstall).not.toBeNull();
+    const buttonDepCommands = getDependencyInstallCommands(buttonItem.dependencies);
+    expect(buttonDepCommands).not.toBeNull();
+    expect(buttonInstall?.textContent).toContain(buttonDepCommands?.pnpm ?? '');
+    expect(
+      within(buttonInstall as HTMLElement).getByRole('link', { name: '@rubric/utils' }),
+    ).toBeDefined();
+    expect(buttonInstall?.textContent).toContain('components/ui/button.tsx');
+
+    const expandButton = within(buttonInstall as HTMLElement).getByRole('button', {
+      name: /expand code/i,
+    });
+    await user.click(expandButton);
+    expect(
+      within(buttonInstall as HTMLElement).getByRole('button', { name: /collapse code/i }),
+    ).toBeDefined();
+    buttonRender.unmount();
+
+    const kbdRender = render(
+      <TestWrapper>
+        <ItemDetailView item={kbdItem} highlights={kbdBundle} />
+      </TestWrapper>,
+    );
+
+    await user.click(screen.getByRole('tab', { name: /^manual$/i }));
+    const kbdInstall = kbdRender.container.querySelector<HTMLElement>('#installation');
+    expect(kbdInstall?.textContent).not.toContain('Install the following dependencies');
+    expect(kbdInstall?.textContent).toContain('components/ui/kbd.tsx');
+    kbdRender.unmount();
+
+    const docsRender = render(
+      <TestWrapper>
+        <ItemDetailView item={docsItem} highlights={docsBundle} />
+      </TestWrapper>,
+    );
+
+    await user.click(screen.getByRole('tab', { name: /^manual$/i }));
+    const docsInstall = docsRender.container.querySelector<HTMLElement>('#installation');
+    expect(docsInstall?.textContent).toContain('16 files');
+    const fileGroup = within(docsInstall as HTMLElement).getByRole('group', {
+      name: /select source file/i,
+    });
+    const sidebarFileBtn = within(fileGroup).getByRole('button', { name: 'docs-sidebar.tsx' });
+    await user.click(sidebarFileBtn);
+    expect(sidebarFileBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(docsInstall?.textContent).toContain('components/rubric/docs/docs-sidebar.tsx');
   });
 });
 

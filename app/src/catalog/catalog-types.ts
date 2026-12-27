@@ -37,4 +37,5 @@ export type EnrichedCatalogItem = CatalogItemMeta & {
   readonly dependencies: readonly string[];
   readonly registryDependencies: readonly string[];
   readonly files: readonly string[];
+  readonly manualFiles: readonly { readonly path: string; readonly target: string }[];
 };
