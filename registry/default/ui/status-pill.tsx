@@ -229,7 +229,7 @@ export function StatusPillProgress({
           className="block h-full w-full origin-left bg-foreground"
         />
       ) : (
-        <span className="block h-full w-1/3 origin-left animate-[rubric-bar-pulse_1.4s_ease-in-out_infinite] bg-foreground/70 motion-reduce:animate-none" />
+        <span className="block h-full w-full animate-[rubric-bar-pulse_1.4s_ease-in-out_infinite] bg-foreground/70 motion-reduce:animate-none" />
       )}
     </div>
   );

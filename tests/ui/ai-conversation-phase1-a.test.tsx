@@ -303,6 +303,25 @@ describe('StatusPill', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(actions).toEqual(['cancel']);
   });
+
+  it('renders indeterminate progressbar with a full-width pulsing fill', () => {
+    render(
+      <RubricMotionProvider>
+        <StatusPill state="working" variant="bar">
+          <StatusPillGlyph />
+          <StatusPillLabel>Analyzing files</StatusPillLabel>
+          <StatusPillProgress />
+        </StatusPill>
+      </RubricMotionProvider>,
+    );
+
+    const progress = screen.getByRole('progressbar');
+    const fill = progress.firstElementChild;
+    expect(progress.hasAttribute('aria-valuenow')).toBe(false);
+    expect(fill?.classList.contains('w-full')).toBe(true);
+    expect(fill?.classList.contains('w-1/3')).toBe(false);
+    expect(fill?.className).toContain('rubric-bar-pulse');
+  });
 });
 
 describe('Thinking', () => {
