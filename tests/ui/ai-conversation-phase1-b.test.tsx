@@ -27,6 +27,7 @@ import {
   MessageFeedbackSubmit,
   MessageFeedbackTrigger,
   MessageVersions,
+  useMessageFeedback,
   type MessageFeedbackPayload,
 } from '@/components/ui/message-actions';
 import {
@@ -44,6 +45,18 @@ import { RubricMotionProvider } from '@/lib/motion';
 afterEach(() => {
   cleanup();
 });
+
+function FeedbackNotesInput(): ReactElement {
+  const { comment, setComment } = useMessageFeedback();
+  return (
+    <textarea
+      aria-label="Notes"
+      placeholder="Optional details"
+      value={comment}
+      onChange={(event) => setComment(event.target.value)}
+    />
+  );
+}
 
 function ControlledVersions(): ReactElement {
   const [version, setVersion] = useState(1);
@@ -312,11 +325,11 @@ describe('MessageActions', () => {
             }}
           >
             <MessageFeedbackTrigger sentiment="up" />
-            <MessageFeedbackTrigger sentiment="down" />
+            <MessageFeedbackTrigger sentiment="down" id="down-btn" />
             <MessageFeedbackContent>
               <MessageFeedbackReason value="inaccurate">Inaccurate</MessageFeedbackReason>
               <MessageFeedbackReason value="incomplete">Incomplete</MessageFeedbackReason>
-              <textarea aria-label="Notes" placeholder="Optional details" />
+              <FeedbackNotesInput />
               <MessageFeedbackSubmit>Send</MessageFeedbackSubmit>
             </MessageFeedbackContent>
           </MessageFeedback>
@@ -326,6 +339,10 @@ describe('MessageActions', () => {
 
     const upButton = screen.getByRole<HTMLButtonElement>('button', { name: 'Good response' });
     const downButton = screen.getByRole<HTMLButtonElement>('button', { name: 'Needs improvement' });
+
+    expect(downButton.id).toBe('down-btn');
+    expect(downButton.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(downButton.getAttribute('aria-expanded')).toBe('false');
 
     expect(upButton.getAttribute('aria-pressed')).toBe('false');
     await user.click(upButton);
@@ -340,10 +357,15 @@ describe('MessageActions', () => {
       expect(document.querySelector('[data-slot="message-feedback-content"]')).not.toBeNull();
     });
     expect(downButton.getAttribute('aria-pressed')).toBe('true');
+    expect(downButton.getAttribute('aria-expanded')).toBe('true');
+    expect(downButton.getAttribute('aria-controls')).toBeTruthy();
 
     const inaccurate = screen.getByRole('button', { name: 'Inaccurate' });
     await user.click(inaccurate);
     expect(inaccurate.getAttribute('aria-pressed')).toBe('true');
+
+    const notes = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Notes' });
+    await user.type(notes, 'Missed edge case');
 
     await user.click(screen.getByRole('button', { name: 'Send' }));
 
@@ -354,9 +376,14 @@ describe('MessageActions', () => {
       {
         value: 'down',
         reasons: ['inaccurate'],
-        comment: '',
+        comment: 'Missed edge case',
       },
     ]);
+
+    await user.click(downButton);
+    await waitFor(() => {
+      expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Notes' }).value).toBe('');
+    });
   });
 });
 
@@ -410,6 +437,27 @@ describe('ModelPicker', () => {
     });
     expect(selectLog).toEqual(['beta']);
     expect(screen.getByTestId('selected-model').textContent).toBe('beta');
+  });
+
+  it('prevents disabled ModelPickerTrigger from opening the popover', async () => {
+    const user = userEvent.setup();
+    render(
+      <RubricMotionProvider>
+        <ModelPicker defaultValue="alpha">
+          <ModelPickerTrigger disabled>alpha</ModelPickerTrigger>
+          <ModelPickerContent>
+            <ModelPickerList aria-label="Models">
+              <ModelPickerItem value="alpha">Alpha</ModelPickerItem>
+            </ModelPickerList>
+          </ModelPickerContent>
+        </ModelPicker>
+      </RubricMotionProvider>,
+    );
+
+    const trigger = screen.getByRole<HTMLButtonElement>('button', { name: /alpha/i });
+    expect(trigger.disabled).toBe(true);
+    await user.click(trigger);
+    expect(document.querySelector('[data-slot="model-picker-content"]')).toBeNull();
   });
 
   it('keeps source files free of relative imports and banned patterns', () => {

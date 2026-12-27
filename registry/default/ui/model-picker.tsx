@@ -167,13 +167,15 @@ export type ModelPickerTriggerProps = ButtonProps;
 export function ModelPickerTrigger({
   variant = 'outline',
   size = 'sm',
+  disabled,
   children,
   ...props
 }: ModelPickerTriggerProps): ReactElement {
   return (
     <PopoverTrigger
+      disabled={disabled}
       data-slot="model-picker-trigger"
-      render={<Button variant={variant} size={size} {...props} />}
+      render={<Button disabled={disabled} variant={variant} size={size} {...props} />}
     >
       {children}
       <ChevronDownIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />

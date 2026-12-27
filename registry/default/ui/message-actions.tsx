@@ -43,7 +43,7 @@ export interface MessageFeedbackPayload {
   readonly comment: string;
 }
 
-interface FeedbackCtx {
+export interface MessageFeedbackContextValue {
   readonly value: MessageFeedbackValue;
   readonly setValue: (next: MessageFeedbackValue) => void;
   readonly reasons: readonly string[];
@@ -55,9 +55,9 @@ interface FeedbackCtx {
   readonly submitFeedback: () => void;
 }
 
-const MessageFeedbackContext = createContext<FeedbackCtx | null>(null);
+const MessageFeedbackContext = createContext<MessageFeedbackContextValue | null>(null);
 
-function useFeedback(name: string): FeedbackCtx {
+export function useMessageFeedback(name = 'useMessageFeedback'): MessageFeedbackContextValue {
   const ctx = useContext(MessageFeedbackContext);
   if (ctx === null) throw new Error(`${name} must be used within a MessageFeedback.`);
   return ctx;
@@ -65,6 +65,19 @@ function useFeedback(name: string): FeedbackCtx {
 
 function mergeCn<S>(base: string, cls: ClassNameProp<S>): string | ((s: S) => string | undefined) {
   return typeof cls === 'function' ? (state) => cn(base, cls(state)) : cn(base, cls);
+}
+
+function useControllableField<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
+  const isControlled = value !== undefined;
+  const [internal, setInternal] = useState(initial);
+  const set = useCallback(
+    (next: T) => {
+      if (!isControlled) setInternal(next);
+      onChange?.(next);
+    },
+    [isControlled, onChange],
+  );
+  return [isControlled ? value : internal, set] as const;
 }
 
 const COPY_ICON: Record<CopyStatus, ReactElement> = {
@@ -262,6 +275,8 @@ export interface MessageFeedbackProps {
   readonly value?: MessageFeedbackValue;
   readonly defaultValue?: MessageFeedbackValue;
   readonly onValueChange?: (value: MessageFeedbackValue) => void;
+  readonly comment?: string;
+  readonly onCommentChange?: (comment: string) => void;
   readonly onFeedbackSubmit?: (payload: MessageFeedbackPayload) => void;
   readonly children?: ReactNode;
 }
@@ -270,48 +285,49 @@ export function MessageFeedback({
   value,
   defaultValue = null,
   onValueChange,
+  comment,
+  onCommentChange,
   onFeedbackSubmit,
   children,
 }: MessageFeedbackProps): ReactElement {
-  const controlled = value !== undefined;
-  const [internal, setInternal] = useState<MessageFeedbackValue>(defaultValue);
-  const current = controlled ? value : internal;
+  const [current, setValue] = useControllableField(value, defaultValue, onValueChange);
+  const [currentComment, setComment] = useControllableField(comment, '', onCommentChange);
   const [reasons, setReasons] = useState<readonly string[]>([]);
-  const [comment, setComment] = useState('');
   const [openPopover, setOpenPopover] = useState(false);
-
-  const setValue = useCallback(
-    (next: MessageFeedbackValue) => {
-      if (!controlled) setInternal(next);
-      onValueChange?.(next);
-    },
-    [controlled, onValueChange],
-  );
   const toggleReason = useCallback(
     (r: string) => setReasons((p) => (p.includes(r) ? p.filter((x) => x !== r) : [...p, r])),
     [],
   );
   const submitFeedback = useCallback(() => {
-    onFeedbackSubmit?.({ value: 'down', reasons, comment });
+    onFeedbackSubmit?.({ value: 'down', reasons, comment: currentComment });
     setValue('down');
     setOpenPopover(false);
     setReasons([]);
     setComment('');
-  }, [comment, onFeedbackSubmit, reasons, setValue]);
+  }, [currentComment, onFeedbackSubmit, reasons, setComment, setValue]);
 
-  const ctx = useMemo<FeedbackCtx>(
+  const ctx = useMemo<MessageFeedbackContextValue>(
     () => ({
       value: current,
       setValue,
       reasons,
       toggleReason,
-      comment,
+      comment: currentComment,
       setComment,
       openPopover,
       setOpenPopover,
       submitFeedback,
     }),
-    [comment, current, openPopover, reasons, setValue, submitFeedback, toggleReason],
+    [
+      current,
+      currentComment,
+      openPopover,
+      reasons,
+      setComment,
+      setValue,
+      submitFeedback,
+      toggleReason,
+    ],
   );
 
   return (
@@ -343,11 +359,10 @@ export function MessageFeedbackTrigger({
   disabled,
   focusableWhenDisabled,
   className,
-  onClick,
   children,
   ...props
 }: MessageFeedbackTriggerProps): ReactElement {
-  const ctx = useFeedback('MessageFeedbackTrigger');
+  const ctx = useMessageFeedback('MessageFeedbackTrigger');
   const pressed = ctx.value === sentiment;
   const resolvedLabel = label ?? (sentiment === 'up' ? 'Good response' : 'Needs improvement');
   const icon =
@@ -379,14 +394,14 @@ export function MessageFeedbackTrigger({
         focusableWhenDisabled={focusableWhenDisabled}
         aria-label={resolvedLabel}
         aria-pressed={pressed}
+        {...props}
         onClick={(e) => {
-          onClick?.(e);
+          props.onClick?.(e);
           if (!e.defaultPrevented) {
             ctx.setValue(pressed ? null : 'up');
             ctx.setOpenPopover(false);
           }
         }}
-        {...props}
         render={renderBtn}
       />
     );
@@ -395,15 +410,13 @@ export function MessageFeedbackTrigger({
   return (
     <PopoverTrigger
       disabled={disabled}
-      onClick={onClick}
+      {...props}
       render={(trigProps) => (
         <Toolbar.Button
           {...trigProps}
-          disabled={disabled}
           focusableWhenDisabled={focusableWhenDisabled}
           aria-label={resolvedLabel}
           aria-pressed={pressed}
-          {...props}
           render={renderBtn}
         />
       )}
@@ -437,7 +450,7 @@ export function MessageFeedbackReason({
   onClick,
   ...props
 }: MessageFeedbackReasonProps): ReactElement {
-  const ctx = useFeedback('MessageFeedbackReason');
+  const ctx = useMessageFeedback('MessageFeedbackReason');
   const selected = ctx.reasons.includes(value);
   return (
     <button
@@ -467,7 +480,7 @@ export function MessageFeedbackSubmit({
   onClick,
   ...props
 }: MessageFeedbackSubmitProps): ReactElement {
-  const ctx = useFeedback('MessageFeedbackSubmit');
+  const ctx = useMessageFeedback('MessageFeedbackSubmit');
   return (
     <Button
       data-slot="message-feedback-submit"
