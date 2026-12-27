@@ -14,7 +14,7 @@ visible. Trademarks and brand marks are reserved (see `NOTICE`).
 - `registry/default/ui/` — Layer 1 standalone base components (72 items across 6 groups) built on `@base-ui/react`, `motion`, and pure neutral OKLCH tokens.
 - `registry/default/icons/` — 32 curated Motion-animated Lucide icon components (`@rubric/icon-<name>`, plus `@rubric/icons-lucide` meta-bundle) synced deterministically from `@judexlabs/miter-lucide` devDependency with zero runtime Miter coupling.
 - `registry/default/blocks/` — Layer 2 composable scene modules (`docs/`, `sidebar/`, `data-table/`).
-- `app/` — TanStack Start + React 19 prerendered site (141 HTML routes including `/icons`, 73 `.md` agent mirrors, `/llms.txt`, and static host for `app/public/r/`).
+- `app/` — TanStack Start + React 19 prerendered site (165 HTML routes including `/icons`, 85 `.md` agent mirrors, `/llms.txt`, and static host for `app/public/r/`).
 - `scripts/` — Zero-transpiler Node 24+ scripts (`sync-icons.ts`, `check-registry.ts`, `sync-llms.ts`, `build-static-endpoints.ts`, `check-site.ts`, `smoke-install.ts`).
 - `tests/` — Vitest projects (`ui`, `blocks`, `contracts`, `site`).
 

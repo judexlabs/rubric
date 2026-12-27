@@ -60,7 +60,7 @@ function StatusPillBarDemo(): ReactElement {
 
   return (
     <div className="flex w-full max-w-md flex-col gap-2">
-      <StatusPill state="working" variant="bar">
+      <StatusPill state={progress === 100 ? 'done' : 'working'} variant="bar">
         <StatusPillGlyph />
         <StatusPillLabel>Indexing catalog</StatusPillLabel>
         <StatusPillMeta>{progress !== undefined ? `${progress}%` : 'Working...'}</StatusPillMeta>

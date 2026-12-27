@@ -387,7 +387,7 @@ function MotionPresetCard({
               spec.name === 'fade'
                 ? { opacity: 1 }
                 : spec.name === 'exit'
-                  ? { opacity: 0.15, y: 4 }
+                  ? { opacity: 0.4, y: 4 }
                   : spec.name === 'glide'
                     ? { x: toggled ? 56 : 0 }
                     : { x: toggled ? 48 : 0, scale: 1 }

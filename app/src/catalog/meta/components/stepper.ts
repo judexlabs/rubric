@@ -187,7 +187,7 @@ export function StepperVerticalExample() {
       description: 'Animated connector rail scaling along the active orientation.',
       inherits: "ComponentProps<'div'>",
       props: [
-        { name: 'step', type: 'number', description: 'Step index represented by this connector.' },
+        { name: 'step?', type: 'number', description: 'Step index represented by this connector.' },
         { name: 'completed', type: 'boolean', description: 'Overrides completion fill state.' },
       ],
     },

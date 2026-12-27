@@ -129,6 +129,7 @@ export function DateRangePicker({
 }: DateRangePickerProps): ReactElement {
   const [internalRange, setInternalRange] = useState<DateRange | undefined>(defaultValue);
   const selected = value !== undefined ? value : internalRange;
+  const [month, setMonth] = useState<Date | undefined>(selected?.from);
   const hasPresets = presets !== undefined && presets.length > 0;
 
   const label =
@@ -173,6 +174,9 @@ export function DateRangePicker({
                     if (value === undefined) {
                       setInternalRange(preset.value);
                     }
+                    if (preset.value.from !== undefined) {
+                      setMonth(preset.value.from);
+                    }
                     onValueChange?.(preset.value);
                   }}
                 >
@@ -183,7 +187,8 @@ export function DateRangePicker({
           ) : null}
           <Calendar
             mode="range"
-            defaultMonth={selected?.from}
+            month={month}
+            onMonthChange={setMonth}
             selected={selected}
             onSelect={(next) => {
               if (value === undefined) {

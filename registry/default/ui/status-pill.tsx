@@ -148,16 +148,14 @@ export function StatusPillLabel({
       data-slot="status-pill-label"
       className={cn(
         'min-w-0 font-medium',
-        isShimmer
-          ? 'rubric-shimmer'
-          : state === 'idle'
-            ? 'text-muted-foreground'
-            : 'text-foreground',
+        !isShimmer && (state === 'idle' ? 'text-muted-foreground' : 'text-foreground'),
         className,
       )}
       {...props}
     >
-      <TextSwap swapKey={swapKey}>{children}</TextSwap>
+      <TextSwap swapKey={swapKey}>
+        {isShimmer ? <span className="rubric-shimmer">{children}</span> : children}
+      </TextSwap>
     </span>
   );
 }

@@ -139,7 +139,7 @@ export function TextSwap({ children, swapKey, className }: TextSwapProps): React
     return () => {
       observer.disconnect();
     };
-  }, [resolvedKey]);
+  }, []);
 
   const widthTransition = widthState.snap || isReducedMotion ? ZERO_TRANSITION : glideTransition;
 
@@ -158,7 +158,7 @@ export function TextSwap({ children, swapKey, className }: TextSwapProps): React
         className,
       )}
     >
-      <span ref={measureRef} className="inline-flex items-center whitespace-nowrap">
+      <span ref={measureRef} className="inline-flex shrink-0 items-center whitespace-nowrap">
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={resolvedKey}
@@ -193,8 +193,13 @@ export function RollingNumber({ value, format, className }: RollingNumberProps):
   });
 
   let direction = trend.direction;
-  if (value !== trend.prevValue) {
-    direction = value > trend.prevValue ? 'up' : 'down';
+  if (!Object.is(value, trend.prevValue)) {
+    direction =
+      Number.isNaN(value) || Number.isNaN(trend.prevValue)
+        ? 'none'
+        : value > trend.prevValue
+          ? 'up'
+          : 'down';
     setTrend({ prevValue: value, direction });
   }
 

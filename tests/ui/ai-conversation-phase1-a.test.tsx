@@ -267,7 +267,8 @@ describe('StatusPill', () => {
       expect(root?.getAttribute('aria-live')).toBe('polite');
       expect(root?.getAttribute('data-state')).toBe(state);
       expect(root?.getAttribute('data-variant')).toBe('pill');
-      expect(label?.classList.contains('rubric-shimmer')).toBe(shimmer);
+      expect(label?.classList.contains('rubric-shimmer')).toBe(false);
+      expect(Boolean(label?.querySelector('.rubric-shimmer'))).toBe(shimmer);
       unmount();
     }
   });
@@ -409,6 +410,12 @@ describe('ToolCall', () => {
   it('emits data-status for all 4 statuses and toggles input/output sections', async () => {
     const user = userEvent.setup();
     const statuses: readonly ToolCallStatusValue[] = ['pending', 'running', 'success', 'error'];
+    const statusLabels: Record<ToolCallStatusValue, string> = {
+      pending: 'Pending',
+      running: 'Running',
+      success: 'Done',
+      error: 'Error',
+    };
 
     for (const status of statuses) {
       const { container, unmount } = render(
@@ -428,8 +435,10 @@ describe('ToolCall', () => {
       );
 
       const root = container.querySelector('[data-slot="tool-call"]');
+      const srLabel = container.querySelector('[data-slot="tool-call-status"] .sr-only');
       expect(root?.getAttribute('data-status')).toBe(status);
       expect(root?.className.includes('border-destructive/40') ?? false).toBe(status === 'error');
+      expect(srLabel?.textContent).toBe(statusLabels[status]);
       unmount();
     }
 

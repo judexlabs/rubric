@@ -282,4 +282,33 @@ describe('Wave 2 Base UI form, feedback, and disclosure primitives', () => {
     expect(pickedRanges).toEqual([targetRange]);
     expect(rangeTrigger.textContent).toContain('May 10, 2026 – May 16, 2026');
   });
+
+  it('switches the visible calendar month when selecting a DateRangePicker preset in a different month', async () => {
+    const user = userEvent.setup();
+    const initialRange = { from: new Date(2026, 4, 10), to: new Date(2026, 4, 16) };
+    const laterPreset: DateRangePreset = {
+      label: 'August sprint',
+      value: { from: new Date(2026, 7, 3), to: new Date(2026, 7, 9) },
+    };
+
+    render(
+      <RubricMotionProvider>
+        <DateRangePicker defaultValue={initialRange} presets={[laterPreset]} />
+      </RubricMotionProvider>,
+    );
+
+    const rangeTrigger = document.querySelector<HTMLElement>(
+      '[data-slot="date-range-picker-trigger"]',
+    );
+    if (rangeTrigger === null) {
+      throw new Error('Expected DateRangePicker trigger.');
+    }
+    await user.click(rangeTrigger);
+    expect(await screen.findByText('May 2026')).toBeDefined();
+
+    await user.click(await screen.findByRole('button', { name: 'August sprint' }));
+    await waitFor(() => {
+      expect(screen.getByText('August 2026')).toBeDefined();
+    });
+  });
 });

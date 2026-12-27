@@ -342,7 +342,7 @@ export function HoverGlideSurface({
         opacity: fadeTransition,
       }}
       style={{ borderRadius: rect.borderRadius }}
-      className={cn('pointer-events-none absolute top-0 left-0 z-0 bg-accent', className)}
+      className={cn('pointer-events-none absolute top-0 left-0 -z-10 bg-accent', className)}
     />
   );
 }

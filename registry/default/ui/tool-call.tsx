@@ -131,7 +131,9 @@ export function ToolCallStatus({
       {...props}
     >
       <SwapIcon swapKey={status}>{renderStatusIcon(status)}</SwapIcon>
-      {children ?? (showLabel ? <span>{STATUS_LABELS[status]}</span> : null)}
+      {children ?? (
+        <span className={showLabel ? undefined : 'sr-only'}>{STATUS_LABELS[status]}</span>
+      )}
     </span>
   );
 }

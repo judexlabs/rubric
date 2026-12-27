@@ -124,7 +124,7 @@ export function ComposerAttachmentsExample() {
         {
           name: 'onSubmit',
           type: '(value: string) => void',
-          description: 'Called with trimmed-non-empty prompt text.',
+          description: 'Called with the untrimmed prompt text when trimmed content is non-empty.',
         },
         {
           name: 'busy',

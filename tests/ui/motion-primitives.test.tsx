@@ -198,6 +198,22 @@ describe('RollingNumber', () => {
     });
   });
 
+  it('renders Number.NaN without looping and keeps data-direction as none', () => {
+    const rendered = render(<RollingNumber value={Number.NaN} />);
+    const slot = rendered.container.querySelector('[data-slot="rolling-number"]');
+
+    expect(slot).toBeTruthy();
+    expect(slot?.getAttribute('data-direction')).toBe('none');
+    expect(screen.getByText('NaN')).toBeTruthy();
+
+    rendered.rerender(<RollingNumber value={10} />);
+    expect(slot?.getAttribute('data-direction')).toBe('none');
+
+    rendered.rerender(<RollingNumber value={Number.NaN} />);
+    expect(slot?.getAttribute('data-direction')).toBe('none');
+    expect(screen.getByText('NaN')).toBeTruthy();
+  });
+
   it('animates exiting digits along the new transition direction via AnimatePresence custom', async () => {
     const rendered = render(<RollingNumber value={10} format={(val) => `$${val}`} />);
     const slot = rendered.container.querySelector('[data-slot="rolling-number"]');

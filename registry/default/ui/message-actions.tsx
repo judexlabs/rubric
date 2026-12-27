@@ -364,7 +364,8 @@ export function MessageFeedbackTrigger({
 }: MessageFeedbackTriggerProps): ReactElement {
   const ctx = useMessageFeedback('MessageFeedbackTrigger');
   const pressed = ctx.value === sentiment;
-  const resolvedLabel = label ?? (sentiment === 'up' ? 'Good response' : 'Needs improvement');
+  const resolvedLabel =
+    label ?? props['aria-label'] ?? (sentiment === 'up' ? 'Good response' : 'Needs improvement');
   const icon =
     sentiment === 'up' ? (
       <ThumbsUpIcon aria-hidden="true" />

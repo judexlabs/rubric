@@ -404,7 +404,7 @@ export function ModelPickerMetric({
             aria-hidden="true"
             className={cn(
               'h-1.5 w-2.5 rounded-[1px]',
-              index < clamped ? 'bg-foreground' : 'bg-muted',
+              index < clamped ? 'bg-foreground' : 'bg-foreground/15',
             )}
           />
         ))}
