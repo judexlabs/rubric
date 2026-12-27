@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { ReactElement } from 'react';
+import { createRef, type ReactElement } from 'react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { AutoHeight, getStaggerDelay } from '@/lib/motion-primitives/auto-height';
 import { HoverGlide } from '@/lib/motion-primitives/hover-glide';
@@ -197,6 +197,34 @@ describe('RollingNumber', () => {
       expect(screen.getByText('$12')).toBeTruthy();
     });
   });
+
+  it('animates exiting digits along the new transition direction via AnimatePresence custom', async () => {
+    const rendered = render(<RollingNumber value={10} format={(val) => `$${val}`} />);
+    const slot = rendered.container.querySelector('[data-slot="rolling-number"]');
+    expect(slot?.getAttribute('data-direction')).toBe('none');
+
+    rendered.rerender(<RollingNumber value={25} format={(val) => `$${val}`} />);
+    expect(slot?.getAttribute('data-direction')).toBe('up');
+    await waitFor(() => {
+      const exiting = screen.queryByText('$10');
+      expect(exiting).toBeTruthy();
+      expect(exiting?.style.transform).toMatch(/translateY\(-/);
+    });
+    await waitFor(() => {
+      expect(screen.getByText('$25')).toBeTruthy();
+    });
+
+    rendered.rerender(<RollingNumber value={12} format={(val) => `$${val}`} />);
+    expect(slot?.getAttribute('data-direction')).toBe('down');
+    await waitFor(() => {
+      const exiting = screen.queryByText('$25');
+      expect(exiting).toBeTruthy();
+      expect(exiting?.style.transform).toMatch(/translateY\((?!-|0(?:[a-z%]*\)|$))/);
+    });
+    await waitFor(() => {
+      expect(screen.getByText('$12')).toBeTruthy();
+    });
+  });
 });
 
 describe('AutoHeight', () => {
@@ -299,5 +327,27 @@ describe('HoverGlide', () => {
 
     fireEvent.pointerLeave(glideContainer as Element);
     expect(surface?.getAttribute('data-active')).toBe('false');
+  });
+
+  it('forwards an external ref while keeping internal hover tracking active', () => {
+    const externalRef = createRef<HTMLDivElement>();
+    const { container, unmount } = render(
+      <HoverGlide ref={externalRef}>
+        <div data-slot="demo-item">Forwarded item</div>
+      </HoverGlide>,
+    );
+
+    const glideContainer = container.querySelector('[data-hover-glide="true"]');
+    const surface = container.querySelector('[data-slot="hover-glide-surface"]');
+    const item = screen.getByText('Forwarded item');
+
+    expect(externalRef.current).toBe(glideContainer);
+    expect(surface?.getAttribute('data-active')).toBe('false');
+
+    fireEvent.pointerOver(item);
+    expect(surface?.getAttribute('data-active')).toBe('true');
+
+    unmount();
+    expect(externalRef.current).toBeNull();
   });
 });

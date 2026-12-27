@@ -9,6 +9,7 @@ import {
   useState,
   type ComponentProps,
   type ReactElement,
+  type Ref,
   type RefCallback,
 } from 'react';
 import { RUBRIC_MOTION, useRubricTransition } from '@/lib/motion';
@@ -346,18 +347,53 @@ export function HoverGlideSurface({
   );
 }
 
+function assignRef<T>(target: Ref<T> | undefined, value: T | null): (() => void) | void {
+  if (typeof target === 'function') {
+    return target(value);
+  }
+  if (target !== undefined && target !== null) {
+    target.current = value;
+  }
+  return undefined;
+}
+
 export function HoverGlide({
+  ref: externalRef,
   itemSelector,
   skipSelector,
   className,
   children,
   ...props
 }: HoverGlideProps): ReactElement {
-  const { ref, containerProps, surfaceProps } = useHoverGlide({ itemSelector, skipSelector });
+  const {
+    ref: internalRef,
+    containerProps,
+    surfaceProps,
+  } = useHoverGlide({ itemSelector, skipSelector });
+
+  const mergedRef = useCallback<RefCallback<HTMLDivElement>>(
+    (node) => {
+      const cleanupInternal = internalRef(node);
+      const cleanupExternal = assignRef(externalRef, node);
+      return () => {
+        if (typeof cleanupExternal === 'function') {
+          cleanupExternal();
+        } else {
+          assignRef(externalRef, null);
+        }
+        if (typeof cleanupInternal === 'function') {
+          cleanupInternal();
+        } else {
+          internalRef(null);
+        }
+      };
+    },
+    [externalRef, internalRef],
+  );
 
   return (
     <div
-      ref={ref}
+      ref={mergedRef}
       {...props}
       {...containerProps}
       className={cn('group/glide relative isolate', className)}

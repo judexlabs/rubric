@@ -1,6 +1,6 @@
 'use client';
 
-import { AnimatePresence, motion, type Transition } from 'motion/react';
+import { AnimatePresence, motion, type Transition, type Variants } from 'motion/react';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { RUBRIC_MOTION, useRubricTransition } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -12,10 +12,38 @@ interface WidthState {
   readonly snap: boolean;
 }
 
+type RollDirection = 'up' | 'down' | 'none';
+
 interface NumberTrend {
   readonly prevValue: number;
-  readonly direction: 'up' | 'down' | 'none';
+  readonly direction: RollDirection;
 }
+
+interface RollVariantContext {
+  readonly direction: RollDirection;
+  readonly reducedMotion: boolean;
+  readonly enterTransition: Transition;
+  readonly exitTransition: Transition;
+}
+
+const ROLL_VARIANTS: Variants = {
+  enter: (context: RollVariantContext) =>
+    context.reducedMotion
+      ? { opacity: 0 }
+      : { opacity: 0, y: context.direction === 'up' ? '0.6em' : '-0.6em' },
+  center: (context: RollVariantContext) =>
+    context.reducedMotion
+      ? { opacity: 1, transition: context.enterTransition }
+      : { opacity: 1, y: 0, transition: context.enterTransition },
+  exit: (context: RollVariantContext) =>
+    context.reducedMotion
+      ? { opacity: 0, transition: context.exitTransition }
+      : {
+          opacity: 0,
+          y: context.direction === 'up' ? '-0.6em' : '0.6em',
+          transition: context.exitTransition,
+        },
+};
 
 export interface SwapIconProps {
   readonly swapKey: string | number;
@@ -171,8 +199,12 @@ export function RollingNumber({ value, format, className }: RollingNumberProps):
   }
 
   const formatted = format !== undefined ? format(value) : String(value);
-  const enterY = direction === 'up' ? '0.6em' : '-0.6em';
-  const exitY = direction === 'up' ? '-0.6em' : '0.6em';
+  const rollContext: RollVariantContext = {
+    direction,
+    reducedMotion: isReducedMotion,
+    enterTransition: snappyTransition,
+    exitTransition,
+  };
 
   return (
     <span
@@ -180,20 +212,14 @@ export function RollingNumber({ value, format, className }: RollingNumberProps):
       data-direction={direction}
       className={cn('rubric-numeric relative inline-flex items-center overflow-hidden', className)}
     >
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="wait" initial={false} custom={rollContext}>
         <motion.span
           key={value}
-          initial={isReducedMotion ? { opacity: 0 } : { opacity: 0, y: enterY }}
-          animate={
-            isReducedMotion
-              ? { opacity: 1, transition: snappyTransition }
-              : { opacity: 1, y: 0, transition: snappyTransition }
-          }
-          exit={
-            isReducedMotion
-              ? { opacity: 0, transition: exitTransition }
-              : { opacity: 0, y: exitY, transition: exitTransition }
-          }
+          custom={rollContext}
+          variants={ROLL_VARIANTS}
+          initial="enter"
+          animate="center"
+          exit="exit"
           className="inline-block"
         >
           {formatted}
